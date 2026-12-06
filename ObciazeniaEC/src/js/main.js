@@ -98,66 +98,200 @@ function autoGroups() {
   return n;
 }
 
-/* ---------- pliki ---------- */
+/* ---------- pliki ----------
+   Trzy środowiska jak w BelkaŻB: program .exe (okna dialogowe Windows przez hostRequest), przeglądarka (File System Access
+   albo pobieranie) i artefakt claude.ai (mechanizm pobierania plików + „Moje projekty” na koncie). */
 const fileBase = () => (S.meta.name || 'zestawienie-obciazen').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_').slice(0, 60);
-/* wersja online (artefakt claude.ai): pliki zapisuje się przez mechanizm pobierania artefaktu */
-async function artSave(name, data) {
-  let dl = null;
-  try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
-  if (!dl) { toast('Zapis plików jest niedostępny w tym widoku – otwórz artefakt w przeglądarce na komputerze.'); return null; }
-  try { await dl.save({ filename: name, data }); return 'download'; }
+const FILTERS = { project: ['application/json', 'Projekt ObciążeniaEC', ['.obc', '.json']], html: ['text/html', 'Raport HTML', ['.html']], odt: ['application/vnd.oasis.opendocument.text', 'Dokument OpenDocument', ['.odt']], csv: ['text/csv', 'Arkusz CSV', ['.csv']] };
+const projectJSON = () => JSON.stringify(Object.assign({ app: 'ObciazeniaEC', version: 1, saved: new Date().toISOString() }, S), null, 1);
+/* wywołania programu-gospodarza (.exe): odpowiedź przychodzi przez window.__hostReply */
+const hostPending = {}; let hostReq = 0;
+window.__hostReply = (id, res) => { const p = hostPending[id]; if (p) { delete hostPending[id]; p(res); } };
+function hostCall(op, args) {
+  return new Promise(res => {
+    const id = ++hostReq; hostPending[id] = res;
+    try { window.hostRequest(JSON.stringify(Object.assign({ id, op }, args))); } catch (e) { delete hostPending[id]; res({ ok: false, err: String(e) }); }
+  });
+}
+const u8b64 = u => { let b = ''; for (let i = 0; i < u.length; i += 0x8000) b += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(b); };
+function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+/* artefakt: plik przekazany przeglądającemu (potwierdza zapis w oknie platformy) */
+async function offerFile(name, data) {
+  let dl = Cap.dl;
+  if (!dl) { try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; } Cap.dl = dl || null; }
+  if (!dl) { toast('Pobieranie plików nie jest dostępne w tym widoku – otwórz artefakt w przeglądarce na komputerze.'); return false; }
+  try { await dl.save({ filename: name, data }); return true; }
   catch (e) {
     const c = e && e.code;
-    if (c === 'declined') return null;
-    if (c === 'rate_limited') toast('Okno zapisu jest już otwarte – poczekaj chwilę i spróbuj ponownie.');
+    if (c === 'declined') return false;
+    if (c === 'rate_limited') toast('Poczekaj chwilę – poprzednie pobieranie jeszcze trwa.');
     else if (c === 'host_unavailable') toast('Ta aplikacja nie zapisuje plików – otwórz artefakt w przeglądarce lub na komputerze.');
-    else toast('Nie udało się zapisać pliku (' + esc(c || 'błąd') + ').');
+    else toast('Nie udało się pobrać pliku' + (c ? ' (' + esc(c) + ')' : '') + '.');
+    return false;
+  }
+}
+/* zapis pliku: zwraca { name, path?, handle? } albo null (anulowano / błąd) */
+async function saveFile(name, data, filter, path) {
+  if (inHost()) {
+    const bin = data instanceof Uint8Array;
+    const r = await hostCall('save', { path: path || '', name, content: bin ? u8b64(data) : data, b64: bin, filter });
+    if (r && r.ok) return { name: baseName(r.path), path: r.path };
+    if (r && r.err) toast('Błąd zapisu: ' + esc(r.err));
     return null;
   }
-}
-async function saveBlob(name, data, mime, desc, ext) {
-  if (ART) return artSave(name, data);
-  const blob = new Blob([data], { type: mime });
+  if (ART) return (await offerFile(name, data)) ? { name } : null;
+  const [mime, desc, exts] = FILTERS[filter] || FILTERS.project;
+  const blob = new Blob([data], { type: mime + (typeof data === 'string' ? ';charset=utf-8' : '') });
   if (window.showSaveFilePicker) {
     try {
-      const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: desc, accept: { [mime]: [ext] } }] });
+      const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: desc, accept: { [mime]: exts } }] });
       const wr = await h.createWritable(); await wr.write(blob); await wr.close();
-      return h;
+      return { name: h.name, handle: h };
     } catch (e) { if (e && e.name === 'AbortError') return null; }
   }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-  return 'download';
+  download(name, blob);
+  return { name };
 }
 async function saveProject(as) {
-  const data = JSON.stringify(Object.assign({}, S, { app: 'ObciazeniaEC', saved: new Date().toISOString() }), null, 1);
-  if (!as && FILE.handle && FILE.handle.createWritable) {
-    try { const wr = await FILE.handle.createWritable(); await wr.write(data); await wr.close(); toast('Zapisano: ' + esc(FILE.name)); return; } catch (e) { }
+  const data = projectJSON();
+  if (ART) {
+    if (Cap.col && !as) { await cloudSave(false); return; }
+    const r = await saveFile(fileBase() + '.json', data, 'project');
+    if (r) { FILE = { name: r.name, path: '', handle: null }; CLOUD.id = null; CLOUD.name = ''; setClean(); toast('Plik projektu pobrany.'); }
+    else if (!Cap.dl && !Cap.col) toast('Zapis niedostępny w tym widoku – zmiany są pamiętane tylko w tej przeglądarce.');
+    return;
   }
-  const ext = ART ? '.json' : '.obc';
-  const h = await saveBlob(fileBase() + ext, data, 'application/json', 'Projekt ObciążeniaEC', ext);
-  if (h && h !== 'download') { FILE.handle = h; FILE.name = h.name; }
-  else if (h) FILE.name = fileBase() + ext;
-  if (h) { $('#fileName').textContent = FILE.name; toast('Zapisano projekt' + (FILE.name ? ': ' + esc(FILE.name) : '')); }
-}
-async function openProject() {
-  if (ART) { $('#fileIn').click(); return; }
-  if (window.showOpenFilePicker) {
-    try {
-      const [h] = await window.showOpenFilePicker({ types: [{ description: 'Projekt ObciążeniaEC', accept: { 'application/json': ['.obc', '.json'] } }] });
-      const f = await h.getFile(); loadText(await f.text(), f.name); FILE.handle = h; return;
-    } catch (e) { if (e && e.name === 'AbortError') return; }
+  if (!inHost() && !as && FILE.handle && FILE.handle.createWritable) {
+    try { const wr = await FILE.handle.createWritable(); await wr.write(data); await wr.close(); setClean(); toast('Zapisano: ' + esc(FILE.name)); return; } catch (e) { }
   }
-  $('#fileIn').click();
+  const r = await saveFile(fileBase() + '.obc', data, 'project', as ? '' : FILE.path);
+  if (!r) return;
+  FILE = { name: r.name, path: r.path || '', handle: r.handle || null };
+  setClean();
+  toast('Zapisano: ' + esc(FILE.name));
 }
-function loadText(txt, name) {
+function askDirty(title, okLabel, go) {
+  if (!DIRTY) { go(); return; }
+  confirmDlg(title, 'Projekt ma niezapisane zmiany – zostaną zastąpione (możesz cofnąć zaraz po zmianie). Kontynuować?', okLabel, go);
+}
+function openProject() {
+  askDirty('Otwórz projekt', 'Otwórz', async () => {
+    if (inHost()) {
+      const r = await hostCall('open', { filter: 'project' });
+      if (r && r.ok) loadText(r.content, baseName(r.path), r.path); else if (r && r.err) toast('Błąd odczytu: ' + esc(r.err));
+      return;
+    }
+    if (!ART && window.showOpenFilePicker) {
+      try {
+        const [h] = await window.showOpenFilePicker({ types: [{ description: 'Projekt ObciążeniaEC', accept: { 'application/json': ['.obc', '.json'] } }] });
+        const f = await h.getFile(); loadText(await f.text(), f.name); FILE.handle = h; return;
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    $('#fileIn').click();
+  });
+}
+function applyProject(st, file) {
+  snap();
+  S = migrate(st);
+  FILE = { name: (file && file.name) || '', path: (file && file.path) || '', handle: null };
+  if (!(file && file.cloud)) { CLOUD.id = null; CLOUD.name = ''; }
+  R = compute(); renderStatus();
+  $('#projName').value = S.meta.name || '';
+  showTab(S.ui.tab || 'proj');
+  setClean();
+}
+function loadText(txt, name, path) {
+  let o;
+  try { o = JSON.parse(String(txt).replace(/^﻿/, '')); } catch (e) { toast('Nie można odczytać pliku – to nie jest projekt ObciążeniaEC (.obc / .json).'); return; }
+  if (!o || typeof o !== 'object' || !(o.app === 'ObciazeniaEC' || o.perm || o.groups || o.meta)) { toast('To nie jest plik projektu ObciążeniaEC.'); return; }
+  applyProject(o.state && o.state.meta ? o.state : o, { name: name || '', path: path || '' });
+  toast('Wczytano: ' + esc(name || 'projekt'), true);
+}
+function newProject() {
+  askDirty('Nowy projekt', 'Nowy projekt', () => { applyProject(blank(), null); showTab('proj'); toast('Utworzono nowy projekt.', true); });
+}
+
+/* ---------- Moje projekty – zapis na koncie claude.ai (wersja online; capability db + user) ---------- */
+async function initCapabilities() {
+  if (!ART || !window.claude || typeof window.claude.use !== 'function') return;
+  window.claude.use('downloads').then(dl => {
+    Cap.dl = dl || null;
+    $$('[data-act="exporthtml"], [data-act="csv"]').forEach(b => { if (b.closest('#top')) b.hidden = !Cap.dl; });
+    if (S.ui.tab === 'rep') renderTab('rep');
+  }, () => { });
   try {
-    const o = JSON.parse(txt);
-    snap();
-    S = migrate(o); FILE = { name: name || '', handle: null };
-    $('#fileName').textContent = FILE.name;
-    changed(true); showTab(S.ui.tab || 'proj');
-    toast('Wczytano: ' + esc(name || 'projekt'), true);
-  } catch (e) { toast('Nie można odczytać pliku – to nie jest projekt ObciążeniaEC.'); }
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    Cap.db = db; Cap.uid = id; Cap.col = db.collection('data/users/' + id);
+    $('#bCloud').hidden = false;
+    const tmo = setTimeout(() => { if (!Cap.ready) { Cap.slow = true; renderCloud(); } }, 10000);
+    Cap.col.orderBy('saved', 'desc').onSnapshot(snap => {
+      Cap.list = snap.docs.filter(d => d.exists).map(d => Object.assign({ id: d.id }, d.data()));
+      if (!snap.metadata || !snap.metadata.fromCache) { Cap.ready = true; Cap.slow = false; clearTimeout(tmo); }
+      renderCloud();
+    }, e => { Cap.err = (e && e.code) || 'błąd'; Cap.ready = true; clearTimeout(tmo); renderCloud(); });
+  } catch (e) { /* bez zapisu na koncie */ }
+}
+const fmtDate = iso => { try { const d = new Date(iso); return d.toLocaleDateString('pl-PL') + ' ' + d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+let cloudOpen = false, cloudBusy = false;
+function openCloud() { cloudOpen = true; renderCloud(); }
+function renderCloud() {
+  if (!cloudOpen) return;
+  let list;
+  if (Cap.err) list = `<p class="pempty">Nie udało się odczytać zapisanych projektów (${esc(Cap.err)}). Zapis do pliku nadal działa.</p>`;
+  else if (!Cap.ready && !Cap.list.length) list = `<p class="pempty">${Cap.slow ? 'Nie można teraz połączyć się z zapisanymi projektami. Spróbuj za chwilę.' : 'Wczytywanie zapisanych projektów…'}</p>`;
+  else if (!Cap.list.length) list = `<p class="pempty">Nie masz jeszcze zapisanych projektów. Kliknij „Zapisz bieżący”, aby zapisać zestawienie na swoim koncie – będzie dostępne na każdym urządzeniu, na którym otworzysz tę stronę.</p>`;
+  else list = `<ul class="plist">${Cap.list.map(p => `<li class="${p.id === CLOUD.id ? 'cur' : ''}"><div class="pn"><b>${esc(p.name || 'bez nazwy')}</b><small>zapisano ${esc(fmtDate(p.saved))}${p.summary ? ' · ' + esc(p.summary) : ''}</small></div><button type="button" class="btn sm" data-po="${esc(p.id)}">Otwórz</button><button type="button" class="btn sm dng" data-pd="${esc(p.id)}" aria-label="Usuń">Usuń</button></li>`).join('')}</ul>`;
+  modal(`<h3>Moje projekty</h3><p>Projekty zapisane na Twoim koncie claude.ai – widoczne tylko dla Ciebie.</p>
+    <div class="dact" style="justify-content:flex-start;margin-top:8px"><button type="button" class="btn pri" id="pcSave">${CLOUD.id ? 'Zapisz zmiany' : 'Zapisz bieżący'}</button>${CLOUD.id ? '<button type="button" class="btn" id="pcNew">Zapisz jako nowy</button>' : ''}${Cap.dl ? '<button type="button" class="btn" id="pcFile">Pobierz plik .json</button>' : ''}</div>
+    ${list}<div class="dact"><button type="button" class="btn" id="pcClose">Zamknij</button></div>`);
+  const m = $('#modal');
+  $('#pcClose', m).onclick = () => { cloudOpen = false; closeModal(); };
+  $('#pcSave', m).onclick = () => cloudSave(false);
+  if ($('#pcNew', m)) $('#pcNew', m).onclick = () => cloudSave(true);
+  if ($('#pcFile', m)) $('#pcFile', m).onclick = () => saveProject(true);
+  $$('[data-po]', m).forEach(b => { b.onclick = () => cloudLoad(b.dataset.po); });
+  $$('[data-pd]', m).forEach(b => { b.onclick = () => cloudDelete(b.dataset.pd); });
+}
+function summaryLine() {
+  const n = k => S[k].length;
+  return [n('perm') && n('perm') + ' G', n('imp') && n('imp') + ' Q', n('snow') && n('snow') + ' S', n('wind') && n('wind') + ' W', n('therm') && n('therm') + ' T', n('groups') && n('groups') + ' Σ'].filter(Boolean).join(' · ') + ` · śnieg ${S.ss.zone}, wiatr ${S.ws.zone}` + (R && R.errs && R.errs.length ? ' · błędy danych' : '');
+}
+async function cloudSave(asNew) {
+  if (!Cap.col || cloudBusy) return;
+  cloudBusy = true;
+  const ref = (!asNew && CLOUD.id) ? Cap.col.doc(CLOUD.id) : Cap.col.doc();
+  let st = JSON.parse(JSON.stringify(S)), trimmed = false;
+  const body = () => ({ app: 'ObciazeniaEC', version: 1, name: S.meta.name || 'bez nazwy', saved: new Date().toISOString(), summary: summaryLine(), state: st });
+  if (JSON.stringify(body()).length > 240000 && st.rep && st.rep.own) { st.rep.own = ''; st.rep.ownOn = false; trimmed = true; }
+  const b = body();
+  const attempt = () => ref.set(b);
+  try {
+    try { await attempt(); }
+    catch (e) { if (e && e.code === 'unavailable') { await new Promise(r => setTimeout(r, 400 + Math.random() * 600)); await attempt(); } else throw e; }
+    CLOUD.id = ref.id; CLOUD.name = b.name; setClean();
+    toast(trimmed ? 'Zapisano na koncie bez raportu własnego (za duży) – aby go zachować, pobierz plik .json.' : 'Zapisano na koncie: ' + esc(b.name));
+    renderCloud();
+  } catch (e) {
+    const c = e && e.code;
+    toast(c === 'quota_exceeded' ? 'Brak miejsca na kolejne projekty – usuń niepotrzebne.' : c === 'invalid_argument' ? 'Projektu nie można zapisać na koncie (za duży) – pobierz plik .json.' : 'Nie udało się zapisać' + (c ? ' (' + esc(c) + ')' : '') + '.');
+  } finally { cloudBusy = false; }
+}
+function cloudLoad(id) {
+  const p = Cap.list.find(x => x.id === id); if (!p) return;
+  const go = () => { cloudOpen = false; closeModal(); CLOUD.id = p.id; CLOUD.name = p.name || ''; applyProject(p.state || {}, { cloud: true }); toast('Otwarto: ' + esc(p.name || 'projekt'), true); };
+  if (DIRTY && id !== CLOUD.id) { cloudOpen = false; confirmDlg('Otwórz projekt', 'Projekt ma niezapisane zmiany – zostaną zastąpione (możesz cofnąć). Otworzyć projekt „' + esc(p.name || '') + '”?', 'Otwórz', go); }
+  else go();
+}
+function cloudDelete(id) {
+  const p = Cap.list.find(x => x.id === id); if (!p) return;
+  cloudOpen = false;
+  confirmDlg('Usuń projekt', `Usunąć projekt „${esc(p.name || 'bez nazwy')}” z konta? Tej operacji nie można cofnąć.`, 'Usuń', async () => {
+    try { await Cap.col.doc(id).delete(); if (id === CLOUD.id) { CLOUD.id = null; CLOUD.name = ''; updateTitle(); save(); } toast('Usunięto projekt.'); }
+    catch (e) { toast('Nie udało się usunąć projektu' + (e && e.code ? ' (' + esc(e.code) + ')' : '') + '.'); }
+    openCloud();
+  });
 }
 
 /* ---------- lokalizacja: wyszukiwarka i mapa ---------- */
@@ -303,12 +437,13 @@ function applyTheme(t) { if (t === 'light' || t === 'dark') document.documentEle
 function cycleTheme() { let t = ''; try { t = localStorage.getItem(LS_THEME) || ''; } catch (e) { } t = t === '' ? 'light' : t === 'light' ? 'dark' : ''; try { localStorage.setItem(LS_THEME, t); } catch (e) { } applyTheme(t); toast('Motyw: ' + (t === 'light' ? 'jasny' : t === 'dark' ? 'ciemny' : 'automatyczny (systemowy)')); }
 
 function about() {
-  modal(`<h3>ObciążeniaEC – zestawienie obciążeń wg Eurokodów</h3>
+  modal(`<h3>ObciążeniaEC ${APP_VER} – zestawienie obciążeń wg Eurokodów</h3>
   <p>Program do kompletnego zestawiania obciążeń konstrukcji budowlanych w Polsce: ciężar własny z bazą ${MATDB.MATS.length - 2} materiałów, obciążenia użytkowe, śnieg, wiatr, oddziaływania termiczne, obciążenia montażowe oraz kombinacje SGN/SGU wg PN-EN 1990 – z Załącznikami krajowymi PL. Każdy wynik ma tok obliczeń z podstawieniem liczb i odwołaniem do punktu normy (kliknij odwołanie, aby zobaczyć objaśnienie).</p>
   <p><b>Automatyzacja:</b> lokalizacja → strefy i wysokość; kreator tworzy pełne zestawienie budynku; każdą wartość (γ, grubości, współczynniki, ψ, γ, strefy, q<sub>p</sub>) można zmienić ręcznie.</p>
-  <p><b>Skróty:</b> Ctrl+S – zapisz, Ctrl+Shift+S – zapisz jako, Ctrl+O – otwórz, Ctrl+N – nowy, Ctrl+P – drukuj raport; Ctrl+kółko na mapie – powiększenie.</p>
+  <p><b>Raport</b> (zakładka Raport obliczeń): <b>pełny</b> (wartości, schematy i tok obliczeń), <b>zestawienie</b> (bez toku obliczeń) albo <b>własny</b> – edytowalny tekst zapisywany w projekcie (formatowanie, wstawianie aktualnych obliczeń i daty). Pozycje do raportu wybierasz w Podsumowaniu; odwołania do punktów i tablic norm są domyślnie pomijane (opcja „odwołania do norm”). Zapis: HTML, .odt (LibreOffice Writer, Word), CSV; druk / PDF bez nagłówków i stopek przeglądarki.</p>
+  <p><b>Skróty:</b> ${ART ? 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – pobierz plik .json, Ctrl+O – otwórz plik, Ctrl+P – pobierz raport HTML' : 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – zapisz jako, Ctrl+O – otwórz, Ctrl+N – nowy, Ctrl+P – drukuj raport'}; Ctrl+kółko na mapie – powiększenie; Esc – zamknij okno.</p>
   <p><b>Dane:</b> mapy stref i baza miejscowości – z programu ObciążeniaEC1 (granice wg map ZK do PN-EN 1991-1-3 i 1991-1-4 z pasami przejściowymi, gminy PRG 2025, wysokości Copernicus DEM). Ciężary: PN-EN 1991-1-1 zał. A oraz dane orientacyjne (literatura, producenci).</p>
-  ${ART ? '<p><b>Wersja online:</b> projekt zapisujesz jako plik .json (przycisk Zapisz) i wczytujesz przyciskiem Otwórz; bieżący projekt zostaje też w pamięci tej przeglądarki. Raport zapisz jako HTML i wydrukuj z przeglądarki do PDF. Pełna wersja desktopowa (Windows) jest w repozytorium projektu.</p>' : ''}
+  ${ART ? '<p><b>Wersja przeglądarkowa:</b> projekty zapisujesz na swoim koncie („Moje projekty”, widoczne tylko dla Ciebie) albo jako plik .json; ten sam plik otworzy program ObciazeniaEC.exe. Ostatni stan jest pamiętany w tej przeglądarce. Raport pobierz jako HTML i wydrukuj z przeglądarki do PDF albo jako .odt do edycji.</p>' : inHost() ? '<p><b>Program:</b> projekty zapisujesz do plików .obc (okna Windows); bieżący stan zapisuje się samoczynnie w folderze %LOCALAPPDATA%\\ObciazeniaEC.</p>' : ''}
   <p class="hint">Program wspomaga projektanta – nie zastępuje jego oceny ani tekstu norm. Objaśnienia punktów norm są streszczeniami własnymi.</p>
   <div class="dact"><button class="btn pri" data-act="mclose">Zamknij</button></div>`);
 }
@@ -320,6 +455,7 @@ document.addEventListener('click', e => {
   if (!t.closest('.srch')) { const ac = $('#locac'); if (ac) ac.hidden = true; }
   const tab = t.closest('nav.tabs button'); if (tab) { showTab(tab.dataset.tab); return; }
   if (t.closest('#status')) { showTab('over'); return; }
+  const tg = t.closest('[data-tabgo]'); if (tg) { showTab(tg.dataset.tabgo); return; }
   const ref = t.closest('[data-ref]'); if (ref) { e.preventDefault(); normPopup(ref.dataset.ref, ref); return; }
   const lst = t.closest('[data-lst]');
   if (lst) {
@@ -363,13 +499,16 @@ document.addEventListener('click', e => {
       else if (act === 'ldown' && i < p.layers.length - 1) [p.layers[i + 1], p.layers[i]] = [p.layers[i], p.layers[i + 1]];
       changed(true); return;
     }
-    case 'new': confirmDlg('Nowy projekt', 'Utworzyć pusty projekt? Niezapisane zmiany bieżącego projektu zostaną zastąpione (możesz cofnąć).', 'Nowy projekt', () => { snap(); S = blank(); FILE = { name: '', handle: null }; $('#fileName').textContent = ''; changed(true); showTab('proj'); toast('Utworzono nowy projekt.', true); }); return;
+    case 'new': newProject(); return;
     case 'open': openProject(); return;
     case 'save': saveProject(false); return;
     case 'saveas': saveProject(true); return;
-    case 'print': showTab('rep'); if (ART) { toast('Drukowanie nie działa w podglądzie online – zapisz raport HTML i wydrukuj go z przeglądarki.'); return; } setTimeout(() => window.print(), 250); return;
-    case 'exporthtml': saveBlob(fileBase() + '_raport.html', repHTMLDoc(), 'text/html', 'Raport HTML', '.html').then(h => { if (h) toast('Zapisano raport HTML.'); }); return;
-    case 'csv': saveBlob(fileBase() + '_zestawienie.csv', buildCSV(), 'text/csv', 'Arkusz CSV', '.csv').then(h => { if (h) toast('Zapisano zestawienie CSV.'); }); return;
+    case 'print': doPrint(); return;
+    case 'exporthtml': exportReport('html'); return;
+    case 'exportodt': exportReport('odt'); return;
+    case 'csv': saveFile(fileBase() + '_zestawienie.csv', buildCSV(), 'csv').then(r => { if (r) toast(ART ? 'Zestawienie CSV pobrane.' : 'Zapisano zestawienie CSV' + (r.name ? ': ' + esc(r.name) : '') + '.'); }); return;
+    case 'cloud': openCloud(); return;
+    case 'ownIns': case 'ownDate': case 'ownReset': case 'ownClr': ownAction(act, a); return;
     case 'theme': cycleTheme(); return;
     case 'about': about(); return;
     case 'mclose': closeModal(); return;
@@ -392,16 +531,17 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'projName') { S.meta.name = t.value; save(); return; }
+  if (t.id === 'projName') { S.meta.name = t.value; markDirty(); updateTitle(); save(); return; }
   if (t.id === 'locq') { LOC_Q = t.value; LOC_RES = GEO.search(LOC_Q, 10); locSearchRender(); return; }
   if (t.id === 'matq') { MAT_Q = t.value; $('#matlist').innerHTML = matList(); return; }
   if (t.dataset.psi) { const [k, i] = t.dataset.psi.split('.'); const v = pnum(t.value); if (!isNum(v)) { t.classList.add('bad'); return; } t.classList.remove('bad'); if (!S.psi) S.psi = JSON.parse(JSON.stringify(PSI_DEF)); S.psi[k][+i] = v; clearTimeout(rcT); rcT = setTimeout(() => changed(false), 200); return; }
-  if (t.dataset.o && t.dataset.k) { if (t.dataset.txt) { setField(t); syncFields(t); save(); if (t.dataset.k === 'name') { const h = t.closest('details.item'); if (h) { const h3 = h.querySelector('summary h3'); if (h3) h3.textContent = t.value; } } if (t.dataset.o === 'meta' && t.dataset.k === 'name') $('#projName').value = t.value; return; } onFieldInput(t, false); }
+  if (t.dataset.o && t.dataset.k) { if (t.dataset.txt) { setField(t); syncFields(t); markDirty(); save(); if (t.dataset.k === 'name') { const h = t.closest('details.item'); if (h) { const h3 = h.querySelector('summary h3'); if (h3) h3.textContent = t.value; } } if (t.dataset.o === 'meta' && t.dataset.k === 'name') $('#projName').value = t.value; return; } onFieldInput(t, false); }
 });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'matg') { MAT_G = t.value; $('#matlist').innerHTML = matList(); return; }
-  if (t.dataset.repopt) { S.ui.rep = Object.assign(repOpts(), { [t.dataset.repopt]: t.checked }); save(); renderTab('rep'); return; }
+  if (t.dataset.repopt) { S.ui.rep = Object.assign(repOpts(), { [t.dataset.repopt]: t.checked }); markDirty(); save(); renderTab('rep'); return; }
+  if (t.dataset.repinc) { const id = t.dataset.repinc; if (t.checked) delete S.rep.skip[id]; else S.rep.skip[id] = 1; markDirty(); save(); const lab = t.closest('label'); if (lab) lab.classList.toggle('off', !t.checked); return; }
   if (t.dataset.gperm) { const [gid, pid] = t.dataset.gperm.split('|'); const g = itemOf('groups', gid); if (!g) return; g.perm = g.perm.filter(x => x !== pid); if (t.checked) g.perm.push(pid); g.perm.sort((a, b) => S.perm.findIndex(p => p.id === a) - S.perm.findIndex(p => p.id === b)); changed(false); return; }
   if (t.dataset.gvar) { const [gid, ref] = t.dataset.gvar.split('|'); const g = itemOf('groups', gid); if (!g) return; const sel = t.closest('.vrow').querySelector('select'); g.vars = g.vars.filter(v => v.ref !== ref); if (t.checked) g.vars.push({ ref, key: sel ? sel.value : '' }); if (sel) sel.disabled = !t.checked; changed(false); return; }
   if (t.dataset.gkey) { const [gid, ref] = t.dataset.gkey.split('|'); const g = itemOf('groups', gid); if (!g) return; const v = g.vars.find(x => x.ref === ref); if (v) v.key = t.value; changed(false); return; }
@@ -426,14 +566,17 @@ document.addEventListener('toggle', e => {
   if (key) { if (d.open) delete S.ui.closed[key]; else S.ui.closed[key] = 1; save(); }
 }, true);
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closePop(); closeModal(); }
+  const k = (e.key || '').toLowerCase();
+  if (inHost() && (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && k === 'r'))) { e.preventDefault(); return; }   // w programie odświeżenie strony nic nie daje
+  if (e.key === 'Escape') { closePop(); cloudOpen = false; closeModal(); }
   if (e.target.id === 'locq' && e.key === 'Enter') { e.preventDefault(); if (LOC_RES[0]) locPick(LOC_RES[0]); }
-  if (!(e.ctrlKey || e.metaKey)) return;
-  const k = e.key.toLowerCase();
+  if ($('#modal').classList.contains('on') && e.key !== 'Escape') return;
+  if (e.key === 'F2') { e.preventDefault(); showTab('rep'); return; }
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
   if (k === 's') { e.preventDefault(); saveProject(e.shiftKey); }
   else if (k === 'o') { e.preventDefault(); openProject(); }
-  else if (k === 'p' && !ART) { e.preventDefault(); showTab('rep'); setTimeout(() => window.print(), 250); }
-  else if (k === 'n' && e.altKey === false && e.shiftKey === false) { /* Ctrl+N bywa zarezerwowane przez przeglądarkę */ }
+  else if (k === 'p') { e.preventDefault(); doPrint(); }
+  else if (k === 'n' && !e.shiftKey && !ART) { e.preventDefault(); newProject(); }
 });
 /* rozdzielacz paneli */
 (function splitter() {
@@ -445,18 +588,23 @@ document.addEventListener('keydown', e => {
 })();
 $('#fileIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => loadText(String(rd.result), f.name); rd.readAsText(f); e.target.value = ''; });
 document.addEventListener('dragover', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) e.preventDefault(); });
-document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); const rd = new FileReader(); rd.onload = () => loadText(String(rd.result), f.name); rd.readAsText(f); });
-$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); askDirty('Otwórz projekt', 'Otwórz', () => { const rd = new FileReader(); rd.onload = () => loadText(String(rd.result), f.name); rd.readAsText(f); }); });
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') { cloudOpen = false; closeModal(); } });
 
 /* ---------- start ---------- */
 (function boot() {
   let th = ''; try { th = localStorage.getItem(LS_THEME) || ''; } catch (e) { }
   if (ART) document.documentElement.classList.add('oec-art'); else applyTheme(th);
+  if (ART) { $$('#top [data-act="saveas"], #top [data-act="print"], #top [data-act="exporthtml"], #top [data-act="csv"]').forEach(b => { b.hidden = true; }); $('#top [data-act="open"]').title = 'Otwórz plik projektu (.json / .obc)'; }
+  if (inHost()) document.documentElement.classList.add('oec-host');
   S = loadState() || example();
   R = compute();
   $('#projName').value = S.meta.name || '';
-  $('#projName').addEventListener('change', () => { S.meta.name = $('#projName').value; changed(false); });
+  $('#projName').addEventListener('change', () => { S.meta.name = $('#projName').value; refreshLight(); markDirty(); });
   renderStatus();
   showTab(S.ui.tab || 'proj');
+  if (!DIRTY) CLEAN = stateKey();          // stan z autozapisu bez niezapisanych zmian – punkt odniesienia dla znacznika ●
+  updateTitle();
+  initCapabilities();
   window.__OEC = { get S() { return S; }, get R() { return R; }, EC, genProject, example, compute: () => (R = compute()) };
 })();

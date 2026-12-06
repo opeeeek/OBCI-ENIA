@@ -11,6 +11,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const fin = x => isNum(x) ? String(+x.toFixed(6)).replace('.', ',') : '';
 const pnum = s => { if (s == null) return NaN; s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); if (s === '' || s === '-') return NaN; const v = Number(s); return isFinite(v) ? v : NaN; };
 const today = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
+const APP_VER = '1.1.0';
 const LS_KEY = 'obciazeniaEC.v1', LS_THEME = 'obciazeniaEC.theme';
 const ART = !!window.__OEC_ARTIFACT;   // wersja online (artefakt claude.ai)
 const PSI_DEF = JSON.parse(JSON.stringify(EC.PSI));
@@ -18,7 +19,12 @@ const COLS = ['perm', 'imp', 'snow', 'wind', 'therm', 'groups'];
 const SYM = { perm: 'G', imp: 'Q', snow: 'S', wind: 'W', therm: 'T', groups: 'Σ' };
 const CHIP = { perm: 'G', imp: 'Q', snow: 'S', wind: 'W', therm: 'T', groups: 'X' };
 const TAB_OF = { perm: 'perm', imp: 'imp', snow: 'snow', wind: 'wind', therm: 'therm', groups: 'sum' };
-let S = null, R = null, MAPV = null, MAPL = 'snow', FILE = { name: '', handle: null }, undoSnap = null;
+let S = null, R = null, MAPV = null, MAPL = 'snow', FILE = { name: '', path: '', handle: null }, undoSnap = null;
+let DIRTY = false;                                   // niezapisane zmiany projektu (● przy nazwie pliku, * w tytule okna)
+const CLOUD = { id: null, name: '' };                // projekt otwarty z „Moich projektów” (wersja online)
+const Cap = { dl: null, db: null, col: null, uid: null, list: [], ready: false, slow: false, err: null };   // możliwości artefaktu
+const inHost = () => typeof window.hostRequest === 'function';                                              // okno programu (.exe)
+const baseName = p => String(p || '').split(/[\\/]/).pop();
 
 /* ---------- fabryki ---------- */
 const Ly = (m, t, nm, extra) => Object.assign({ id: uid(), m, mode: (EC.matOf(m).u === 'a' ? 'a' : 'v'), t: isNum(t) ? t : 0, g: EC.matOf(m).g, nm: nm || '' }, extra || {});
@@ -62,6 +68,7 @@ function blank() {
     ts: { Tmax: 36, Tmin: -30, T0: 10, altCorr: false },
     umat: [], perm: [], imp: [], snow: [], wind: [], therm: [], groups: [],
     wiz: { type: 'A', roof: 'duo', L: 20, B: 12, H: 9.5, Hk: 6.5, alpha: 35, n: 3, hp: 0.6, rafter: 0.9 },
+    rep: { mode: 'full', own: '', ownOn: false, skip: {} },
     ui: { tab: 'proj', act: {}, lw: 54, closed: {} }
   };
 }
@@ -80,16 +87,57 @@ function migrate(o) {
   s.wind = s.wind.map(c => Object.assign(newWind(WIND_T[c.type] ? c.type : 'walls'), c));
   s.therm = s.therm.map(c => Object.assign(newTherm(THERM_T[c.type] ? c.type : 'bld'), c));
   s.groups = s.groups.map(g => Object.assign(newGroup(), g, { perm: Array.isArray(g.perm) ? g.perm : [], vars: Array.isArray(g.vars) ? g.vars : [] }));
+  s.rep = Object.assign(blank().rep, o.rep && typeof o.rep === 'object' ? o.rep : {});
+  if (!o.rep && o.ui && o.ui.rep && o.ui.rep.steps === false) s.rep.mode = 'short';
+  if (!s.rep.skip || typeof s.rep.skip !== 'object') s.rep.skip = {};
+  ['app', 'saved', 'version'].forEach(k => { delete s[k]; });
   if (!s.ui.act) s.ui.act = {};
   if (!s.ui.closed) s.ui.closed = {};
   return s;
 }
 function umatMap(s) { const m = {}; ((s || S).umat || []).forEach(u => { m[u.k] = { grp: 'usr', k: u.k, n: u.n || 'materiał własny', g: u.g, u: u.u === 'a' ? 'a' : 'v', r: u.r || '', src: 'u', note: u.note || '' }; }); return m; }
 let saveT = null;
-function flushSave() { if (!S) return; try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { } }
+/* autozapis: w programie (.exe) do pliku w %LOCALAPPDATA%\ObciazeniaEC (hostStore), poza tym w pamięci przeglądarki */
+const fileMeta = () => ({ name: FILE.name || '', path: FILE.path || '', dirty: DIRTY, cloudId: CLOUD.id, cloudName: CLOUD.name });
+function flushSave() {
+  if (!S) return;
+  saveT = null;
+  if (typeof window.hostStore === 'function') { try { window.hostStore(JSON.stringify({ state: S, file: fileMeta() })); } catch (e) { } }
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); localStorage.setItem(LS_KEY + '.file', JSON.stringify(fileMeta())); } catch (e) { }
+}
 function save() { clearTimeout(saveT); saveT = setTimeout(flushSave, 300); }
 window.addEventListener('beforeunload', () => { if (saveT) { clearTimeout(saveT); flushSave(); } });
-function loadState() { try { const t = localStorage.getItem(LS_KEY); if (t) return migrate(JSON.parse(t)); } catch (e) { } return null; }
+function loadState() {
+  const a = window.__AUTOSAVE;
+  if (a && a.state) { try { const st = migrate(a.state); restoreFile(a.file); return st; } catch (e) { } }
+  try { const t = localStorage.getItem(LS_KEY); if (t) { const st = migrate(JSON.parse(t)); let f = null; try { f = JSON.parse(localStorage.getItem(LS_KEY + '.file') || 'null'); } catch (e) { } restoreFile(f); return st; } } catch (e) { }
+  return null;
+}
+function restoreFile(f) {
+  if (!f || typeof f !== 'object') return;
+  FILE = { name: String(f.name || ''), path: inHost() ? String(f.path || '') : '', handle: null };
+  DIRTY = !!f.dirty; CLOUD.id = ART && f.cloudId ? String(f.cloudId) : null; CLOUD.name = CLOUD.id ? String(f.cloudName || '') : '';
+}
+/* niezapisane zmiany: treść projektu (bez stanu widoku S.ui – poza ustawieniami raportu) porównana z ostatnio zapisaną */
+let CLEAN = null;
+function stateKey() { return JSON.stringify([S.ui && S.ui.rep, S], function (k, v) { return k === 'ui' && this === S ? undefined : v; }); }
+function markDirty() { const d = CLEAN === null || stateKey() !== CLEAN; if (d !== DIRTY) { DIRTY = d; updateTitle(); } }
+function setClean() { CLEAN = stateKey(); DIRTY = false; updateTitle(); save(); }
+function updateTitle() {
+  const el = $('#fileName'); if (!el || !S) return;
+  if (ART) {
+    const lab = CLOUD.id ? '☁ ' + (CLOUD.name || 'projekt') : (FILE.name || 'nowy projekt');
+    el.textContent = (DIRTY ? '● ' : '') + lab;
+    el.title = (CLOUD.id ? 'Projekt zapisany na koncie (Moje projekty)' : FILE.name ? 'Plik projektu' : 'Projekt niezapisany') + (DIRTY ? ' – niezapisane zmiany' : '');
+    return;
+  }
+  const fn = FILE.name || 'bez nazwy';
+  el.textContent = (DIRTY ? '● ' : '') + fn;
+  el.title = (FILE.path || fn) + (DIRTY ? ' – niezapisane zmiany' : '');
+  const t = `ObciążeniaEC – ${S.meta.name || 'zestawienie obciążeń'} [${fn}${DIRTY ? ' *' : ''}]`;
+  document.title = t;
+  if (typeof window.hostTitle === 'function') { try { window.hostTitle(t); } catch (e) { } }
+}
 function snap() { undoSnap = JSON.stringify(S); }
 
 /* ---------- lokalizacja → strefy ---------- */
@@ -289,6 +337,7 @@ function toast(msg, undo) {
 let rcT = null;
 function changed(full) {
   R = compute();
+  markDirty();
   save();
   if (full) renderTab(S.ui.tab);
   else refreshLight();

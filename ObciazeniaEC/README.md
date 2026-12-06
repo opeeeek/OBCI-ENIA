@@ -6,10 +6,10 @@ Program do kompletnego zestawiania obciążeń konstrukcji budowlanych w Polsce 
 
 | Plik | Opis |
 |---|---|
-| `dist/ObciazeniaEC.exe` | wersja dla Windows 10/11 (WebView2, jak BelkaŻB), z ikoną aplikacji. Dane robocze: `%AppData%\ObciazeniaEC`. |
+| `dist/ObciazeniaEC.exe` | wersja dla Windows 10/11 (WebView2, jak BelkaŻB 2.14), z ikoną aplikacji: okna zapisu/otwarcia Windows (`.obc`, `.html`, `.odt`, `.csv`), nazwa pliku i znacznik zmian ● na pasku tytułu, skalowanie DPI, autozapis do `%LOCALAPPDATA%\ObciazeniaEC\autosave.json`. Bez WebView2 otwiera program w przeglądarce. |
 | `dist/ObciazeniaEC.html` | ten sam program jako jeden plik – otwórz w Edge/Chrome/Firefox (działa offline). |
 | `src/index.html` | wersja źródłowa (moduły w `src/js/`). |
-| `dist/ObciazeniaEC-online.html` | wariant online (artefakt claude.ai): bez szkieletu dokumentu, z flagą `window.__OEC_ARTIFACT`. Projekt zapisuje się jako `.json`, raport jako HTML/CSV przez mechanizm pobierania artefaktu; brak druku z poziomu podglądu (raport HTML drukuje się z przeglądarki) i pobierania wysokości terenu z internetu (A wpisuje się ręcznie); motyw jasny/ciemny jak w przeglądarce. |
+| `dist/ObciazeniaEC-online.html` | wariant online (artefakt claude.ai): bez szkieletu dokumentu, z flagą `window.__OEC_ARTIFACT`. **Moje projekty** – zapis na koncie (prywatnie, `data/users/<id>`), lista z podsumowaniem, otwieranie, usuwanie; plik `.json` (zgodny z `.obc` programu); raport HTML/.odt/CSV przez mechanizm pobierania artefaktu (druk – z pobranego raportu HTML); bez pobierania wysokości terenu z internetu (A wpisuje się ręcznie); motyw jasny/ciemny jak w przeglądarce. |
 
 Budowanie: `node build.js` (HTML + wariant online) lub `./build-desktop.sh` (HTML + EXE, wymaga Go). Testy: `npm test`.
 
@@ -22,7 +22,11 @@ Budowanie: `node build.js` (HTML + wariant online) lub `./build-desktop.sh` (HTM
 * **W – wiatr** – v_b,0 wg ZK (strefy 1–3, wysokość, pas przejściowy), q_p wg ZK tabl. NA.3 **lub** wzorów ogólnych CEN (c_o, k_I, ρ) **lub** ręcznie + tabela porównawcza; ściany (strefy A–E, profil dla h > b, brak korelacji), dachy płaskie (attyka, zaokrąglenie, mansarda), jedno-, dwu-, czterospadowe, wiaty jedno- i dwuspadowe (φ), ściany wolnostojące i attyki, tablice, siły z c_f, tarcie; c_pe,1…c_pe,10, c_pi (standard, ściana dominująca, μ, ręcznie). **Interaktywny schemat**: rzut budynku z wymiarami (L, B, b, d, e) i łańcuchami wymiarów stref, przekrój/elewacje, barwy wg ciśnienia; przełącznik normowych kierunków wiatru θ = 0°/90° (dla dachu jednospadowego także 180°) – wyniki i tabela stref aktualizują się od razu; kliknięcie strefy pokazuje c_pe,10/c_pe,1, w_e, w_i, w_net, w_d i pole strefy; okno powiększenia.
 * **T – termiczne** – elementy budynków (tabl. 5.1–5.3, także w gruncie), pomosty typu 1–3 (rys. 6.1, tabl. 6.1–6.2, ω_N, ω_M), dowolne ΔT; wydłużenia, krzywizna, naprężenia przy skrępowaniu.
 * **Σ – zestawienia i kombinacje** – dla elementu (strop, dach, krokiew, ściana): bez przeliczeń, na rzut poziomy lub składowe ⟂/∥ do połaci; na m² albo na m bieżący (pasmo b); wszystkie kombinacje SGN (6.10 lub 6.10a/b), SGU (charakterystyczna, częsta, quasi-stała), odrywanie STR i EQU; kat. H nie łączy się ze śniegiem i wiatrem; obciążenia użytkowe sumowane jako jedno oddziaływanie, przypadki S/W jako alternatywy.
-* **Podsumowanie, raport** bez metryki (bez daty, autorów, lokalizacji i podstawy prawnej; mapy stref – opcjonalnie) (druk/PDF, HTML, CSV), zapis/odczyt projektu (`.obc`), autozapis, tryb ciemny, skróty klawiszowe.
+* **Podsumowanie** – wszystkie pozycje z wartościami, przejście do pozycji, wybór pozycji do raportu (☑ „w raporcie”, także dla zestawień Σ).
+* **Raport** (jak w BelkaŻB 2.14) – trzy rodzaje: **pełny** (wartości, schematy, tok obliczeń), **zestawienie** (bez toku obliczeń) i **własny** – edytowalny tekst zapisywany w projekcie (pogrubienie/kursywa/podkreślenie, nagłówki, listy, cofnij/ponów, wstawienie aktualnego raportu pełnego lub zestawienia, daty). Bez metryki (bez daty, autorów, lokalizacji i podstawy prawnej); odwołania do punktów i tablic norm domyślnie pomijane (opcja „odwołania do norm”), mapy stref – opcjonalnie. Zapis: **HTML**, **.odt** (LibreOffice Writer / Word – edytowalny, z rysunkami i proporcjonalnymi kolumnami tabel), **CSV**; druk / PDF na A4 bez nagłówków i stopek przeglądarki (marginesy z dokumentu).
+* **Pliki** – Nowy / Otwórz / Zapisz / Zapisz jako (`.obc`, JSON), pytanie o niezapisane zmiany, nazwa pliku i znacznik ● w tytule (stan zmian liczony z treści projektu), przeciągnij-upuść pliku, autozapis, tryb ciemny. Skróty: F2 – raport, Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+N, Ctrl+P, Esc.
+
+Z BelkaŻB 2.14 nie przeniesiono funkcji specyficznych dla projektowania belek żelbetowych (optymalizacja przekroju, eksport DXF zbrojenia, widok 3D, osie i koty belki, wiele belek w projekcie) – ich odpowiednikiem są tu pozycje obciążeń i zestawienia Σ.
 
 Każda wartość wynikowa ma tok obliczeń ze wzorem, podstawieniem i odwołaniem do normy (kliknięcie → streszczenie punktu normy). Każdy parametr można zmienić ręcznie.
 
