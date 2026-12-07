@@ -1097,7 +1097,7 @@ const KSUR = {
 function thermSite(ts, A) {
   let Tmax = num(ts.Tmax, 36), Tmin = num(ts.Tmin, -30);
   const steps = [];
-  steps.push(['T<sub>max</sub> = ' + F(Tmax, 1) + ' °C, T<sub>min</sub> = ' + F(Tmin, 1) + ' °C (z map ZK dla lokalizacji)', 'PN-EN 1991-1-5, 5.2(2), ZK', '1-5:NA']);
+  steps.push(['T<sub>max</sub> = ' + F(Tmax, 1) + ' °C, T<sub>min</sub> = ' + F(Tmin, 1) + ' °C ' + (ts.src === 'map' ? '(odczyt z mapy izoterm w programie – rekonstrukcja orientacyjna; sprawdź z mapami ZK)' : '(przyjęte dla lokalizacji wg map ZK)'), 'PN-EN 1991-1-5, 5.2(2), ZK', '1-5:NA']);
   if (ts.altCorr && isNum(A) && A > 0) {
     const dMax = A / 100 * 1.0, dMin = A / 100 * 0.5;
     Tmax -= dMax; Tmin -= dMin;

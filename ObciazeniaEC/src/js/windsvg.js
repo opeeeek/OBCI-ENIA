@@ -338,5 +338,5 @@ function fwall(id, r, c, sel) {
   s += legend(yy - 12, maxAbs);
   return wrap(s, '', yy + 8, {});
 }
-SVG.wind = { bld, canopy, fwall, govVal };
+SVG.wind = { bld, canopy, fwall, govVal, _h: { zoneFill, rowsMap, maxAbsOf, legend, sub, govVal } };
 })(typeof window !== 'undefined' ? window : globalThis);

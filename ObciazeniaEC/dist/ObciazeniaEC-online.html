@@ -1,5 +1,5 @@
 <title>ObciążeniaEC</title>
-<meta name="generator" content="ObciazeniaEC 1.2.0">
+<meta name="generator" content="ObciazeniaEC 1.3.0">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22oecg%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%232f6fd0%22/%3E%3Cstop offset=%221%22 stop-color=%22%2315336f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%222%22 y=%222%22 width=%2260%22 height=%2260%22 rx=%2214%22 fill=%22url%28%23oecg%29%22/%3E%3Crect x=%229%22 y=%229%22 width=%2246%22 height=%226%22 rx=%221.5%22 fill=%22%23f6b52e%22/%3E%3Cg fill=%22%23f6b52e%22%3E%3Cpath d=%22M16.5 15h3v12h4.5L18 35l-6-8h4.5z%22/%3E%3Cpath d=%22M30.5 15h3v12h4.5L32 35l-6-8h4.5z%22/%3E%3Cpath d=%22M44.5 15h3v12h4.5L46 35l-6-8h4.5z%22/%3E%3C/g%3E%3Crect x=%226%22 y=%2238%22 width=%2252%22 height=%227%22 rx=%221.5%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M12 45h10l-5 8zM42 45h10l-5 8z%22 fill=%22%23bcd3ff%22/%3E%3Cpath d=%22M9 55.5h16M39 55.5h16%22 stroke=%22%23bcd3ff%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <style id="appcss">/* ObciążeniaEC – układ dwupanelowy jak w BelkaŻB: dane po lewej, wyniki i schematy po prawej. */
 :root {
@@ -18,6 +18,7 @@
   --map-bg: #f7f9f8; --zstroke: rgba(23, 33, 43, .35); --zop: .9;
   --zS1: #F2EDC9; --zS1_2: #DCE5C9; --zS2: #BFDCCF; --zS2_3: #9CCCC8; --zS3: #72B5C0; --zS3_4: #5F9FB1; --zS4: #4E86A2; --zS3_5: #71909B; --zS5: #4B5F70;
   --zW1: #EFEEDA; --zW1_2: #D5DCBF; --zW2: #A8CEE0; --zW3: #C9AB7B;
+  --zF08: #E3EFD3; --zF10: #B9DBE3; --zF12: #86B7D9; --zF14: #5C8CC7;
   --mono: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
   --ui: "Segoe UI", "Segoe UI Variable", system-ui, -apple-system, "Liberation Sans", Arial, sans-serif;
 }
@@ -90,7 +91,7 @@ nav.tabs .sy { display: inline-grid; place-items: center; width: 19px; height: 1
 .dsplit { align-self: stretch; cursor: col-resize; border-radius: 4px; position: relative; }
 .dsplit::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; background: var(--line2); border-radius: 2px; }
 .dsplit:hover::after { background: var(--acc); }
-.dside { position: sticky; top: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.dside { position: static; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 @media (max-width: 980px) { .datawrap { grid-template-columns: minmax(0, 1fr); } .dsplit { display: none; } .dside { position: static; } }
 /* szeroki ekran: dane (lewa) i wyniki (prawa) przewijają się niezależnie, nagłówek zakładki zostaje na miejscu */
 @media (min-width: 981px) {
@@ -100,6 +101,9 @@ nav.tabs .sy { display: inline-grid; place-items: center; width: 19px; height: 1
   .pane.split > .datawrap > .dleft, .pane.split > .datawrap > .dside { min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px 4px 40px 2px; }
   .pane.split > .datawrap > .dside { position: static; }
 }
+/* elementy kolumn nie kurczą się do wysokości okna – kolumna się przewija */
+.dside > *, .dleft > * { flex-shrink: 0; }
+.tb button.on { background: var(--hdrhov); border-color: var(--hdrln); }
 .phead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
 .phead h2 { margin: 0; font-size: 17px; font-weight: 650; }
 .phead .ref { font: 11.5px var(--mono); color: var(--ink3); }
@@ -263,6 +267,17 @@ svg .lyr { stroke: var(--bldln); stroke-width: .8; }
 .rinc.off { color: var(--ink3); text-decoration: line-through; }
 tr.roff td:not(:last-child):not(:first-child) { opacity: .55; }
 #fileName { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---------- generator przegród */
+.pgwrap { display: grid; grid-template-columns: minmax(230px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.pglist { max-height: min(64vh, 640px); overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 4px; background: var(--panel2); }
+.pglist .pgg { font-size: 10.5px; font-weight: 650; letter-spacing: .5px; text-transform: uppercase; color: var(--ink3); padding: 8px 8px 4px; }
+.pglist button { display: flex; width: 100%; gap: 8px; justify-content: space-between; align-items: baseline; text-align: left; border: 1px solid transparent; background: transparent; color: var(--ink); padding: 6px 8px; border-radius: 5px; cursor: pointer; font-size: 12.5px; }
+.pglist button b { font: 600 11.5px var(--mono); color: var(--ink2); white-space: nowrap; }
+.pglist button:hover { background: var(--hover); }
+.pglist button.on { background: var(--acc2); border-color: var(--acc); }
+.pgright h4 { margin: 0 0 4px; font-size: 15px; }
+.pgright .lywrap { margin: 8px 0; }
+@media (max-width: 760px) { .pgwrap { grid-template-columns: minmax(0, 1fr); } .pglist { max-height: 34vh; } }
 /* ---------- podzakładki rodzajów (śnieg, wiatr) */
 .subtabs { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 0 0 12px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); }
 .subtabs .sgl { font-size: 10.5px; font-weight: 650; letter-spacing: .5px; text-transform: uppercase; color: var(--ink3); margin: 0 1px 0 9px; white-space: nowrap; }
@@ -316,6 +331,18 @@ table.t tr[data-lay]:hover td { background: var(--hover); }
 .wdiag { border: 1px solid var(--line2); border-radius: 6px; background: var(--panel2); padding: 6px; margin: 0 0 10px; }
 .wdiag svg.wsvg { width: 100%; height: auto; display: block; max-height: 80vh; }
 .wdiag.big svg.wsvg { max-height: 72vh; }
+/* schematy 3D (aksonometria) */
+.wtools .wview button { padding: 4px 10px; }
+svg .w3f { fill: var(--bld); stroke: none; }
+svg .w3e { fill: none; stroke: var(--bldln); stroke-width: 1.2; stroke-linejoin: round; }
+svg .w3g { fill: var(--ink3); fill-opacity: .07; stroke: var(--ink3); stroke-opacity: .35; stroke-dasharray: 4 3; stroke-width: 1; }
+svg .w3a { stroke: var(--acc); stroke-width: 2.4; } svg .w3ah { fill: var(--acc); }
+svg .w3f2 { stroke: var(--press); stroke-width: 3; } svg .w3f2h { fill: var(--press); }
+svg .w3t { stroke: var(--acc3); stroke-width: 1.8; } svg .w3th { fill: var(--acc3); }
+svg .w3post { stroke: var(--ink2); stroke-width: 3.2; stroke-linecap: round; }
+svg .w3ax { stroke: var(--ink2); stroke-width: 1.2; stroke-dasharray: 6 4; }
+svg .w3fr { fill: var(--acc); fill-opacity: .32; stroke: var(--acc); stroke-width: 1; }
+svg .w3d .wzg path { stroke-linejoin: round; }
 svg.wsvg text { font: 14px var(--ui); fill: var(--ink); }
 svg.wsvg .elab { font-size: 11.5px; font-style: italic; fill: var(--ink2); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
 svg.wsvg .t2 { fill: var(--ink3); }
@@ -377,6 +404,12 @@ svg .mk-h { fill: var(--fail); fill-opacity: .16; stroke: var(--fail); stroke-wi
 .lg i { width: 15px; height: 10px; border-radius: 2px; border: 1px solid var(--zstroke); display: inline-block; opacity: var(--zop); }
 .zS1 { fill: var(--zS1); background: var(--zS1); } .zS1_2 { fill: var(--zS1_2); background: var(--zS1_2); } .zS2 { fill: var(--zS2); background: var(--zS2); } .zS2_3 { fill: var(--zS2_3); background: var(--zS2_3); }
 .zS3 { fill: var(--zS3); background: var(--zS3); } .zS3_4 { fill: var(--zS3_4); background: var(--zS3_4); } .zS4 { fill: var(--zS4); background: var(--zS4); } .zS3_5 { fill: var(--zS3_5); background: var(--zS3_5); } .zS5 { fill: var(--zS5); background: var(--zS5); }
+.zF08 { fill: var(--zF08); background: var(--zF08); } .zF10 { fill: var(--zF10); background: var(--zF10); } .zF12 { fill: var(--zF12); background: var(--zF12); } .zF14 { fill: var(--zF14); background: var(--zF14); }
+svg .fzb { fill: none; stroke: var(--ink2); stroke-opacity: .7; stroke-width: calc(var(--sw) * 1.3); stroke-dasharray: 6 3; }
+svg .isf.tx { fill: var(--press); } svg .isf.tn { fill: var(--suct); }
+svg .isl { fill: none; stroke: var(--ink2); stroke-opacity: .55; stroke-width: calc(var(--sw) * .9); }
+svg .isv text { font: 600 10px var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--map-bg); stroke-width: 3px; stroke-linejoin: round; }
+.thmap .map svg { max-height: 460px; }
 .zW1 { fill: var(--zW1); background: var(--zW1); } .zW1_2 { fill: var(--zW1_2); background: var(--zW1_2); } .zW2 { fill: var(--zW2); background: var(--zW2); } .zW3 { fill: var(--zW3); background: var(--zW3); }
 .srch { position: relative; }
 .ac { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; box-shadow: 0 10px 30px var(--shadow); max-height: 340px; overflow: auto; }
@@ -499,6 +532,7 @@ svg .mk-h { fill: var(--fail); fill-opacity: .16; stroke: var(--fail); stroke-wi
     <button data-act="exporthtml" title="Zapisz raport jako plik HTML"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span class="lbl">Raport HTML</span></button>
     <button data-act="csv" title="Zestawienie wyników do arkusza (CSV)"><span class="lbl">CSV</span></button>
     <span class="sep"></span>
+    <button data-act="scrollMode" id="bScroll" title="Przewijanie: kolumny danych i wyników osobno / cała strona razem" aria-label="Tryb przewijania"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7" height="16" rx="1.5"/><rect x="13.5" y="4" width="7" height="16" rx="1.5"/><path d="M7 8v8M17 8v8M5.5 10 7 8l1.5 2M15.5 14l1.5 2 1.5-2"/></svg></button>
     <button data-act="theme" title="Motyw: automatyczny / jasny / ciemny" aria-label="Motyw"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" style="fill:currentColor"/></svg></button>
     <button data-act="about" title="O programie, skróty, źródła danych" aria-label="O programie">?</button>
   </div>
@@ -5433,7 +5467,7 @@ const KSUR = {
 function thermSite(ts, A) {
   let Tmax = num(ts.Tmax, 36), Tmin = num(ts.Tmin, -30);
   const steps = [];
-  steps.push(['T<sub>max</sub> = ' + F(Tmax, 1) + ' °C, T<sub>min</sub> = ' + F(Tmin, 1) + ' °C (z map ZK dla lokalizacji)', 'PN-EN 1991-1-5, 5.2(2), ZK', '1-5:NA']);
+  steps.push(['T<sub>max</sub> = ' + F(Tmax, 1) + ' °C, T<sub>min</sub> = ' + F(Tmin, 1) + ' °C ' + (ts.src === 'map' ? '(odczyt z mapy izoterm w programie – rekonstrukcja orientacyjna; sprawdź z mapami ZK)' : '(przyjęte dla lokalizacji wg map ZK)'), 'PN-EN 1991-1-5, 5.2(2), ZK', '1-5:NA']);
   if (ts.altCorr && isNum(A) && A > 0) {
     const dMax = A / 100 * 1.0, dMin = A / 100 * 0.5;
     Tmax -= dMax; Tmin -= dMin;
@@ -5667,6 +5701,106 @@ const EC = {
 };
 root.EC = EC;
 if (typeof module !== 'undefined' && module.exports) module.exports = EC;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/przegrody.js */
+/* =====================================================================
+   ObciążeniaEC – GENERATOR PRZEGRÓD
+   Katalog typowych przegród z przykładowymi (klasycznymi) układami warstw – od góry (strona zewnętrzna / wierzch)
+   do dołu (strona wewnętrzna / spód). Materiały z bazy programu; grubości typowe, do zmiany po wstawieniu.
+   Warstwa: [klucz materiału, grubość t [cm] albo '@param', opis] – dla materiałów „na m²” grubość pomijana;
+   elementy w rozstawie (krokwie, legary, belki): ['@rib', materiał, b, h, a [cm], opis].
+   ===================================================================== */
+(function (root) {
+'use strict';
+const PG_GROUPS = { strop: 'Stropy', dach: 'Dachy skośne', plaski: 'Stropodachy i dachy płaskie', sciana: 'Ściany', inne: 'Balkony, schody, podłogi' };
+const P_T = (n, v) => ['grubość płyty ' + n, v, 'cm'], P_I = (n, v) => ['grubość ' + n, v, 'cm'], P_A = v => ['kąt nachylenia', v, '°'];
+const PG = [
+  /* ---------------- stropy ---------------- */
+  { k: 'zbPanel', g: 'strop', n: 'Strop żelbetowy – mieszkanie, panele', d: 'płyta monolityczna, podłoga pływająca z panelami, tynk gipsowy', P: { t: P_T('żelbetowej', 20), ti: P_I('styropianu akustycznego', 4) },
+    L: [['PANL', 0.8, 'panele podłogowe'], ['PODK', 0.3, 'podkład pod panele'], ['JCEM', 5, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', '@ti', 'styropian akustyczny'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'zbPlytki', g: 'strop', n: 'Strop żelbetowy – łazienka / korytarz, płytki', d: 'płytki gresowe na kleju, hydroizolacja podpłytkowa, podłoga pływająca', P: { t: P_T('żelbetowej', 20), ti: P_I('styropianu akustycznego', 4) },
+    L: [['GRES', 1, 'płytki gresowe'], ['KLEJ', 0.5, 'klej do płytek'], ['MPOL', 0.3, 'hydroizolacja podpłytkowa'], ['JCEM', 5, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', '@ti', 'styropian akustyczny'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'teriva', g: 'strop', n: 'Strop gęstożebrowy Teriva 4,0/1', d: 'strop prefabrykowany z nadbetonem, podłoga pływająca, tynk cementowo-wapienny', P: { ti: P_I('styropianu', 5) },
+    L: [['PANL', 0.8, 'panele podłogowe'], ['PODK', 0.3, 'podkład'], ['JCEM', 5, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', '@ti', 'styropian'], ['TER4', 0, 'strop Teriva 4,0/1 z nadbetonem'], ['TCW', 1.5, 'tynk cementowo-wapienny']] },
+  { k: 'hc', g: 'strop', n: 'Strop z płyt kanałowych HC 265 – biuro', d: 'płyty sprężone, wylewka, sufit podwieszany z instalacjami', P: { ti: P_I('styropianu', 3) },
+    L: [['PCV', 0.3, 'wykładzina'], ['WYL', 0.5, 'wylewka samopoziomująca'], ['JCEM', 5, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', '@ti', 'styropian akustyczny'], ['HC26', 0, 'płyty kanałowe HC 265 z zalaniem styków'], ['INSU', 0, 'instalacje + sufit podwieszany']] },
+  { k: 'drewn', g: 'strop', n: 'Strop drewniany belkowy', d: 'belki C24 co 60 cm, deski na OSB, wełna między belkami, sufit g-k', P: { h: ['wysokość belek', 22, 'cm'], ti: P_I('wełny między belkami', 15) },
+    L: [['DESK', 2.8, 'deski podłogowe'], ['OSB', 2.2, 'płyta OSB'], ['@rib', 'C24', 8, '@h', 60, 'belki stropowe C24'], ['WMM', '@ti', 'wełna mineralna (między belkami)'], ['SGK', 0, 'sufit g-k na ruszcie']] },
+  { k: 'garaz', g: 'strop', n: 'Strop nad garażem / piwnicą nieogrzewaną', d: 'ocieplenie od spodu wełną, tynk cienkowarstwowy', P: { t: P_T('żelbetowej', 22), ti: P_I('wełny od spodu', 15) },
+    L: [['GRES', 1, 'płytki'], ['KLEJ', 0.5, 'klej'], ['JCEM', 6, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', 5, 'styropian'], ['ZB', '@t', 'płyta żelbetowa'], ['WMF', '@ti', 'wełna mineralna od spodu'], ['TCIE', 0.5, 'tynk cienkowarstwowy']] },
+  { k: 'poddasze', g: 'strop', n: 'Strop pod nieużytkowym poddaszem', d: 'wełna ułożona na stropie, paroizolacja', P: { t: P_T('żelbetowej', 15), ti: P_I('wełny', 25) },
+    L: [['WMM', '@ti', 'wełna mineralna'], ['FPE', 0.02, 'paroizolacja'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'stalBlacha', g: 'strop', n: 'Strop zespolony na belkach stalowych', d: 'blacha trapezowa jako szalunek tracony, nadbeton (średnio), posadzka', P: { t: ['nadbeton – grubość średnia', 10, 'cm'] },
+    L: [['ZYWI', 0.3, 'posadzka żywiczna'], ['JCEM', 5, 'jastrych'], ['ZB', '@t', 'nadbeton na blasze'], ['BLTR', 0, 'blacha trapezowa stropowa'], ['INST', 0, 'instalacje podwieszone']] },
+  /* ---------------- dachy skośne ---------------- */
+  { k: 'dachowka', g: 'dach', n: 'Dach – dachówka ceramiczna, poddasze użytkowe', d: 'krokwie C24 8×18 co 90 cm, wełna między i pod krokwiami, sufit g-k', P: { a: P_A(35), h: ['wysokość krokwi', 18, 'cm'], ti: P_I('wełny', 25) },
+    L: [['DCER', 0, 'dachówka ceramiczna'], ['LATY', 0, 'łaty i kontrłaty'], ['MEMB', 0, 'membrana wstępnego krycia'], ['@rib', 'C24', 8, '@h', 90, 'krokwie C24'], ['WMM', '@ti', 'wełna mineralna'], ['FPE', 0.02, 'paroizolacja'], ['SGK', 0, 'płyty g-k na ruszcie']] },
+  { k: 'blachodach', g: 'dach', n: 'Dach – blachodachówka, poddasze użytkowe', d: 'pokrycie lekkie, krokwie C24, wełna, sufit g-k', P: { a: P_A(35), h: ['wysokość krokwi', 18, 'cm'], ti: P_I('wełny', 25) },
+    L: [['BLDA', 0, 'blachodachówka'], ['LATY', 0, 'łaty i kontrłaty'], ['MEMB', 0, 'membrana wstępnego krycia'], ['@rib', 'C24', 8, '@h', 90, 'krokwie C24'], ['WMM', '@ti', 'wełna mineralna'], ['FPE', 0.02, 'paroizolacja'], ['SGK', 0, 'płyty g-k na ruszcie']] },
+  { k: 'karpiowka', g: 'dach', n: 'Dach – karpiówka w koronkę', d: 'pokrycie ciężkie, strome, krokwie 10×20', P: { a: P_A(45), h: ['wysokość krokwi', 20, 'cm'], ti: P_I('wełny', 25) },
+    L: [['DKAR', 0, 'dachówka karpiówka (koronka)'], ['LATY', 0, 'łaty i kontrłaty'], ['MEMB', 0, 'membrana'], ['@rib', 'C24', 10, '@h', 90, 'krokwie C24'], ['WMM', '@ti', 'wełna mineralna'], ['FPE', 0.02, 'paroizolacja'], ['SGK', 0, 'płyty g-k na ruszcie']] },
+  { k: 'gont', g: 'dach', n: 'Dach – gont bitumiczny na deskowaniu OSB', d: 'pełne deskowanie OSB 22 mm, krokwie C24', P: { a: P_A(30), h: ['wysokość krokwi', 18, 'cm'], ti: P_I('wełny', 25) },
+    L: [['GONT', 0, 'gont bitumiczny z podkładem'], ['OSB', 2.2, 'płyta OSB'], ['@rib', 'C24', 8, '@h', 90, 'krokwie C24'], ['WMM', '@ti', 'wełna mineralna'], ['FPE', 0.02, 'paroizolacja'], ['SGK', 0, 'płyty g-k na ruszcie']] },
+  { k: 'dachNieocieplony', g: 'dach', n: 'Dach – dachówka cementowa, poddasze nieużytkowe', d: 'bez ocieplenia połaci (ocieplony strop poddasza)', P: { a: P_A(40), h: ['wysokość krokwi', 16, 'cm'] },
+    L: [['DBET', 0, 'dachówka cementowa'], ['LATY', 0, 'łaty i kontrłaty'], ['MEMB', 0, 'membrana'], ['@rib', 'C24', 8, '@h', 90, 'krokwie C24']] },
+  /* ---------------- stropodachy, dachy płaskie ---------------- */
+  { k: 'stropodach', g: 'plaski', n: 'Stropodach pełny – papa termozgrzewalna', d: 'układ tradycyjny: papa 2×, styropian dachowy, warstwa spadkowa, paroizolacja', P: { t: P_T('żelbetowej', 20), ti: P_I('styropianu dachowego', 20) },
+    L: [['PAPA', 1, 'papa termozgrzewalna 2×'], ['EPS', '@ti', 'styropian dachowy EPS 100'], ['FPE', 0.02, 'paroizolacja'], ['BKER', 6, 'keramzytobeton spadkowy (średnio)'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'odwrocony', g: 'plaski', n: 'Stropodach odwrócony z balastem żwirowym', d: 'XPS na hydroizolacji, geowłóknina, żwir 5 cm', P: { t: P_T('żelbetowej', 20), ti: P_I('XPS', 20) },
+    L: [['BALZ', 0, 'balast żwirowy 5 cm'], ['GEOW', 0, 'geowłóknina'], ['XPS', '@ti', 'polistyren ekstrudowany XPS'], ['PAPA', 1, 'hydroizolacja – papa 2×'], ['BKER', 6, 'warstwa spadkowa (średnio)'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'zielony', g: 'plaski', n: 'Dach zielony ekstensywny', d: 'substrat 8–12 cm (nasycony), drenaż, papa antykorzenna', P: { t: P_T('żelbetowej', 22), ti: P_I('XPS', 20) },
+    L: [['DZE', 0, 'dach zielony ekstensywny – substrat z roślinnością'], ['KUBE', 0, 'mata drenażowa'], ['GEOW', 0, 'geowłóknina'], ['XPS', '@ti', 'XPS'], ['PAPA', 1, 'papa antykorzenna 2×'], ['BKER', 6, 'warstwa spadkowa (średnio)'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'taras', g: 'plaski', n: 'Taras nad pomieszczeniem – płytki', d: 'płytki mrozoodporne, jastrych spadkowy, XPS, hydroizolacja', P: { t: P_T('żelbetowej', 20), ti: P_I('XPS', 15) },
+    L: [['GRES', 1, 'płytki mrozoodporne'], ['KLEJ', 0.5, 'klej elastyczny'], ['MPOL', 0.3, 'hydroizolacja podpłytkowa'], ['JCEM', 6, 'jastrych dociskowy (spadek)'], ['FPE', 0.02, 'folia poślizgowa'], ['XPS', '@ti', 'XPS'], ['PAPA', 1, 'papa 2×'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'halaBlacha', g: 'plaski', n: 'Dach hali – blacha trapezowa ocieplona', d: 'membrana PVC, wełna dachowa twarda, paroizolacja, blacha nośna', P: { a: P_A(3), ti: P_I('wełny dachowej', 20) },
+    L: [['MPVC', 0.15, 'membrana PVC'], ['WMD', '@ti', 'wełna mineralna dachowa'], ['FPE', 0.02, 'paroizolacja'], ['T135', 0, 'blacha trapezowa nośna'], ['INST', 0, 'instalacje podwieszone']] },
+  { k: 'halaPW', g: 'plaski', n: 'Dach hali – płyta warstwowa PIR', d: 'płyta warstwowa 100 mm na płatwiach (ciężar płatwi osobno)', P: { a: P_A(6) },
+    L: [['PWPI', 0, 'płyta warstwowa PIR 100 mm'], ['SWPC', 0, 'pasma świetlne – udział uśredniony']] },
+  /* ---------------- ściany ---------------- */
+  { k: 'scPustak', g: 'sciana', n: 'Ściana zewnętrzna – pustak ceramiczny + ETICS', d: 'pustak szlifowany, ocieplenie styropianem w systemie ETICS, tynk gipsowy', P: { t: ['grubość muru', 25, 'cm'] },
+    L: [['ETIC', 0, 'ETICS (styropian + klej + siatka + tynk)'], ['PCER', '@t', 'pustak ceramiczny'], ['TGIP', 1.5, 'tynk gipsowy']] },
+  { k: 'scSilikat', g: 'sciana', n: 'Ściana zewnętrzna – silikat + ETICS', d: 'bloczki silikatowe pełne, ocieplenie wełną w systemie ETICS', P: { t: ['grubość muru', 18, 'cm'] },
+    L: [['ETIC', 0, 'ETICS (wełna + klej + siatka + tynk)'], ['SPEL', '@t', 'bloczki silikatowe pełne'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'scBK', g: 'sciana', n: 'Ściana zewnętrzna – beton komórkowy + ETICS', d: 'bloczki BK 600 na cienką spoinę', P: { t: ['grubość muru', 24, 'cm'] },
+    L: [['ETIC', 0, 'ETICS'], ['BK600', '@t', 'beton komórkowy 600'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'scTroj', g: 'sciana', n: 'Ściana trójwarstwowa z licem klinkierowym', d: 'klinkier 12, wełna, silikat 18 (warstwa nośna)', P: { t: ['grubość warstwy nośnej', 18, 'cm'], ti: P_I('wełny', 15) },
+    L: [['CKLI', 12, 'cegła klinkierowa (lico)'], ['WMF', '@ti', 'wełna mineralna'], ['SPEL', '@t', 'silikat (warstwa nośna)'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'scWent', g: 'sciana', n: 'Ściana żelbetowa z elewacją wentylowaną', d: 'płyty elewacyjne na ruszcie, wełna fasadowa', P: { t: ['grubość ściany', 20, 'cm'], ti: P_I('wełny', 15) },
+    L: [['ELEW', 0, 'elewacja wentylowana (płyty na ruszcie)'], ['WMF', '@ti', 'wełna fasadowa'], ['ZB', '@t', 'ściana żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'scWew', g: 'sciana', n: 'Ściana wewnętrzna nośna – silikat', d: 'tynk obustronny', P: { t: ['grubość muru', 18, 'cm'] },
+    L: [['TGIP', 1, 'tynk gipsowy'], ['SPEL', '@t', 'bloczki silikatowe'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'scDzBK', g: 'sciana', n: 'Ściana działowa – beton komórkowy', d: 'bloczki BK 600, tynk obustronny', P: { t: ['grubość ścianki', 12, 'cm'] },
+    L: [['TGIP', 1, 'tynk gipsowy'], ['BK600', '@t', 'beton komórkowy 600'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'scDzGK', g: 'sciana', n: 'Ścianka działowa g-k na profilach', d: 'jednowarstwowe opłytowanie, wełna', P: {},
+    L: [['SGK1', 0, 'ścianka g-k 1×12,5 mm z wełną']] },
+  { k: 'scPiwnica', g: 'sciana', n: 'Ściana piwnicy żelbetowa z izolacją', d: 'folia kubełkowa, XPS, izolacja przeciwwodna', P: { t: ['grubość ściany', 25, 'cm'], ti: P_I('XPS', 10) },
+    L: [['KUBE', 0, 'folia kubełkowa'], ['XPS', '@ti', 'XPS'], ['MPOL', 0.4, 'izolacja przeciwwodna (masa)'], ['ZB', '@t', 'ściana żelbetowa'], ['TCW', 1.5, 'tynk cementowo-wapienny']] },
+  /* ---------------- inne ---------------- */
+  { k: 'balkon', g: 'inne', n: 'Płyta balkonowa żelbetowa – płytki', d: 'płytki mrozoodporne, jastrych spadkowy, tynk od spodu', P: { t: P_T('żelbetowej', 18) },
+    L: [['GRES', 1, 'płytki mrozoodporne'], ['KLEJ', 0.5, 'klej elastyczny'], ['MPOL', 0.3, 'hydroizolacja podpłytkowa'], ['JCEM', 5, 'jastrych spadkowy (średnio)'], ['ZB', '@t', 'płyta żelbetowa'], ['TCIE', 0.5, 'tynk cienkowarstwowy']] },
+  { k: 'schody', g: 'inne', n: 'Bieg schodowy żelbetowy', d: 'płyta biegu + stopnie 17,5/28 cm (średnio h/2), okładzina gres; ciężar na m² biegu', P: { a: P_A(32), t: P_T('biegu', 15), s: ['wysokość stopnia', 17.5, 'cm'] },
+    L: [['GRES', 2, 'okładzina stopni (średnio)'], ['KLEJ', 0.5, 'klej'], ['BET', '@s/2', 'stopnie betonowe (średnio h/2)'], ['ZB', '@t', 'płyta biegu'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'podlGrunt', g: 'inne', n: 'Podłoga na gruncie', d: 'na chudym betonie – ciężar na grunt / płytę fundamentową', P: { ti: P_I('styropianu podłogowego', 15) },
+    L: [['GRES', 1, 'płytki'], ['KLEJ', 0.5, 'klej'], ['JCEM', 6, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', '@ti', 'styropian podłogowy'], ['PAPA', 0.5, 'izolacja przeciwwilgociowa'], ['BET', 10, 'chudy beton']] }
+];
+function pval(v, par) {
+  if (typeof v !== 'string' || v[0] !== '@') return v;
+  const m = /^@(\w+)(?:\/(\d+))?$/.exec(v); if (!m) return 0;
+  const x = par[m[1]]; return m[2] ? x / +m[2] : x;
+}
+/* przegroda (obiekt pozycji G) z szablonu i parametrów */
+function build(t, par, mk) {
+  par = Object.assign({}, ...Object.entries(t.P || {}).map(([k, d]) => ({ [k]: d[1] })), par || {});
+  const layers = t.L.map(L => {
+    if (L[0] === '@rib') return mk.rib(L[1], pval(L[2], par), pval(L[3], par), pval(L[4], par), L[5]);
+    return mk.ly(L[0], pval(L[1], par), L[2]);
+  });
+  const alpha = isFinite(+par.a) ? +par.a : 0;
+  return { type: 'layers', name: t.n, alpha, basis: 'pow', layers };
+}
+root.PRZEGRODY = { PG, PG_GROUPS, build };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -5997,7 +6131,13 @@ const CITIES = [['Warszawa', 21.012, 52.230], ['Kraków', 19.945, 50.065], ['Gda
 const MAP_CACHE = {};
 function ringPath(r) { return r.map((p, i) => (i ? 'L' : 'M') + mx(p[0]).toFixed(1) + ' ' + my(p[1]).toFixed(1)).join('') + 'Z'; }
 let MAP_N = 0;
+/* dodatkowe warstwy mapy (clim.js): { warstwa: { name, svg: () => string, leg: () => html } } */
+const MAP_EXT = {};
 function mapLayer(layer, nb) {
+  if (MAP_EXT[layer]) {
+    if (!MAP_CACHE[layer]) MAP_CACHE[layer] = MAP_EXT[layer].svg() + `<path class="wj" d="${GEO.woj().map(ringPath).join('')}"/>`;
+    return MAP_CACHE[layer].replace(/@ID@/g, 'mc' + (++MAP_N));
+  }
   const key = layer + (nb ? '-nb' : '');
   if (MAP_CACHE[key]) return MAP_CACHE[key].replace(/@ID@/g, 'mc' + (++MAP_N));
   const feats = layer === 'wind' ? GEO.wind() : GEO.snow();
@@ -6030,8 +6170,8 @@ function map(layer, view, mark, opts) {
     mk = `<g class="mk"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(r * 2.6).toFixed(2)}" class="mk-h"/><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${r.toFixed(2)}" class="mk-c"/></g>`;
   }
   const cities = CITIES.map(([n, lo, la]) => `<g class="ct"><circle cx="${mx(lo).toFixed(1)}" cy="${my(la).toFixed(1)}" r="${(2.2 * sc).toFixed(2)}"/><text x="${(mx(lo) + 4 * sc).toFixed(1)}" y="${(my(la) + 3 * sc).toFixed(1)}" style="font-size:${(11 * sc).toFixed(2)}px">${n}</text></g>`).join('');
-  const svg = `<svg ${opts.attr || ''} viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" role="img" aria-label="Mapa stref${opts.nb ? ' (bez pasów przejściowych)' : ''}" style="--sw:${(1 * sc).toFixed(3)}px">${mapLayer(layer, opts.nb)}${cities}${mk}</svg>`;
-  const leg = (layer === 'wind' ? WIND_LEG : SNOW_LEG).filter(([c]) => !opts.nb || !c.includes('-')).map(([c, t]) => `<span class="lg"><i class="z${c.replace('-', '_')}"></i>${t}</span>`).join('');
+  const svg = `<svg ${opts.attr || ''} viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" role="img" aria-label="${MAP_EXT[layer] ? esc(MAP_EXT[layer].name) : 'Mapa stref' + (opts.nb ? ' (bez pasów przejściowych)' : '')}" style="--sw:${(1 * sc).toFixed(3)}px">${mapLayer(layer, opts.nb)}${cities}${mk}</svg>`;
+  const leg = MAP_EXT[layer] ? MAP_EXT[layer].leg() : (layer === 'wind' ? WIND_LEG : SNOW_LEG).filter(([c]) => !opts.nb || !c.includes('-')).map(([c, t]) => `<span class="lg"><i class="z${c.replace('-', '_')}"></i>${t}</span>`).join('');
   return { svg, leg };
 }
 function zoomView(cx, cy, z) {
@@ -6039,7 +6179,7 @@ function zoomView(cx, cy, z) {
   return { x: Math.max(-40, Math.min(MAP_W - w + 40, cx - w / 2)), y: Math.max(-40, Math.min(MAP_H - h + 40, cy - h / 2)), w, h };
 }
 
-root.SVG = { arrow, snow, walls, roofPlan, fwall, layers, canopy, stack, map, zoomView, GEO, mx, my, ilon, ilat, MAP_W, MAP_H, esc, strip };
+root.SVG = { arrow, snow, walls, roofPlan, fwall, layers, canopy, stack, map, zoomView, GEO, mx, my, ilon, ilat, MAP_W, MAP_H, MAP_EXT, esc, strip };
 root.GEO = GEO;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -6385,7 +6525,641 @@ function fwall(id, r, c, sel) {
   s += legend(yy - 12, maxAbs);
   return wrap(s, '', yy + 8, {});
 }
-SVG.wind = { bld, canopy, fwall, govVal };
+SVG.wind = { bld, canopy, fwall, govVal, _h: { zoneFill, rowsMap, maxAbsOf, legend, sub, govVal } };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/wind3d.js */
+/* =====================================================================
+   ObciążeniaEC – schematy wiatru 3D (aksonometria)
+   budynki (ściany, dachy płaskie, jedno-, dwu-, czterospadowe), wiaty,
+   ściany wolnostojące / attyki, tablice, siły na element, tarcie.
+   Strefy barwione wg w_net (parcie / ssanie) i klikane jak na rzucie
+   (data-wz="idPozycji|klucz strefy"); strzałki – kierunek wiatru θ.
+   Rysunek poglądowy: wymiary stref wg PN-EN 1991-1-4 (jak na rzucie).
+   ===================================================================== */
+(function (root) {
+'use strict';
+const EC = root.EC, SVG = root.SVG;
+const { F, Fs, isNum, rad, num } = EC;
+const esc = SVG.esc, strip = SVG.strip, HW = SVG.wind._h;
+const W = 720;
+const fx = v => v.toFixed(1);
+
+/* ---------- rzutowanie: widok z lewego przedniego narożnika, z góry ---------- */
+const AZ = rad(32), EL = rad(26);
+const ca = Math.cos(AZ), sa = Math.sin(AZ), ce = Math.cos(EL), se = Math.sin(EL);
+const VIEW = [sa * ce, ca * ce, -se];                         // kierunek patrzenia (świat)
+const LIGHT = (() => { const l = [-0.35, -0.6, 1]; const n = Math.hypot(...l); return l.map(v => v / n); })();
+const pr = p => [p[0] * ca - p[1] * sa, -((p[0] * sa + p[1] * ca) * se + p[2] * ce)];
+const depth = p => p[0] * VIEW[0] + p[1] * VIEW[1] + p[2] * VIEW[2];
+
+/* ---------- wektory i wielokąty ---------- */
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cen = P => { const s = [0, 0, 0]; P.forEach(p => { s[0] += p[0]; s[1] += p[1]; s[2] += (p[2] || 0); }); return s.map(v => v / P.length); };
+function newell(P) {
+  const n = [0, 0, 0];
+  for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); }
+  return n;
+}
+function dedupe(P) {
+  const o = [];
+  P.forEach(p => { const q = o[o.length - 1]; if (!q || Math.hypot(p[0] - q[0], p[1] - q[1], (p[2] || 0) - (q[2] || 0)) > 1e-7) o.push(p); });
+  while (o.length > 1 && Math.hypot(o[0][0] - o[o.length - 1][0], o[0][1] - o[o.length - 1][1], (o[0][2] || 0) - (o[o.length - 1][2] || 0)) <= 1e-7) o.pop();
+  return o;
+}
+function area2(P) { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
+/* Sutherland–Hodgman: wielokąt S przycięty do wielokąta wypukłego C (2D) */
+function clip(S, C) {
+  const sg = area2(C) >= 0 ? 1 : -1;
+  let out = S.slice();
+  for (let i = 0; i < C.length && out.length; i++) {
+    const a = C[i], b = C[(i + 1) % C.length];
+    const side = p => sg * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]));
+    const inp = out; out = [];
+    for (let j = 0; j < inp.length; j++) {
+      const p = inp[j], q = inp[(j + 1) % inp.length], sp = side(p), sq = side(q), ip = sp >= -1e-9, iq = sq >= -1e-9;
+      if (ip) out.push(p);
+      if (ip !== iq) { const t = sp / (sp - sq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    }
+  }
+  out = dedupe(out);
+  return out.length >= 3 && Math.abs(area2(out)) > 1e-6 ? out : null;
+}
+function inPoly(p, P) {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; }
+  return c;
+}
+
+/* ---------- scena: elementy sortowane od najdalszych (malarz) ---------- */
+function scene(id, rows, maxAbs, sel) {
+  const items = [];
+  const zoneTitle = (key, row) => `<title>${esc(key)}${row ? ': ' + Fs(row.max.w, 3) + ' / ' + Fs(row.min.w, 3) + ' kN/m²' : ''}</title>`;
+  function label(Q, row, name) {
+    const a = Math.abs(area2(Q)); if (a < 120) return '';
+    const c = [0, 0]; let A = 0;
+    for (let i = 0; i < Q.length; i++) { const p = Q[i], q = Q[(i + 1) % Q.length], cr = p[0] * q[1] - q[0] * p[1]; A += cr; c[0] += (p[0] + q[0]) * cr; c[1] += (p[1] + q[1]) * cr; }
+    const cx = c[0] / (3 * A), cy = c[1] / (3 * A);
+    /* napis mieści się w strefie, gdy cały jego prostokąt leży w wielokącie */
+    const fits = (y, w, up, dn) => [[cx - w / 2, y - up], [cx + w / 2, y - up], [cx - w / 2, y + dn], [cx + w / 2, y + dn]].every(pt => inPoly(pt, Q));
+    const nm = HW.sub(name), nl = String(name).replace(/[₀₉₁₈]/g, '').length, nw = nl * 11 + 4;
+    const tx = (y, cl, st, t) => `<text x="${fx(cx)}" y="${fx(y)}" text-anchor="middle" class="${cl}"${st ? ` style="${st}"` : ''} pointer-events="none">${t}</text>`;
+    if (row && fits(cy - 2, nw, 13, 3)) {
+      const v = HW.govVal(row), both = row.max.w > 0.0005 && row.min.w < -0.0005;
+      const t2 = Fs(row.max.w, 2) + ' / ' + Fs(row.min.w, 2), t1 = Fs(v, 2);
+      const vt = both && fits(cy + 14, t2.length * 7.9 + 4, 11, 3) ? t2 : fits(cy + 14, t1.length * 7.9 + 4, 11, 3) ? t1 : '';
+      if (vt) return tx(cy - 2, 'zl', '', nm) + tx(cy + 14, 'zv', '', vt);
+    }
+    if (fits(cy + 5, nl * 9.5 + 2, 11, 3)) return tx(cy + 5, 'zl', 'font-size:14px', nm);
+    if (fits(cy + 4, nl * 7 + 1, 8, 2)) return tx(cy + 4, 'zl', 'font-size:10.5px', nm);
+    return '';
+  }
+  function badge(p, key) {
+    const row = rows[key], on = sel === key ? ' wzsel' : '';
+    return `<g data-wz="${esc(id)}|${esc(key)}" class="wzg${on}"><rect x="${fx(p[0] - 15)}" y="${fx(p[1] - 11)}" width="30" height="22" rx="5" ${HW.zoneFill(row, maxAbs)}/><text x="${fx(p[0])}" y="${fx(p[1] + 5)}" text-anchor="middle" class="zl" style="font-size:12.5px">${HW.sub(row ? row.base : key)}</text>${zoneTitle(key, row)}</g>`;
+  }
+  const api = {
+    items,
+    /* ściana / połać: P – wielokąt 3D; zs – strefy [{key, P, row?, name?}]; o: {inner, two, cls, badges, plain} */
+    face(P, zs, o) {
+      o = o || {};
+      P = dedupe(P); if (P.length < 3) return;
+      let n = newell(P); const nl = Math.hypot(n[0], n[1], n[2]); if (nl < 1e-9) return; n = n.map(v => v / nl);
+      if (o.inner && dot(n, sub3(cen(P), o.inner)) < 0) n = n.map(v => -v);
+      const vis = dot(n, VIEW) < -1e-6;
+      if (!vis && !o.two) return;
+      if (!vis) n = n.map(v => -v);
+      const shade = o.plain ? 0 : (1 - Math.max(0, dot(n, LIGHT))) * 0.26;
+      items.push({ d: depth(cen(P)) + (o.bias || 0), pts: P, draw: T => {
+        const pth = Q => 'M' + Q.map(p => { const s = T(p); return fx(s[0]) + ' ' + fx(s[1]); }).join('L') + 'Z';
+        let s = `<path d="${pth(P)}" class="${o.cls || 'w3f'}"/>`, lab = '';
+        (zs || []).forEach(z => {
+          const row = z.row || rows[z.key], on = sel === z.key ? ' wzsel' : '';
+          s += z.nosel ? `<path d="${pth(z.P)}" ${z.fill || HW.zoneFill(row, maxAbs)}/>` : `<g data-wz="${esc(id)}|${esc(z.key)}" class="wzg${on}"><path d="${pth(z.P)}" ${z.fill || HW.zoneFill(row, maxAbs)}/>${zoneTitle(z.key, z.row ? null : row)}</g>`;
+          if (z.lbl !== false) lab += label(z.P.map(T), row, z.name || (rows[z.key] ? rows[z.key].base : z.key));
+        });
+        if (shade > 0.004) s += `<path d="${pth(P)}" fill="#0b1220" fill-opacity="${shade.toFixed(3)}" pointer-events="none"/>`;
+        s += `<path d="${pth(P)}" class="w3e" pointer-events="none"/>` + lab;
+        if (o.badges) s += o.badges.map(bg => badge(T(bg.p), bg.key)).join('');
+        if (o.text) s += o.text(T);
+        return s;
+      } });
+    },
+    line(a, b, cls, dd) { items.push({ d: isNum(dd) ? dd : depth(cen([a, b])), pts: [a, b], draw: T => { const p = T(a), q = T(b); return `<line x1="${fx(p[0])}" y1="${fx(p[1])}" x2="${fx(q[0])}" y2="${fx(q[1])}" class="${cls}"/>`; } }); },
+    arrow(a, b, cls, dd) {
+      items.push({ d: isNum(dd) ? dd : depth(cen([a, b])), pts: [a, b], draw: T => {
+        const p = T(a), q = T(b), an = Math.atan2(q[1] - p[1], q[0] - p[0]), s = 10;
+        const h1 = [q[0] - s * Math.cos(an - 0.42), q[1] - s * Math.sin(an - 0.42)], h2 = [q[0] - s * Math.cos(an + 0.42), q[1] - s * Math.sin(an + 0.42)];
+        const k = cls || 'w3a';
+        return `<line x1="${fx(p[0])}" y1="${fx(p[1])}" x2="${fx(q[0] - 6 * Math.cos(an))}" y2="${fx(q[1] - 6 * Math.sin(an))}" class="${k}"/><path d="M${fx(q[0])} ${fx(q[1])}L${fx(h1[0])} ${fx(h1[1])}L${fx(h2[0])} ${fx(h2[1])}Z" class="${k}h"/>`;
+      } });
+    },
+    text(p, txt, cls, anchor, dx, dy) { items.push({ d: -1e12, pts: [p], tx: true, draw: T => { const s = T(p); return `<text x="${fx(s[0] + (dx || 0))}" y="${fx(s[1] + (dy || 0))}" text-anchor="${anchor || 'middle'}" class="${cls || 'elab'}">${txt}</text>`; } }); },
+    ground(P) { items.push({ d: 1e12, pts: P, draw: T => `<path d="M${P.map(p => { const s = T(p); return fx(s[0]) + ' ' + fx(s[1]); }).join('L')}Z" class="w3g"/>` }); },
+    /* pionowy wymiar 3D (np. wysokość h) */
+    dimZ(p, z0, z1, txt, side) {
+      const a = [p[0], p[1], z0], b = [p[0], p[1], z1];
+      items.push({ d: -1e9, pts: [a, b], draw: T => {
+        const s = T(a), q = T(b), o = side === 'l' ? -1 : 1;
+        return `<g class="dim"><line x1="${fx(s[0])}" y1="${fx(s[1])}" x2="${fx(q[0])}" y2="${fx(q[1])}"/><line x1="${fx(s[0] - 5)}" y1="${fx(s[1])}" x2="${fx(s[0] + 5)}" y2="${fx(s[1])}"/><line x1="${fx(q[0] - 5)}" y1="${fx(q[1])}" x2="${fx(q[0] + 5)}" y2="${fx(q[1])}"/><text x="${fx(s[0] + o * 8)}" y="${fx((s[1] + q[1]) / 2 + 4)}" text-anchor="${o < 0 ? 'end' : 'start'}">${txt}</text></g>`;
+      } });
+    }
+  };
+  return api;
+}
+/* złożenie sceny w SVG: dopasowanie skali, nagłówek i legenda */
+function render(sc, o) {
+  const P = [];
+  sc.items.forEach(it => it.pts.forEach(p => P.push(pr(p))));
+  if (!P.length) return '';
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const bw = Math.max(x1 - x0, 1e-6), bh = Math.max(y1 - y0, 1e-6);
+  const mx = o.mx || 84, top = 40, hmax = o.hmax || 360;
+  const k = Math.min((W - 2 * mx) / bw, hmax / bh);
+  const ox = (W - bw * k) / 2, oy = top;
+  const T = p => { const q = pr(p); return [(q[0] - x0) * k + ox, (q[1] - y0) * k + oy]; };
+  const its = sc.items.slice().sort((a, b) => b.d - a.d);
+  let s = `<text x="8" y="18" class="sec">${o.title}</text>`;
+  its.forEach(it => { s += it.draw(T); });
+  let H = top + bh * k + (o.gap || 34);
+  if (o.legend !== false) { s += HW.legend(H, o.maxAbs, o.caption || ''); H += 22; }
+  else if (o.caption) { s += `<text x="8" y="${fx(H + 10)}" class="t2" style="font-size:11.5px">${o.caption}</text>`; H += 22; }
+  if (o.note) { s += `<text x="8" y="${fx(H + 8)}" class="t2" style="font-size:11px">${o.note}</text>`; H += 18; }
+  return `<svg class="wsvg w3d" viewBox="0 0 ${W} ${Math.ceil(H)}" role="img" aria-label="${esc(strip(o.title))}">${s}</svg>`;
+}
+
+/* strzałki wiatru: 3 strzałki o kierunku w (rzut) przed powierzchnią nawietrzną */
+function windArrows(sc, starts, w, len, lbl) {
+  starts.forEach((p, i) => {
+    const a = [p[0] - w[0] * len, p[1] - w[1] * len, p[2]];
+    sc.arrow(a, p);
+    if (i === 1 && lbl) sc.text(a, lbl, 'wlab', 'middle', 0, 18);
+  });
+}
+
+/* =====================================================================
+   BUDYNKI
+   ===================================================================== */
+function bld(c, r, D, sel) {
+  const sh = c.type, th = D.th;
+  const L = Math.max(r.L || 0, 0.01), B = Math.max(r.B || 0, 0.01), h = Math.max(r.h || 0, 0.01);
+  const rows = HW.rowsMap(D.rows), maxAbs = HW.maxAbsOf(D.rows);
+  const b = D.b, d = D.d, e = D.e;
+  const e10 = Math.min(e / 10, d), e4 = Math.min(e / 4, b / 2), e2 = Math.min(e / 2, d);
+  const sfx = (sh === 'walls' || sh === 'flat') ? (th === '0' ? '' : '₉₀') : (th === '0' ? '₀' : th === '90' ? '₉₀' : '₁₈₀');
+  const K = z => z + sfx;
+  /* (u – wzdłuż wiatru od krawędzi nawietrznej, v – w poprzek) → (X wzdłuż L, Y wzdłuż B) */
+  const M = th === '0' ? (u, v) => [v, u] : th === '180' ? (u, v) => [L - v, B - u] : sh === 'mono' ? (u, v) => [u, B - v] : (u, v) => [u, v];
+  const wv = th === '0' ? [0, 1] : th === '180' ? [0, -1] : [1, 0];
+  const R = (key, u0, u1, v0, v1, only) => (u1 - u0 > 1e-6 && v1 - v0 > 1e-6 ? { key: K(key), P: [M(u0, v0), M(u1, v0), M(u1, v1), M(u0, v1)], only } : null);
+  const span = Math.max(L, B, h);
+  const t = Math.tan(rad(Math.abs(r.alpha || 0)));
+  const rect = [[0, 0], [L, 0], [L, B], [0, B]];
+  let roofs, hp = 0, zTop = h;
+  if (sh === 'walls' || sh === 'flat') { hp = sh === 'flat' ? Math.max(r.hp || 0, 0) : 0; roofs = [{ n: 'r', P: rect, z: () => h }]; }
+  else if (sh === 'mono') { const hl = Math.max(h - B * t, 0.3 * h); roofs = [{ n: 'r', P: rect, z: (X, Y) => hl + (h - hl) * Y / B }]; }
+  else if (sh === 'duo') {
+    const dz = Math.min((B / 2) * t, 0.7 * h), up = (r.alpha || 0) >= 0;
+    const zf = up ? (X, Y) => h - dz + dz * Y / (B / 2) : (X, Y) => h - dz * Y / (B / 2);
+    const zk = up ? (X, Y) => h - dz + dz * (B - Y) / (B / 2) : (X, Y) => h - dz * (B - Y) / (B / 2);
+    roofs = [{ n: 'f', P: [[0, 0], [L, 0], [L, B / 2], [0, B / 2]], z: zf }, { n: 'k', P: [[0, B / 2], [L, B / 2], [L, B], [0, B]], z: zk }];
+  } else {
+    const a0 = r.alpha || 30, a90 = r.alpha90 || a0;
+    const dz = Math.min((B / 2) * Math.tan(rad(a0)), 0.7 * h), he = h - dz;
+    const ext = Math.max(Math.min(dz / Math.max(Math.tan(rad(a90)), 1e-6), L / 2), 1e-6);
+    roofs = [
+      { n: 'f', P: [[0, 0], [L, 0], [L - ext, B / 2], [ext, B / 2]], z: (X, Y) => he + dz * Y / (B / 2) },
+      { n: 'k', P: [[0, B], [ext, B / 2], [L - ext, B / 2], [L, B]], z: (X, Y) => he + dz * (B - Y) / (B / 2) },
+      { n: 'l', P: [[0, 0], [ext, B / 2], [0, B]], z: X => he + dz * X / ext },
+      { n: 'r', P: [[L, 0], [L, B], [L - ext, B / 2]], z: X => he + dz * (L - X) / ext }
+    ];
+    roofs.ext = ext;
+  }
+  roofs.forEach(f => f.P = dedupe(f.P));
+  /* strefy dachu (w rzucie) – jak na rzucie 2D */
+  let zr = [];
+  const badges = [];
+  if (sh === 'flat' || (sh === 'duo' && th === '90')) {
+    zr = [R('F', 0, e10, 0, e4), R('F', 0, e10, b - e4, b), R('G', 0, e10, e4, b - e4), R('H', e10, e2, 0, b), d > e / 2 ? R('I', e2, d, 0, b) : null];
+  } else if (sh === 'mono' && th !== '90') {
+    zr = [R('F', 0, e10, 0, e4), R('F', 0, e10, b - e4, b), R('G', 0, e10, e4, b - e4), R('H', e10, d, 0, b)];
+  } else if (sh === 'mono') {
+    zr = [R('Fup', 0, e10, 0, e4), R('Flow', 0, e10, b - e4, b), R('G', 0, e10, e4, b - e4), R('H', e10, e2, 0, b), d > e / 2 ? R('I', e2, d, 0, b) : null];
+  } else if (sh === 'duo') {
+    const ur = d / 2, er = Math.min(e / 10, d / 2);
+    zr = [R('F', 0, er, 0, e4), R('F', 0, er, b - e4, b), R('G', 0, er, e4, b - e4), R('H', er, ur, 0, b), R('J', ur, ur + er, 0, b), R('I', ur + er, d, 0, b)];
+  } else if (sh === 'hip') {
+    const ext = roofs.ext;
+    const ww = th === '0' ? ['f'] : ['l'], lw = th === '0' ? ['k'] : ['r'], sd = th === '0' ? ['l', 'r'] : ['f', 'k'];
+    const ur1 = th === '0' ? d / 2 : d - ext;
+    zr = [R('F', 0, e10, 0, e4, ww), R('F', 0, e10, b - e4, b, ww), R('G', 0, e10, e4, b - e4, ww), R('H', e10, d, 0, b, ww),
+      R('J', ur1, ur1 + e10, 0, b, lw), R('I', ur1 + e10, d, 0, b, lw), R('N', 0, d, 0, b, sd)];
+    const depthS = th === '0' ? Math.min(ext, b / 2) : b / 2, uLine = th === '0' ? d / 4 : ext / 2;
+    [['M', Math.max(0.22 * d, e10 + 0.06 * d), 0.3], ['L', uLine + 0.05 * d, 0.6], ['K', 0.86 * d, 0.3]].forEach(([z, uu, fv]) => {
+      [depthS * fv, b - depthS * fv].forEach(vv => badges.push({ key: K(z), q: M(uu, vv), only: sd }));
+    });
+  }
+  zr = zr.filter(Boolean);
+  /* oznaczenia K, L, M – na najbliższej połaci bocznej */
+  badges.forEach(bq => { let bd = Infinity; roofs.forEach(f => { if (!bq.only.includes(f.n)) return; const cf = cen(f.P); const dd = Math.hypot(bq.q[0] - cf[0], bq.q[1] - cf[1]); if (dd < bd) { bd = dd; bq.f = f.n; } }); });
+  const inner = [L / 2, B / 2, 0.15 * h];
+  const sc = scene(c.id, rows, maxAbs, sel);
+  sc.ground([[-0.12 * span, -0.12 * span, 0], [L + 0.12 * span, -0.12 * span, 0], [L + 0.12 * span, B + 0.12 * span, 0], [-0.12 * span, B + 0.12 * span, 0]]);
+  /* połacie dachu */
+  roofs.forEach(f => {
+    const zs = [];
+    zr.forEach(z => { if (z.only && !z.only.includes(f.n)) return; const q = clip(z.P, f.P); if (q) zs.push({ key: z.key, P: q.map(p => [p[0], p[1], f.z(p[0], p[1])]) }); });
+    const mine = badges.filter(bq => bq.f === f.n).map(bq => ({ key: bq.key, p: [bq.q[0], bq.q[1], f.z(bq.q[0], bq.q[1])] }));
+    sc.face(f.P.map(p => [p[0], p[1], f.z(p[0], p[1])]), zs, { inner, badges: mine });
+  });
+  /* ściany: górna krawędź wg połaci (szczyty, okapy) + attyka */
+  const corners = [[0, 0], [L, 0], [L, B], [0, B]];
+  const zAt = (X, Y) => { for (const f of roofs) if (f.P.some(p => Math.abs(p[0] - X) < 1e-7 && Math.abs(p[1] - Y) < 1e-7)) return f.z(X, Y); return roofs[0].z(X, Y); };
+  for (let i = 0; i < 4; i++) {
+    const A = corners[i], Bp = corners[(i + 1) % 4], ex = Bp[0] - A[0], ey = Bp[1] - A[1], len = Math.hypot(ex, ey);
+    const tops = [];
+    roofs.forEach(f => f.P.forEach(p => {
+      const tt = ((p[0] - A[0]) * ex + (p[1] - A[1]) * ey) / (len * len), off = Math.abs((p[0] - A[0]) * ey - (p[1] - A[1]) * ex) / len;
+      if (off < 1e-7 && tt > -1e-7 && tt < 1 + 1e-7 && !tops.some(q => Math.abs(q.t - tt) < 1e-7)) tops.push({ t: tt, p: [p[0], p[1], f.z(p[0], p[1]) + hp] });
+    }));
+    if (!tops.some(q => q.t < 1e-7)) tops.push({ t: 0, p: [A[0], A[1], zAt(A[0], A[1]) + hp] });
+    if (!tops.some(q => q.t > 1 - 1e-7)) tops.push({ t: 1, p: [Bp[0], Bp[1], zAt(Bp[0], Bp[1]) + hp] });
+    tops.sort((x, y) => y.t - x.t);
+    const P = [[A[0], A[1], 0], [Bp[0], Bp[1], 0]].concat(tops.map(q => q.p));
+    /* strefy ścian (rodzaj „ściany budynku”) */
+    const zs = [];
+    if (sh === 'walls') {
+      const n2 = [ey / len, -ex / len];          // normalna zewnętrzna (obieg przeciwny do ruchu wskazówek – wnętrze po lewej)
+      const dn = n2[0] * wv[0] + n2[1] * wv[1];
+      if (dn < -0.5) {
+        const prof = D.profile || [];
+        if (prof.length > 1) prof.forEach(p => zs.push({ key: K('D'), P: [[A[0], A[1], p.z0], [Bp[0], Bp[1], p.z0], [Bp[0], Bp[1], p.z1], [A[0], A[1], p.z1]], row: { base: 'D', min: { w: p.wD }, max: { w: p.wD } }, name: 'D' }));
+        else zs.push({ key: K('D'), P: P.slice() });
+      } else if (dn > 0.5) zs.push({ key: K('E'), P: P.slice() });
+      else {
+        const p0 = th === '180' ? [0, B] : [0, 0];
+        const uOf = p => (p[0] - p0[0]) * wv[0] + (p[1] - p0[1]) * wv[1];
+        const uA = uOf(A), uB = uOf(Bp);
+        const at = u => { const tt = (u - uA) / (uB - uA); return [A[0] + ex * tt, A[1] + ey * tt]; };
+        let ua = 0;
+        D.zl.forEach(([z, l]) => { const p = at(ua), q = at(Math.min(ua + l, d)); zs.push({ key: K(z), P: [[p[0], p[1], 0], [q[0], q[1], 0], [q[0], q[1], h], [p[0], p[1], h]] }); ua += l; });
+      }
+    }
+    sc.face(P, zs, { inner });
+    /* wewnętrzna strona attyki (widoczna za dachem) */
+    if (hp > 0) { const out = [(A[0] + Bp[0]) / 2 + ey / len * span, (A[1] + Bp[1]) / 2 - ex / len * span, h]; sc.face([[A[0], A[1], h], [Bp[0], Bp[1], h], [Bp[0], Bp[1], h + hp], [A[0], A[1], h + hp]], [], { inner: out }); }
+  }
+  /* wymiary i strzałki */
+  sc.text([L / 2, 0, 0], 'L = ' + F(L, 2) + ' m', 'elab', 'middle', 0, 20);
+  sc.text([0, B / 2, 0], 'B = ' + F(B, 2) + ' m', 'elab', 'end', -8, 16);
+  sc.dimZ([L + 0.05 * span, 0, 0], 0, h + hp, 'h = ' + F(h, 2) + ' m' + (hp > 0 ? ' + h<tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> ' + F(hp, 2) + '</tspan>' : ''), 'r');
+  const hz = th === '180' ? h * 1.12 + 0.06 * span : 0.4 * Math.min(h, zAt(0, 0));
+  const gap = 0.06 * span, aL = 0.4 * span;
+  let st;
+  if (th === '0') st = [0.2, 0.5, 0.8].map(f => [f * L, -gap, hz]);
+  else if (th === '180') st = [0.2, 0.5, 0.8].map(f => [f * L, B + gap, hz]);
+  else st = [0.2, 0.5, 0.8].map(f => [-gap, f * B, hz]);
+  windArrows(sc, st, wv, aL, 'wiatr θ = ' + th + '°');
+  const capt = `b = ${F(b, 2)} m · d = ${F(d, 2)} m · e = ${F(e, 2)} m`;
+  return render(sc, { title: 'Widok 3D – ' + esc(strip(D.head)), maxAbs, caption: capt, note: sh === 'hip' ? 'strefy K, L, M na połaciach bocznych – oznaczenia poglądowe (rys. 7.9)' : '' });
+}
+
+/* =====================================================================
+   WIATY – połać (połacie) na słupach, strefy A–C (D)
+   ===================================================================== */
+function canopy(c, r, sel) {
+  const duo = c.type === 'canopy2';
+  const rows0 = r.zones || [], rows = HW.rowsMap(rows0), maxAbs = HW.maxAbsOf(rows0);
+  const b = Math.max(r.b || 0, 0.01), d = Math.max(r.d || 0, 0.01), h = Math.max(r.h || 0, 0.01), a = r.alpha || 0;
+  const span = Math.max(b, d, h), t = Math.tan(rad(Math.abs(a)));
+  const M = (u, v) => [v, u];
+  const R = (key, u0, u1, v0, v1) => ({ key, P: [M(u0, v0), M(u1, v0), M(u1, v1), M(u0, v1)] });
+  let roofs;
+  if (duo) {
+    const dz = Math.min((d / 2) * t, 0.6 * h) * (a >= 0 ? 1 : -1), ze = h - dz / 2;
+    roofs = [{ P: [[0, 0], [b, 0], [b, d / 2], [0, d / 2]], z: (X, Y) => ze + dz * Y / (d / 2) }, { P: [[0, d / 2], [b, d / 2], [b, d], [0, d]], z: (X, Y) => ze + dz * (d - Y) / (d / 2) }];
+  } else {
+    const dz = Math.min(d * t, 0.8 * h);
+    roofs = [{ P: [[0, 0], [b, 0], [b, d], [0, d]], z: (X, Y) => h - dz / 2 + dz * Y / d }];
+  }
+  const d10 = d / 10, b10 = b / 10;
+  const zr = duo ? [R('A', d10, d / 2 - d10 / 2, b10, b - b10), R('A', d / 2 + d10 / 2, d - d10, b10, b - b10), R('D', d / 2 - d10 / 2, d / 2 + d10 / 2, b10, b - b10)] : [R('A', d10, d - d10, b10, b - b10)];
+  zr.push(R('B', 0, d10, 0, b), R('B', d - d10, d, 0, b), R('C', d10, d - d10, 0, b10), R('C', d10, d - d10, b - b10, b));
+  const sc = scene(c.id, rows, maxAbs, sel);
+  sc.ground([[-0.1 * span, -0.1 * span, 0], [b + 0.1 * span, -0.1 * span, 0], [b + 0.1 * span, d + 0.1 * span, 0], [-0.1 * span, d + 0.1 * span, 0]]);
+  roofs.forEach(f => {
+    const zs = [];
+    zr.forEach(z => { const q = clip(z.P, f.P); if (q) zs.push({ key: z.key, P: q.map(p => [p[0], p[1], f.z(p[0], p[1])]) }); });
+    sc.face(f.P.map(p => [p[0], p[1], f.z(p[0], p[1])]), zs, { two: true });
+  });
+  const zAt = (X, Y) => (roofs.length > 1 && Y > d / 2 ? roofs[1] : roofs[0]).z(X, Y);
+  [[0.05, 0.08], [0.95, 0.08], [0.05, 0.92], [0.95, 0.92]].forEach(([fxp, fyp]) => { const X = fxp * b, Y = fyp * d; sc.line([X, Y, 0], [X, Y, zAt(X, Y)], 'w3post'); });
+  sc.text([b / 2, 0, 0], 'b = ' + F(b, 2) + ' m', 'elab', 'middle', 0, 20);
+  sc.text([0, d / 2, 0], 'd = ' + F(d, 2) + ' m', 'elab', 'end', -8, 16);
+  sc.dimZ([b + 0.05 * span, 0, 0], 0, h, 'h = ' + F(h, 2) + ' m', 'r');
+  windArrows(sc, [0.2, 0.5, 0.8].map(f => [f * b, -0.07 * span, 0.55 * h]), [0, 1], 0.3 * span, 'wiatr');
+  return render(sc, { title: 'Widok 3D – ' + (duo ? 'wiata dwuspadowa' : 'wiata jednospadowa') + ', α = ' + F(a, 1) + '°', maxAbs, caption: 'c<tspan dy="3" font-size="8">p,net</tspan><tspan dy="-3"> – wartości dodatnie w dół (na połać)</tspan>' });
+}
+
+/* =====================================================================
+   ŚCIANA WOLNOSTOJĄCA / ATTYKA – strefy A–D od swobodnego końca
+   ===================================================================== */
+function fwall(c, r, sel) {
+  const rows0 = r.zones || [], rows = HW.rowsMap(rows0), maxAbs = HW.maxAbsOf(rows0);
+  const par = c.mode === 'par';
+  const h = Math.max(num(c.h, 1), 0.01), l = Math.max(num(c.l, 10), 0.01);
+  const Lv = Math.min(l, 8 * h), cut = l > Lv + 1e-6;
+  const tw = Math.max(0.08 * h, 0.12);
+  const hbR = par ? Math.max(num(c.hb, 0), 0) : 0, hb = par ? Math.min(hbR, 1.1 * Lv) : 0, Bb = par ? Math.max(0.55 * Lv, 3 * h) : 0;
+  const span = Math.max(Lv, h + hb);
+  const sc = scene(c.id, rows, maxAbs, sel);
+  sc.ground([[-0.1 * span, -0.25 * span, 0], [Lv + 0.1 * span, -0.25 * span, 0], [Lv + 0.1 * span, Math.max(Bb, tw) + 0.15 * span, 0], [-0.1 * span, Math.max(Bb, tw) + 0.15 * span, 0]]);
+  if (par) {
+    const box = [[0, 0], [Lv, 0], [Lv, Bb], [0, Bb]], inner = [Lv / 2, Bb / 2, hb / 2];
+    for (let i = 0; i < 4; i++) { const A = box[i], Bp = box[(i + 1) % 4]; sc.face([[A[0], A[1], 0], [Bp[0], Bp[1], 0], [Bp[0], Bp[1], hb], [A[0], A[1], hb]], [], { inner, cls: 'w3f w3n' }); }
+    sc.face(box.map(p => [p[0], p[1], hb]), [], { inner, cls: 'w3f w3n' });
+  }
+  const z0 = hb, z1 = hb + h;
+  const zs = [];
+  (r.zones || []).forEach(z => {
+    const m = /([\d,]+)–([\d,]+)/.exec(z.dim || '');
+    const a0 = m ? +m[1].replace(',', '.') : 0, a1 = m ? +m[2].replace(',', '.') : Lv;
+    const u0 = Math.min(a0, Lv), u1 = Math.min(a1, Lv);
+    if (u1 - u0 > 1e-6) zs.push({ key: z.z, P: [[u0, 0, z0], [u1, 0, z0], [u1, 0, z1], [u0, 0, z1]] });
+  });
+  const inner = [Lv / 2, tw / 2, (z0 + z1) / 2];
+  sc.face([[0, 0, z0], [Lv, 0, z0], [Lv, 0, z1], [0, 0, z1]], zs, { inner });
+  sc.face([[0, tw, z0], [Lv, tw, z0], [Lv, tw, z1], [0, tw, z1]], [], { inner });
+  sc.face([[0, 0, z1], [Lv, 0, z1], [Lv, tw, z1], [0, tw, z1]], [], { inner });
+  sc.face([[0, 0, z0], [0, tw, z0], [0, tw, z1], [0, 0, z1]], [], { inner });
+  sc.face([[Lv, 0, z0], [Lv, tw, z0], [Lv, tw, z1], [Lv, 0, z1]], [], { inner });
+  sc.text([0, 0, z1], 'swobodny koniec', 'elab', 'end', -6, -6);
+  if (cut) sc.text([Lv, 0, z0 + h / 2], '… l = ' + F(l, 2) + ' m', 'elab', 'start', 10, 4);
+  sc.dimZ([-0.04 * span, 0, 0], z0, z1, (par ? 'h<tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = </tspan>' : 'h = ') + F(h, 2) + ' m', 'l');
+  if (par) sc.dimZ([Lv + 0.04 * span, 0, 0], 0, hb, 'h<tspan dy="3" font-size="8">bud</tspan><tspan dy="-3"> = ' + F(hbR, 2) + ' m</tspan>' + (hbR > hb + 1e-6 ? ' (skrót)' : ''), 'r');
+  windArrows(sc, [0.25, 0.5, 0.75].map(f => [f * Lv, -0.05 * span, z0 + 0.5 * h]), [0, 1], 0.2 * span, 'wiatr');
+  return render(sc, { title: 'Widok 3D – ' + (par ? 'attyka' : 'ściana wolnostojąca') + ', strefy A–D od swobodnego końca', maxAbs, caption: 'w<tspan dy="3" font-size="8">net</tspan><tspan dy="-3"> działa w obu kierunkach (±)</tspan>', hmax: 300 });
+}
+
+/* =====================================================================
+   TABLICA, SIŁA NA ELEMENT, TARCIE
+   ===================================================================== */
+function solidBox(sc, X0, X1, Y0, Y1, Z0, Z1, front, o) {
+  const inner = [(X0 + X1) / 2, (Y0 + Y1) / 2, (Z0 + Z1) / 2];
+  const F4 = (a, b, c2, d2) => [a, b, c2, d2];
+  sc.face(F4([X0, Y0, Z0], [X1, Y0, Z0], [X1, Y0, Z1], [X0, Y0, Z1]), front || [], Object.assign({ inner }, o));
+  sc.face(F4([X0, Y1, Z0], [X1, Y1, Z0], [X1, Y1, Z1], [X0, Y1, Z1]), [], { inner });
+  sc.face(F4([X0, Y0, Z0], [X0, Y1, Z0], [X0, Y1, Z1], [X0, Y0, Z1]), [], { inner });
+  sc.face(F4([X1, Y0, Z0], [X1, Y1, Z0], [X1, Y1, Z1], [X1, Y0, Z1]), [], { inner });
+  sc.face(F4([X0, Y0, Z1], [X1, Y0, Z1], [X1, Y1, Z1], [X0, Y1, Z1]), [], { inner });
+}
+function sign(c, r) {
+  const b = Math.max(num(c.b, 1), 0.01), h = Math.max(num(c.h, 1), 0.01), zg = Math.max(num(c.zg, 0), 0);
+  const sg = r.sign || { w: 0, Fw: 0, ecc: 0.25 * b };
+  const row = { base: 'w', max: { w: sg.w }, min: { w: sg.w } };
+  const span = Math.max(b, h + zg), tb = Math.max(0.04 * b, 0.06);
+  const sc = scene(c.id, {}, Math.abs(sg.w) || 1, '');
+  sc.ground([[-0.15 * span, -0.3 * span, 0], [b + 0.15 * span, -0.3 * span, 0], [b + 0.15 * span, 0.25 * span, 0], [-0.15 * span, 0.25 * span, 0]]);
+  if (zg > 0) [0.22, 0.78].forEach(f => sc.line([f * b, tb * 2, 0], [f * b, tb * 2, zg + 0.1 * h], 'w3post'));
+  solidBox(sc, 0, b, 0, tb, zg, zg + h, [{ key: 'w', P: [[0, 0, zg], [b, 0, zg], [b, 0, zg + h], [0, 0, zg + h]], row, name: 'w', lbl: false, nosel: true }]);
+  const xe = b / 2 + sg.ecc, zc = zg + h / 2;
+  sc.arrow([xe, -0.55 * span, zc], [xe, -0.01, zc], 'w3f2', -2e9);
+  sc.text([xe, -0.55 * span, zc], 'F<tspan dy="3" font-size="8">w</tspan><tspan dy="-3"> = ' + F(sg.Fw, 2) + ' kN</tspan>', 'wlab', 'start', 6, 16);
+  sc.line([b / 2, 0, zg], [b / 2, 0, zg + h], 'w3ax', -2e9);
+  sc.text([b / 2 + sg.ecc / 2, 0, zg], 'e = ±0,25·b = ±' + F(sg.ecc, 2) + ' m', 'elab', 'middle', 0, 22);
+  sc.dimZ([b + 0.05 * span, 0, 0], 0, zg, 'z<tspan dy="3" font-size="8">g</tspan><tspan dy="-3"> = ' + F(zg, 2) + ' m</tspan>', 'r');
+  sc.dimZ([b + 0.05 * span, 0, 0], zg, zg + h, 'h = ' + F(h, 2) + ' m', 'r');
+  sc.text([b / 2, 0, zg + h], 'b = ' + F(b, 2) + ' m', 'elab', 'middle', 0, -8);
+  windArrows(sc, [[-0.14 * b, 0, zg + 0.8 * h], [-0.14 * b, 0, zg + 0.25 * h]], [0, 1], 0.45 * span, '');
+  sc.text([-0.14 * b, -0.45 * span, zg + 0.8 * h], 'wiatr', 'wlab', 'end', -6, 4);
+  return render(sc, { title: 'Widok 3D – tablica, c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = 1,80, siła F</tspan><tspan dy="3" font-size="9">w</tspan><tspan dy="-3"> z mimośrodem e</tspan>', maxAbs: 1, caption: 'w = ' + F(sg.w, 3) + ' kN/m² (±) · z<tspan dy="3" font-size="8">e</tspan><tspan dy="-3"> = z</tspan><tspan dy="3" font-size="8">g</tspan><tspan dy="-3"> + h/2 = ' + F(r.ze, 2) + ' m · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(r.qp, 3) + ' kN/m²</tspan>', hmax: 300 });
+}
+function force(c, r) {
+  const ze = Math.max(num(c.zeF, 10), 0), Aref = Math.max(num(c.Aref, 1), 1e-4);
+  const vW = r.vals.find(v => v.key === 'w'), vF = r.vals.find(v => v.key === 'F');
+  const w = vW ? vW.v : 0, Fw = vF ? vF.v : 0;
+  const a = Math.max(Math.sqrt(Aref), 0.3 * ze), span = Math.max(a, ze + a / 2);
+  const sc = scene(c.id, {}, Math.abs(w) || 1, '');
+  const za = Math.max(ze - a / 2, 0);
+  sc.ground([[-0.3 * span, -0.4 * span, 0], [a + 0.3 * span, -0.4 * span, 0], [a + 0.3 * span, a + 0.3 * span, 0], [-0.3 * span, a + 0.3 * span, 0]]);
+  if (za > 0) sc.line([a / 2, a / 2, 0], [a / 2, a / 2, za], 'w3post');
+  solidBox(sc, 0, a, 0, a, za, za + a, [{ key: 'w', P: [[0, 0, za], [a, 0, za], [a, 0, za + a], [0, 0, za + a]], row: { base: 'w', max: { w }, min: { w } }, name: 'A<tspan dy="3" font-size="9">ref</tspan>', lbl: false, nosel: true }], {
+    text: T => { const p = T([0, 0, za + a * 0.75]); return `<text x="${fx(p[0] - 8)}" y="${fx(p[1] + 4)}" text-anchor="end" class="zl" style="font-size:13px" pointer-events="none">A<tspan dy="3" font-size="9">ref</tspan><tspan dy="-3"> = ${F(Aref, 2)} m²</tspan></text>`; }
+  });
+  sc.arrow([a / 2, -0.6 * span, za + a / 2], [a / 2, -0.01, za + a / 2], 'w3f2', -2e9);
+  sc.text([a / 2, -0.6 * span, za + a / 2], 'F<tspan dy="3" font-size="8">w</tspan><tspan dy="-3"> = c</tspan><tspan dy="3" font-size="8">s</tspan><tspan dy="-3">c</tspan><tspan dy="3" font-size="8">d</tspan><tspan dy="-3">·c</tspan><tspan dy="3" font-size="8">f</tspan><tspan dy="-3">·q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3">·A</tspan><tspan dy="3" font-size="8">ref</tspan><tspan dy="-3"> = ' + F(Fw, 2) + ' kN</tspan>', 'wlab', 'start', 6, 16);
+  sc.dimZ([a + 0.08 * span, 0, 0], 0, ze, 'z<tspan dy="3" font-size="8">e</tspan><tspan dy="-3"> = ' + F(ze, 2) + ' m</tspan>', 'r');
+  return render(sc, { title: 'Widok 3D – siła na element (c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = ' + F(num(c.cf, 2), 2) + ', kształt i skala poglądowe)</tspan>', maxAbs: 1, caption: 'c<tspan dy="3" font-size="8">f</tspan><tspan dy="-3">·q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(w, 3) + ' kN/m² · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3">(z</tspan><tspan dy="3" font-size="8">e</tspan><tspan dy="-3">) = ' + F(r.qp, 3) + ' kN/m²</tspan>', hmax: 300 });
+}
+function fric(c, r) {
+  const h = Math.max(num(c.h, 10), 0.01), b = Math.max(num(c.b, 20), 0.01), d = Math.max(num(c.d, 60), 0.01);
+  const lf = Math.min(2 * b, 4 * h), y0 = Math.min(lf, d);
+  const vF = r.vals.find(v => v.key === 'F'), Ffr = vF ? vF.v : 0;
+  const span = Math.max(b, d, h);
+  const sc = scene(c.id, {}, 1, '');
+  sc.ground([[-0.1 * span, -0.12 * span, 0], [b + 0.1 * span, -0.12 * span, 0], [b + 0.1 * span, d + 0.1 * span, 0], [-0.1 * span, d + 0.1 * span, 0]]);
+  const fr = d > y0 + 1e-6;
+  const zRoof = fr ? [{ key: 'fr', P: [[0, y0, h], [b, y0, h], [b, d, h], [0, d, h]], fill: 'class="w3fr"', lbl: false, nosel: true }] : [];
+  const zSide = fr ? [{ key: 'fr', P: [[0, y0, 0], [0, d, 0], [0, d, h], [0, y0, h]], fill: 'class="w3fr"', lbl: false, nosel: true }] : [];
+  const inner = [b / 2, d / 2, h / 2];
+  sc.face([[0, 0, 0], [b, 0, 0], [b, 0, h], [0, 0, h]], [], { inner });
+  sc.face([[0, 0, 0], [0, d, 0], [0, d, h], [0, 0, h]], zSide, { inner });
+  sc.face([[0, 0, h], [b, 0, h], [b, d, h], [0, d, h]], zRoof, { inner });
+  sc.face([[b, 0, 0], [b, d, 0], [b, d, h], [b, 0, h]], [], { inner });
+  sc.face([[0, d, 0], [b, d, 0], [b, d, h], [0, d, h]], [], { inner });
+  if (fr) {
+    const yy = [y0 + (d - y0) * 0.3, y0 + (d - y0) * 0.75];
+    [0.3, 0.7].forEach(f => sc.arrow([f * b, yy[0], h], [f * b, yy[1], h], 'w3t', -1e9));
+    sc.arrow([0, yy[0], h * 0.5], [0, yy[1], h * 0.5], 'w3t', -1e9);
+    sc.text([b / 2, (y0 + d) / 2, h], 'A<tspan dy="3" font-size="8">fr</tspan>', 'zl', 'middle', 0, 18);
+  }
+  sc.line([0, y0, h], [b, y0, h], 'w3ax', -1e9);
+  sc.text([b, y0 / 2, h], 'min(2b; 4h) = ' + F(lf, 2) + ' m', 'elab', 'start', 8, 0);
+  sc.text([b / 2, 0, 0], 'b = ' + F(b, 2) + ' m', 'elab', 'middle', 0, 20);
+  sc.text([0, d / 2, 0], 'd = ' + F(d, 2) + ' m', 'elab', 'end', -8, 16);
+  sc.dimZ([b + 0.04 * span, 0, 0], 0, h, 'h = ' + F(h, 2) + ' m', 'r');
+  windArrows(sc, [0.2, 0.5, 0.8].map(f => [f * b, -0.06 * span, 0.55 * h]), [0, 1], 0.25 * span, 'wiatr');
+  return render(sc, { title: 'Widok 3D – tarcie na powierzchniach równoległych do wiatru', legend: false, caption: fr ? 'A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> – dach i ściany boczne za odcinkiem min(2b; 4h) od krawędzi nawietrznej · F</tspan><tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = ' + F(Ffr, 2) + ' kN</tspan>' : 'd ≤ min(2b; 4h) – brak powierzchni tarcia (A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = 0)</tspan>' });
+}
+
+/* wspólne wejście: c – pozycja, r – wyniki, D – kierunek (budynki), sel – wybrana strefa */
+function wind3d(c, r, D, sel) {
+  if (!c || !r) return '';
+  try {
+    if (['walls', 'flat', 'mono', 'duo', 'hip'].includes(c.type)) return D ? bld(c, r, D, sel) : '';
+    if (c.type === 'canopy1' || c.type === 'canopy2') return canopy(c, r, sel);
+    if (c.type === 'fwall') return fwall(c, r, sel);
+    if (c.type === 'sign') return sign(c, r);
+    if (c.type === 'force') return force(c, r);
+    if (c.type === 'fric') return fric(c, r);
+  } catch (e) { if (root.console) console.error(e); }
+  return '';
+}
+SVG.wind3d = wind3d;
+SVG.wind3d.clip = clip;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/clim.js */
+/* =====================================================================
+   ObciążeniaEC – mapy klimatyczne (warstwy mapy Polski)
+   • strefy przemarzania gruntu h_z = 0,8 / 1,0 / 1,2 / 1,4 m (PN-81/B-03020, rys. 1)
+   • izotermy T_max i T_min powietrza w cieniu (ZK do PN-EN 1991-1-5)
+   UWAGA: obie mapy są REKONSTRUKCJĄ ORIENTACYJNĄ (granice stref przemarzania
+   wyznaczone z opisów i przypisań miast; izotermy – wygładzone pole z punktów
+   kontrolnych). Nie zastępują rysunków normowych – wartości dla działki należy
+   sprawdzić na mapie z normy i w razie potrzeby wpisać ręcznie.
+   ===================================================================== */
+(function (root) {
+'use strict';
+const SVG = root.SVG, GEO = SVG.GEO, EC = root.EC;
+const { mx, my, ilon, ilat, MAP_W, MAP_H } = SVG;
+const K = GEO.K;
+const f1 = v => v.toFixed(1);
+const rp = r => r.map((p, i) => (i ? 'L' : 'M') + f1(mx(p[0])) + ' ' + f1(my(p[1]))).join('') + 'Z';
+const pl = r => r.map((p, i) => (i ? 'L' : 'M') + f1(mx(p[0])) + ' ' + f1(my(p[1]))).join('');
+function inRing(x, y, r) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+const inPL = (lon, lat) => GEO.snow().some(f => inRing(lon, lat, f.rings[0]));
+/* obrys kraju jako maska (suma stref śniegowych; obrys maski usuwa jasne szwy na styku kształtów) */
+let CLIP = null;
+const clipPaths = () => CLIP || (CLIP = GEO.snow().map(f => `<path fill="#fff" stroke="#fff" stroke-width="1.2" fill-rule="evenodd" d="${f.rings.map(rp).join('')}"/>`).join(''));
+const masked = inner => `<mask id="@ID@" maskUnits="userSpaceOnUse" x="-60" y="-60" width="${MAP_W + 120}" height="${MAP_H + 120}">${clipPaths()}</mask><g mask="url(#@ID@)">${inner}</g>`;
+
+/* ---------------- strefy przemarzania gruntu ----------------
+   granice (lon, lat) z północy na południe; strefa IV (1,4 m) – na wschód od Kętrzyna przez Ełk do granicy państwa */
+const B1 = [[17.3, 55.6], [17.2, 54.6], [16.95, 54.0], [16.7, 53.45], [16.55, 53.0], [16.6, 52.55], [16.75, 52.15], [16.95, 51.8], [17.35, 51.45], [17.65, 51.05], [18.05, 50.6], [18.15, 50.2], [18.3, 49.6], [18.4, 48.4]];
+const B2 = [[19.5, 55.6], [19.6, 54.45], [19.75, 54.0], [20.05, 53.6], [20.5, 53.15], [21.1, 52.75], [21.6, 52.35], [22.0, 51.95], [22.25, 51.5], [22.3, 51.1], [22.25, 50.6], [22.15, 50.1], [21.95, 49.6], [21.8, 48.4]];
+const Z14 = [[21.37, 55.6], [21.37, 54.08], [22.36, 53.83], [23.0, 53.72], [25.2, 53.6], [25.2, 55.6]];
+const FZ = [
+  { c: 'F08', hz: 0.8, n: 'I', P: [[12.5, 55.6]].concat(B1, [[12.5, 48.4]]) },
+  { c: 'F10', hz: 1.0, n: 'II', P: B1.concat(B2.slice().reverse()) },
+  { c: 'F12', hz: 1.2, n: 'III', P: B2.concat([[25.2, 48.4], [25.2, 55.6]]) },
+  { c: 'F14', hz: 1.4, n: 'IV', P: Z14 }
+];
+function lonAt(B, lat) {
+  for (let i = 0; i < B.length - 1; i++) { const a = B[i], b = B[i + 1]; if (lat <= a[1] && lat >= b[1]) return a[0] + (b[0] - a[0]) * (a[1] - lat) / (a[1] - b[1]); }
+  return lat > B[0][1] ? B[0][0] : B[B.length - 1][0];
+}
+/* strefa przemarzania w punkcie: { hz [m], zone 'I'…'IV', code } lub null poza Polską */
+function frostAt(lon, lat) {
+  if (!isFinite(lon) || !isFinite(lat) || !inPL(lon, lat)) return null;
+  const z = inRing(lon, lat, Z14) ? FZ[3] : lon < lonAt(B1, lat) ? FZ[0] : lon < lonAt(B2, lat) ? FZ[1] : FZ[2];
+  return { hz: z.hz, zone: z.n, code: z.c };
+}
+const frostLayer = {
+  name: 'Strefy przemarzania gruntu (orientacyjnie)',
+  svg: () => masked(`${FZ.map(z => `<path class="zf z${z.c}" d="${rp(z.P)}"/>`).join('')}<path class="fzb" d="${pl(B1)}${pl(B2)}${pl(Z14.slice(0, 5))}"/>`),
+  leg: () => FZ.map(z => `<span class="lg"><i class="z${z.c}"></i>${z.n}: h<sub>z</sub> = ${EC.F(z.hz, 1)} m</span>`).join('')
+};
+
+/* ---------------- izotermy T_max, T_min ----------------
+   punkty kontrolne [lon, lat, T_max, T_min] – wartości dla terenów nizinnych (bez poprawki wysokościowej) */
+const TP = [
+  [14.25, 53.91, 34, -24], [15.58, 54.18, 33, -25], [17.55, 54.75, 32, -25], [18.8, 54.6, 32, -22], [18.65, 54.35, 34, -26], [19.4, 54.16, 35, -28],
+  [14.55, 53.43, 37, -26], [16.18, 54.19, 34, -27], [17.03, 54.46, 34, -27], [20.49, 53.78, 35, -32], [22.93, 54.1, 34, -36], [23.17, 53.13, 35, -34], [22.36, 53.83, 34, -34],
+  [15.23, 52.73, 37, -28], [16.93, 52.41, 37, -29], [18.0, 53.12, 36, -30], [18.6, 53.01, 36, -30], [21.01, 52.23, 36, -31], [19.46, 51.76, 36, -30], [22.27, 52.17, 35, -33], [23.13, 52.03, 35, -34],
+  [15.51, 51.94, 38, -27], [17.04, 51.11, 38, -28], [16.16, 51.21, 38, -27], [17.93, 50.67, 37, -28], [18.09, 51.76, 37, -29], [16.57, 51.84, 38, -28],
+  [19.02, 50.26, 36, -29], [19.94, 50.06, 36, -31], [20.63, 50.87, 35, -31], [22.57, 51.25, 35, -33], [22.0, 50.04, 36, -31], [22.77, 49.78, 35, -32], [20.99, 50.01, 36, -31], [21.75, 50.68, 36, -31], [23.25, 50.72, 35, -34], [23.47, 51.14, 35, -34],
+  [15.74, 50.9, 37, -29], [16.65, 50.43, 37, -30], [19.04, 49.82, 36, -29], [20.69, 49.62, 36, -31], [19.95, 49.3, 35, -33], [21.77, 49.69, 36, -31], [22.6, 49.43, 35, -33],
+  [20.0, 52.9, 36, -30], [21.6, 53.5, 35, -32], [18.5, 52.0, 37, -29], [21.9, 51.7, 35, -32], [14.7, 52.2, 37, -27], [15.5, 51.3, 38, -27]
+];
+const SIG2 = 2 * 0.55 * 0.55;
+function field(lon, lat, k) {
+  let s = 0, w = 0;
+  for (const p of TP) { const dx = (lon - p[0]) * K, dy = lat - p[1]; const ww = Math.exp(-(dx * dx + dy * dy) / SIG2) + 1e-12; s += ww * p[k]; w += ww; }
+  return s / w;
+}
+/* T_max, T_min w punkcie (zaokrąglone do 0,5 °C) lub null poza Polską */
+function tAt(lon, lat) {
+  if (!isFinite(lon) || !isFinite(lat) || !inPL(lon, lat)) return null;
+  const r = v => Math.round(v * 2) / 2;
+  return { Tmax: r(field(lon, lat, 2)), Tmin: r(field(lon, lat, 3)) };
+}
+/* kontury metodą marching squares na siatce z obramowaniem (wszystkie izolinie zamknięte) */
+function grid(k, sg) {
+  const h = 6, x0 = -36, y0 = -36, nx = Math.ceil((MAP_W + 72) / h) + 1, ny = Math.ceil((MAP_H + 72) / h) + 1;
+  const V = new Float64Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) V[j * nx + i] = (i === 0 || j === 0 || i === nx - 1 || j === ny - 1) ? -1e9 : sg * field(ilon(x0 + i * h), ilat(y0 + j * h), k);
+  return { V, nx, ny, x0, y0, h };
+}
+function loops(G, L) {
+  const { V, nx, ny, x0, y0, h } = G;
+  const P = new Map(), adj = new Map();
+  const at = (i, j) => V[j * nx + i];
+  const pH = (i, j) => { const k = 'h' + i + '_' + j; if (!P.has(k)) { const a = at(i, j), b = at(i + 1, j); P.set(k, [x0 + (i + (L - a) / (b - a)) * h, y0 + j * h]); } return k; };
+  const pV = (i, j) => { const k = 'v' + i + '_' + j; if (!P.has(k)) { const a = at(i, j), b = at(i, j + 1); P.set(k, [x0 + i * h, y0 + (j + (L - a) / (b - a)) * h]); } return k; };
+  const link = (a, b) => { if (!adj.has(a)) adj.set(a, []); if (!adj.has(b)) adj.set(b, []); adj.get(a).push(b); adj.get(b).push(a); };
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1);
+    const cs = (a >= L ? 8 : 0) | (b >= L ? 4 : 0) | (c >= L ? 2 : 0) | (d >= L ? 1 : 0);
+    if (cs === 0 || cs === 15) continue;
+    const T = () => pH(i, j), B = () => pH(i, j + 1), Lf = () => pV(i, j), Rt = () => pV(i + 1, j);
+    switch (cs) {
+      case 1: case 14: link(Lf(), B()); break;
+      case 2: case 13: link(B(), Rt()); break;
+      case 3: case 12: link(Lf(), Rt()); break;
+      case 4: case 11: link(T(), Rt()); break;
+      case 6: case 9: link(T(), B()); break;
+      case 7: case 8: link(Lf(), T()); break;
+      default: {
+        const ctr = (a + b + c + d) / 4 >= L;
+        if ((cs === 5) === ctr) { link(Lf(), T()); link(Rt(), B()); } else { link(T(), Rt()); link(B(), Lf()); }
+      }
+    }
+  }
+  const out = [], seen = new Set();
+  adj.forEach((_, s) => {
+    if (seen.has(s)) return;
+    const loop = []; let prev = null, cur = s;
+    while (cur && !seen.has(cur)) { seen.add(cur); loop.push(P.get(cur)); const nb = adj.get(cur); const nx2 = nb[0] !== prev && !seen.has(nb[0]) ? nb[0] : nb[1] !== prev && !seen.has(nb[1]) ? nb[1] : null; prev = cur; cur = nx2; }
+    if (loop.length > 2) out.push(loop);
+  });
+  return out;
+}
+const lp = Q => Q.map((p, i) => (i ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1])).join('') + 'Z';
+const ISO = {
+  tmax: { k: 2, sg: 1, levels: [33, 34, 35, 36, 37, 38], cls: 'tx', name: 'Izotermy T<sub>max</sub>', lab: v => v + '°' },
+  tmin: { k: 3, sg: -1, levels: [24, 26, 28, 30, 32, 34, 36], cls: 'tn', name: 'Izotermy T<sub>min</sub>', lab: v => '−' + v + '°' }
+};
+const OP0 = 0.05, OPS = 0.12;
+function isoLayer(key) {
+  const D = ISO[key];
+  return {
+    name: D.name.replace(/<[^>]+>/g, '') + ' (orientacyjnie)',
+    svg: () => {
+      const G = grid(D.k, D.sg);
+      let fill = `<rect x="-60" y="-60" width="${MAP_W + 120}" height="${MAP_H + 120}" class="isf ${D.cls}" style="fill-opacity:${OP0}"/>`, lines = '', labs = '';
+      D.levels.forEach(L => {
+        const ls = loops(G, L); if (!ls.length) return;
+        const d = ls.map(lp).join('');
+        fill += `<path class="isf ${D.cls}" fill-rule="evenodd" d="${d}" style="fill-opacity:${OPS}"/>`;
+        lines += `<path class="isl" d="${d}"/>`;
+        ls.forEach(Q => {
+          if (Q.length < 24) return;
+          const ins = [];
+          for (let i = 0; i < Q.length; i += 6) { const p = Q[i]; if (inPL(ilon(p[0]), ilat(p[1]))) ins.push(p); }
+          if (ins.length < 4) return;
+          const p = ins[Math.floor(ins.length / 2)];
+          labs += `<text x="${f1(p[0])}" y="${f1(p[1] + 3.5)}" text-anchor="middle">${D.lab(L)}</text>`;
+        });
+      });
+      return masked(fill + lines) + `<g class="isv">${labs}</g>`;
+    },
+    leg: () => {
+      const op = n => (1 - (1 - OP0) * Math.pow(1 - OPS, n)).toFixed(3);
+      const col = D.cls === 'tx' ? 'var(--press)' : 'var(--suct)';
+      const t = D.cls === 'tx' ? ['< 33'].concat(D.levels.map((v, i) => (i < D.levels.length - 1 ? v + '–' + D.levels[i + 1] : '≥ ' + v))) : ['> −24'].concat(D.levels.map((v, i) => (i < D.levels.length - 1 ? '−' + v + '…−' + D.levels[i + 1] : '≤ −' + v)));
+      return t.map((s, i) => `<span class="lg"><i style="background:${col};opacity:${op(i)}"></i>${s}</span>`).join('') + '<span class="lg">°C</span>';
+    }
+  };
+}
+SVG.MAP_EXT.frost = frostLayer;
+SVG.MAP_EXT.tmax = isoLayer('tmax');
+SVG.MAP_EXT.tmin = isoLayer('tmin');
+root.CLIM = { frostAt, tAt, field, FZ };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -6403,8 +7177,11 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const fin = x => isNum(x) ? String(+x.toFixed(6)).replace('.', ',') : '';
 const pnum = s => { if (s == null) return NaN; s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); if (s === '' || s === '-') return NaN; const v = Number(s); return isFinite(v) ? v : NaN; };
 const today = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
-const APP_VER = '1.2.0';
-const LS_KEY = 'obciazeniaEC.v1', LS_THEME = 'obciazeniaEC.theme';
+const APP_VER = '1.3.0';
+const LS_KEY = 'obciazeniaEC.v1', LS_THEME = 'obciazeniaEC.theme', LS_SCROLL = 'obciazeniaEC.scroll';
+/* przewijanie: 'split' – kolumny danych i wyników osobno (domyślnie), 'page' – cała strona razem (ustawienie widoku tej przeglądarki) */
+let SCROLL = 'split';
+try { SCROLL = localStorage.getItem(LS_SCROLL) === 'page' ? 'page' : 'split'; } catch (e) { }
 const ART = !!window.__OEC_ARTIFACT;   // wersja online (artefakt claude.ai)
 const PSI_DEF = JSON.parse(JSON.stringify(EC.PSI));
 const COLS = ['perm', 'imp', 'snow', 'wind', 'therm', 'groups'];
@@ -6454,7 +7231,9 @@ function newWind(type) {
 const THERM_T = { bld: 'Element budynku', bridge: 'Pomost / most', custom: 'Dowolna zmiana temperatury' };
 function newTherm(type) { return { id: uid(), type, name: THERM_T[type], orient: 'SW', abs: '0.9', TinS: 20, TinW: 25, pos: 'wall', depth: 'shallow', mat: 'bet', E: 32, aT: 10, L: 30, hs: 0.25, restr: 1, btype: '3', sub3: 'slab', surf: '50', dT: 25, dT2: 5 }; }
 function newGroup() { return { id: uid(), name: 'Nowe zestawienie', mode: 'direct', alpha: 0, unit: 'area', b: 1.0, perm: [], vars: [] }; }
-function newLoc() { return { name: '', desc: '', kind: '', lat: null, lon: null, A: null, src: '', snow: '', wind: '', gs: [], gw: [], aNote: '', bands: true }; }
+function newLoc() { return { name: '', desc: '', kind: '', lat: null, lon: null, A: null, src: '', snow: '', wind: '', gs: [], gw: [], aNote: '', bands: true, hz: null, hzZone: '', hzMan: null }; }
+/* głębokość przemarzania przyjęta w projekcie: ręcznie albo z mapy stref */
+const hzOf = L => (isNum(L.hzMan) ? L.hzMan : L.hz);
 function blank() {
   return {
     v: 1, meta: { name: '', object: '', address: '', investor: '', author: '', checker: '', date: today(), notes: '' },
@@ -6462,7 +7241,7 @@ function blank() {
     psi: null, loc: newLoc(),
     ss: { zone: 2, zoneB: 0, trans: 'avg', skTrans: null, A: 150, Ce: 1, Ct: 1, skMan: false, skUser: 1.0 },
     ws: { zone: 1, zoneB: 0, trans: 'avg', A: 150, terrain: 'III', method: 'NA', cdir: 1, cseason: 1, co: 1, kI: 1, rho: 1.25, cscd: 1, qpUser: 0.6, vbMan: false, vb0User: 22 },
-    ts: { Tmax: 36, Tmin: -30, T0: 10, altCorr: false },
+    ts: { Tmax: 36, Tmin: -30, T0: 10, altCorr: false, src: 'map' },
     umat: [], perm: [], imp: [], snow: [], wind: [], therm: [], groups: [],
     wiz: { type: 'A', roof: 'duo', L: 20, B: 12, H: 9.5, Hk: 6.5, alpha: 35, n: 3, hp: 0.6, rafter: 0.9 },
     rep: { mode: 'full', own: '', ownOn: false, skip: {} },
@@ -6474,7 +7253,9 @@ function migrate(o) {
   if (!o || typeof o !== 'object') return b;
   const s = Object.assign(b, o);
   ['meta', 'f', 'ss', 'ws', 'ts', 'wiz', 'ui'].forEach(k => { s[k] = Object.assign(blank()[k], o[k] || {}); });
+  if (o.ts && !o.ts.src) s.ts.src = 'man';   // projekty sprzed v1.3 – zachowaj wpisane T_max, T_min
   s.loc = Object.assign(newLoc(), o.loc || {});
+  if (isNum(s.loc.lat) && isNum(s.loc.lon) && !isNum(s.loc.hz)) { const fz = CLIM.frostAt(s.loc.lon, s.loc.lat); if (fz) { s.loc.hz = fz.hz; s.loc.hzZone = fz.zone; } }
   COLS.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   if (!Array.isArray(s.umat)) s.umat = [];
   s.perm = s.perm.map(p => Object.assign(newPerm(p.type === 'line' ? 'line' : 'layers'), p));
@@ -6549,6 +7330,10 @@ function locApply(s) {
   if (ps) { s.ss.zone = ps.zone; s.ss.zoneB = ps.zoneB; }
   if (pw) { s.ws.zone = pw.zone; s.ws.zoneB = pw.zoneB; }
   if (isNum(L.A)) { s.ss.A = L.A; s.ws.A = L.A; }
+  /* strefa przemarzania i temperatury z map (orientacyjnych) */
+  const fz = CLIM.frostAt(L.lon, L.lat);
+  L.hz = fz ? fz.hz : null; L.hzZone = fz ? fz.zone : '';
+  if (s.ts.src === 'map') { const t = CLIM.tAt(L.lon, L.lat); if (t) { s.ts.Tmax = t.Tmax; s.ts.Tmin = t.Tmin; } }
 }
 
 /* ---------- przeliczenie całości ---------- */
@@ -6810,7 +7595,7 @@ function renderTab(t, top) {
   const el = $('#p-' + t);
   const y = top ? 0 : $('#panes').scrollTop, ys = top ? [0, 0] : colScroll(el);
   el.innerHTML = T.render();
-  el.classList.toggle('split', !!el.querySelector(':scope > .datawrap'));
+  el.classList.toggle('split', SCROLL === 'split' && !!el.querySelector(':scope > .datawrap'));
   if (T.after) T.after(el);
   barShow(el.querySelector('.subtabs button.on'));
   $('#panes').scrollTop = y;
@@ -6896,6 +7681,8 @@ function postSet(o, k) {
   if (o.startsWith('imp.') && k === 'storeM') { const it = getObj(o); const m = EC.matOf(it.storeM); it.storeG = m.g; }
   if (o.startsWith('therm.') && k === 'mat') { const it = getObj(o); const m = EC.ALPHA[it.mat]; if (m) { it.E = m.E; it.aT = m.a; } }
   if (o === 'loc' && (k === 'A' || k === 'lat' || k === 'lon' || k === 'bands')) { if (k === 'A') S.loc.aNote = ''; locApply(); }
+  if (o === 'ts' && (k === 'Tmax' || k === 'Tmin') && S.ts.src !== 'man') { S.ts.src = 'man'; const sl = document.querySelector('select[data-o="ts"][data-k="src"]'); if (sl) sl.value = 'man'; }
+  if (o === 'ts' && k === 'src' && S.ts.src === 'map') locApply();
   if (o === 'ws' && k === 'method' && S.ws.method === 'man' && !isNum(S.ws.qpUser)) S.ws.qpUser = 0.6;
   if (o === 'f' && k === 'rc') S.f.useKFI = S.f.rc !== 'RC2' ? true : S.f.useKFI;
 }
@@ -7010,13 +7797,14 @@ function projTab() {
   lf += `<div class="row wide"><label>&nbsp;</label><span><button type="button" class="btn sm" data-act="locElev" title="Pobiera wysokość z Open-Meteo (Copernicus DEM) – wymaga internetu">Pobierz A z internetu</button> <button type="button" class="btn sm" data-act="locApply">Przypisz strefy z mapy</button></span></div>`;
   if (L.aNote) lf += `<div class="msg warn">${L.aNote}</div>`;
   if (isNum(L.lat)) {
-    lf += `<div class="kvs" style="margin-top:8px">${kv('strefa śniegowa', GEO.label(L.snow), '', 'hl')}${kv('strefa wiatrowa', GEO.label(L.wind), '', 'hl')}${kv('A', isNum(L.A) ? F(L.A, 0) : '—', 'm n.p.m.')}</div>`;
+    lf += `<div class="kvs" style="margin-top:8px">${kv('strefa śniegowa', GEO.label(L.snow), '', 'hl')}${kv('strefa wiatrowa', GEO.label(L.wind), '', 'hl')}${kv('A', isNum(L.A) ? F(L.A, 0) : '—', 'm n.p.m.')}${kv('przemarzanie h<sub>z</sub>' + (isNum(L.hzMan) ? ' (ręcznie)' : L.hzZone ? ' (strefa ' + L.hzZone + ')' : ''), isNum(hzOf(L)) ? F(hzOf(L), 2) : '—', 'm')}</div>`;
     if (L.name || L.desc) lf += `<div class="note"><b>${esc(L.name)}</b>${L.desc ? ' – ' + esc(L.desc) : ''}<br>${F(L.lat, 4)}° N, ${F(L.lon, 4)}° E${L.src ? ' · ' + esc(L.src) : ''}</div>`;
     const gs = nb ? GEO.unband(L.gs) : L.gs || [], gw = nb ? GEO.unband(L.gw) : L.gw || [];
     if (gs.length > 1) lf += `<div class="msg warn">Gmina obejmuje kilka stref śniegowych: ${gs.map(GEO.label).join(', ')} – wskaż działkę na mapie.</div>`;
     if (gw.length > 1) lf += `<div class="msg warn">Gmina obejmuje kilka stref wiatrowych: ${gw.map(GEO.label).join(', ')} – wskaż działkę na mapie.</div>`;
     if (nb && (L.snowBand || L.windBand)) lf += `<div class="note">Miejsce leży w pasie przejściowym (${[L.snowBand && 'śnieg ' + GEO.label(L.snowBand).replace(' (pas przejściowy)', ''), L.windBand && 'wiatr ' + GEO.label(L.windBand).replace(' (pas przejściowy)', '')].filter(Boolean).join(', ')}) – pasy przejściowe są wyłączone, przyjęto strefę po bliższej stronie granicy.</div>`;
   }
+  lf += fNum('loc', 'hzMan', 'głębokość przemarzania gruntu – przyjęta', 'm', { opt: true, rr: true, sym: 'h<sub>z</sub>', ph: isNum(L.hz) ? fin(L.hz) + ' (z mapy)' : '', list: [[0.8, 'strefa I'], [1.0, 'strefa II'], [1.2, 'strefa III'], [1.4, 'strefa IV']], hint: 'Puste – wg mapy stref przemarzania (PN-81/B-03020, rys. 1 – w programie rekonstrukcja orientacyjna). Na granicy stref i w terenach górskich sprawdź mapę normową; głębokość posadowienia fundamentów nie mniejsza niż h<sub>z</sub> (PN-81/B-03020).' });
   left += `<details class="grp" open><summary>${CHEV}<h3>Lokalizacja obiektu</h3></summary><div class="gbody">${lf}</div></details>`;
   /* współczynniki */
   let ff = fSel('f', 'rule', 'Kombinacje SGN', [['610ab', 'wzory (6.10a) i (6.10b) – zalecane w ZK PL'], ['610', 'wzór (6.10)']], { full: true });
@@ -7048,10 +7836,11 @@ function projSide() {
   const L = S.loc;
   const nb = L.bands === false;
   const m = SVG.map(MAPL, MAPV, L, { attr: 'data-map="1"', nb });
-  let h = `<div class="mapbar"><div class="seg"><button type="button" data-act="mapL" data-v="snow" class="${MAPL === 'snow' ? 'on' : ''}">Strefy śniegowe</button><button type="button" data-act="mapL" data-v="wind" class="${MAPL === 'wind' ? 'on' : ''}">Strefy wiatrowe</button></div><label class="mtog" title="Pasy przejściowe ±10 km wzdłuż granic stref (mapy ZK). Wyłączone – strefa wg granicy, przypisanie strefy bez pasa."><input type="checkbox" data-o="loc" data-k="bands" data-rr="1"${nb ? '' : ' checked'}>pasy przejściowe</label><div class="seg"><button type="button" data-act="mapZ" data-v="in" aria-label="Przybliż">+</button><button type="button" data-act="mapZ" data-v="out" aria-label="Oddal">−</button><button type="button" data-act="mapZ" data-v="all">Cała Polska</button></div></div>`;
+  let h = `<div class="mapbar"><div class="seg"><button type="button" data-act="mapL" data-v="snow" class="${MAPL === 'snow' ? 'on' : ''}">Strefy śniegowe</button><button type="button" data-act="mapL" data-v="wind" class="${MAPL === 'wind' ? 'on' : ''}">Strefy wiatrowe</button><button type="button" data-act="mapL" data-v="frost" class="${MAPL === 'frost' ? 'on' : ''}" title="Strefy przemarzania gruntu h_z wg PN-81/B-03020 (rekonstrukcja orientacyjna)">Przemarzanie</button></div><label class="mtog"${MAPL === 'frost' ? ' hidden' : ''} title="Pasy przejściowe ±10 km wzdłuż granic stref (mapy ZK). Wyłączone – strefa wg granicy, przypisanie strefy bez pasa."><input type="checkbox" data-o="loc" data-k="bands" data-rr="1"${nb ? '' : ' checked'}>pasy przejściowe</label><div class="seg"><button type="button" data-act="mapZ" data-v="in" aria-label="Przybliż">+</button><button type="button" data-act="mapZ" data-v="out" aria-label="Oddal">−</button><button type="button" data-act="mapZ" data-v="all">Cała Polska</button></div></div>`;
   h += `<div class="map">${m.svg}</div><div class="legend">${m.leg}<span style="margin-left:auto;color:var(--ink3)">kliknij mapę, aby wskazać miejsce · przeciągnij, aby przesunąć</span></div>`;
   const sn = R.snowSite, wb = R.windBase;
-  h += `<div class="kvs" style="margin-top:10px">${kv('s<sub>k</sub> – śnieg na gruncie', sn.sk, 'kN/m²', 'hl', 3)}${kv('C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub>', sn.k, 'kN/m²', '', 3)}${kv('v<sub>b,0</sub>', wb.vb0, 'm/s', '', 1)}${kv('q<sub>b</sub>', wb.qb, 'kN/m²', 'hl', 3)}${kv('q<sub>p</sub>(10 m), kat. ' + esc(S.ws.terrain), EC.qpAt(10, S.ws, wb).qp, 'kN/m²', '', 3)}${kv('T<sub>max</sub> / T<sub>min</sub>', F(R.thermSite.Tmax, 0) + ' / ' + F(R.thermSite.Tmin, 0), '°C')}</div>`;
+  h += `<div class="kvs" style="margin-top:10px">${kv('s<sub>k</sub> – śnieg na gruncie', sn.sk, 'kN/m²', 'hl', 3)}${kv('C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub>', sn.k, 'kN/m²', '', 3)}${kv('v<sub>b,0</sub>', wb.vb0, 'm/s', '', 1)}${kv('q<sub>b</sub>', wb.qb, 'kN/m²', 'hl', 3)}${kv('q<sub>p</sub>(10 m), kat. ' + esc(S.ws.terrain), EC.qpAt(10, S.ws, wb).qp, 'kN/m²', '', 3)}${kv('T<sub>max</sub> / T<sub>min</sub>', F(R.thermSite.Tmax, 0) + ' / ' + F(R.thermSite.Tmin, 0), '°C')}${kv('h<sub>z</sub> – przemarzanie', isNum(hzOf(L)) ? F(hzOf(L), 2) : '—', 'm')}</div>`;
+  if (MAPL === 'frost') return h + `<div class="note">Strefy przemarzania gruntu wg PN-81/B-03020, rys. 1: I – 0,8 m, II – 1,0 m, III – 1,2 m, IV – 1,4 m. <b>Mapa w programie jest rekonstrukcją orientacyjną</b> (granice stref odtworzone z opisów i przypisań miast; strefa IV – na wschód od linii Kętrzyn – Ełk – granica państwa). Przy granicy stref oraz w górach sprawdź mapę normową i w razie potrzeby wpisz h<sub>z</sub> ręcznie.</div>`;
   h += `<div class="note">${nb ? 'Granice stref: mapy PN-EN 1991-1-3/NA i PN-EN 1991-1-4/NA <b>bez pasów przejściowych</b> – granica przebiega środkiem pasa ±10 km; miejsce przy granicy dostaje strefę po swojej stronie.' : 'Granice stref: mapy PN-EN 1991-1-3/NA i PN-EN 1991-1-4/NA z pasami przejściowymi ±10 km (uproszczone do ok. 0,5 km); w pasie wartość wg ustawienia w zakładkach S i W (średnia z dwóch stref, większa lub ręcznie).'} Na granicy stref lub gminy – sprawdź położenie działki.</div>`;
   return h;
 }
@@ -7128,6 +7917,53 @@ function resPerm(p, rep) {
   h += warnHTML(r.warn) + stepsHTML(r.steps) + '</div>';
   return h;
 }
+/* ---------- generator typowych przegród ---------- */
+const PGS = { k: 'zbPanel', par: {}, name: '' };
+const pgMk = { ly: (m, t, nm) => Ly(m, t, nm), rib: (m, b, h, a, nm) => RIB(m, b, h, a, nm) };
+function pgTpl(k) { return PRZEGRODY.PG.find(t => t.k === k) || PRZEGRODY.PG[0]; }
+function pgCalc(t, par) { const p = Object.assign({ id: 'pgprev' }, PRZEGRODY.build(t, par, pgMk)); return { p, r: EC.permCalc(p, S.f, umatMap()) }; }
+function pgList() {
+  return Object.entries(PRZEGRODY.PG_GROUPS).map(([g, gn]) => `<div class="pgg">${gn}</div>` + PRZEGRODY.PG.filter(t => t.g === g).map(t => { const { r } = pgCalc(t, {}); return `<button type="button" data-pg="${t.k}" class="${t.k === PGS.k ? 'on' : ''}"><span>${esc(t.n)}</span><b>${F(r.gk, 2)}</b></button>`; }).join('')).join('');
+}
+function pgPrev() {
+  const t = pgTpl(PGS.k), { p, r } = pgCalc(t, PGS.par), user = umatMap();
+  let h = `<div class="lywrap">${SVG.layers(p, r, user, '', {})}</div>`;
+  h += `<div class="kvs">${kv('g<sub>k</sub> – na m² przegrody', r.gk, 'kN/m²', 'hl', 3)}${r.alpha > 0 ? kv('g<sub>k</sub> – na m² rzutu', r.gkH, 'kN/m²', '', 3) : ''}${kv('g<sub>d</sub> = γ<sub>G,sup</sub>·g<sub>k</sub>', r.gd, 'kN/m²', 'd', 3)}</div>`;
+  h += `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Warstwa</th><th class="r">t / wymiary</th><th class="r">γ / g</th><th class="r">g<sub>k</sub></th></tr></thead><tbody>${r.rows.map((x, i) => { const m = EC.matOf(x.L.m, user); return `<tr><td>${i + 1}</td><td>${esc(x.L.nm || m.n)}<br><small>${esc(m.n)}</small></td><td class="num">${x.mode === 'v' ? F(x.L.t, 2) + ' cm' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm' : '—'}</td><td class="num">${F(x.L.g, x.L.g < 1 ? 3 : 2)} ${x.mode === 'a' ? 'kN/m²' : 'kN/m³'}</td><td class="num">${F(x.gk, 3)}</td></tr>`; }).join('')}</tbody></table></div>`;
+  return h;
+}
+function pgRight() {
+  const t = pgTpl(PGS.k);
+  let h = `<h4>${esc(t.n)}</h4><p class="hint" style="margin-top:0">${esc(t.d)}</p>`;
+  h += `<div class="row wide"><label for="pgName">Nazwa przegrody</label><input class="txt" id="pgName" value="${esc(PGS.name || t.n)}"></div>`;
+  h += Object.entries(t.P || {}).map(([k, d]) => `<div class="row"><label for="pgp-${k}">${esc(d[0])}</label><input class="txt" id="pgp-${k}" data-pgp="${k}" value="${fin(isNum(PGS.par[k]) ? PGS.par[k] : d[1])}" style="text-align:right"><span class="unit">${d[2]}</span></div>`).join('');
+  return h + `<div id="pgPrev">${pgPrev()}</div>`;
+}
+function permGenHTML() {
+  const cur = itemOf('perm', S.ui.act.perm);
+  const rep = cur && cur.type !== 'line' ? `<button class="btn" id="pgRep" title="Warstwy wybranej przegrody zostaną zastąpione warstwami z generatora">Zastąp warstwy w ${esc(symOf('perm', cur.id))}</button>` : '';
+  return `<h3>Generator przegród</h3><p class="hint" style="margin-top:-4px">Typowe przegrody z przykładowymi warstwami (od góry / strony zewnętrznej). Grubości i ciężary z bazy materiałów – po wstawieniu każdą warstwę można zmienić. Wartość przy nazwie: g<sub>k</sub> [kN/m²] dla parametrów domyślnych.</p>
+  <div class="pgwrap"><div class="pglist" id="pgList">${pgList()}</div><div class="pgright" id="pgRight">${pgRight()}</div></div>
+  <div class="dact"><button class="btn" data-act="mclose">Anuluj</button>${rep}<button class="btn pri" id="pgIns">Wstaw jako nową przegrodę</button></div>`;
+}
+function openPermGen() {
+  PGS.par = {}; PGS.name = '';
+  modal(permGenHTML(), 'wide');
+  const m = $('#modal');
+  const take = () => { const t = pgTpl(PGS.k); const it = Object.assign(newPerm('layers'), PRZEGRODY.build(t, PGS.par, pgMk)); it.name = ($('#pgName').value || '').trim() || t.n; return it; };
+  m.querySelector('#pgList').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (!b) return; PGS.k = b.dataset.pg; PGS.par = {}; PGS.name = ''; m.querySelectorAll('#pgList [data-pg]').forEach(x => x.classList.toggle('on', x === b)); m.querySelector('#pgRight').innerHTML = pgRight(); });
+  m.querySelector('#pgRight').addEventListener('input', e => {
+    const t = e.target;
+    if (t.id === 'pgName') { PGS.name = t.value; return; }
+    if (!t.dataset.pgp) return;
+    const v = pnum(t.value); t.classList.toggle('bad', !isNum(v) || v < 0); if (!isNum(v) || v < 0) return;
+    PGS.par[t.dataset.pgp] = v; m.querySelector('#pgPrev').innerHTML = pgPrev();
+  });
+  m.querySelector('#pgIns').addEventListener('click', () => { const it = take(); snap(); S.perm.push(it); S.ui.act.perm = it.id; S.ui.lay = S.ui.lay || {}; closeModal(); changed(true); toast('Wstawiono przegrodę: ' + esc(it.name), true); const el = $(`#p-perm details[data-id="${it.id}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); });
+  const rp = m.querySelector('#pgRep');
+  if (rp) rp.addEventListener('click', () => { const cur = itemOf('perm', S.ui.act.perm); if (!cur) return; const it = take(); snap(); cur.layers = it.layers; cur.alpha = it.alpha; cur.name = it.name; closeModal(); changed(true); toast('Zastąpiono warstwy: ' + esc(symOf('perm', cur.id)) + ' ' + esc(cur.name), true); });
+}
+
 /* edytor warstwy wybranej na schemacie */
 function rangeList(m) {
   const nums = String(m.r || '').match(/\d+(?:,\d+)?/g) || [];
@@ -7156,7 +7992,7 @@ function layerEditor(p, L) {
   return h;
 }
 function permTab() {
-  const left = addBar('perm', { layers: 'Układ warstw (przegroda)', line: 'Element liniowy (belka, ściana)' }) + S.perm.map((p, i) => itemBox('perm', p, i, permForm(p))).join('') + (S.perm.length ? '' : '<div class="msg info">Brak pozycji – dodaj układ warstw stropu, dachu lub ściany.</div>');
+  const left = addBar('perm', { layers: 'Układ warstw (przegroda)', line: 'Element liniowy (belka, ściana)' }, `<button type="button" class="btn sm pri" data-act="permGen" title="Typowe stropy, dachy, stropodachy, ściany – z przykładowymi warstwami">⚙ Generator przegród…</button>`) + S.perm.map((p, i) => itemBox('perm', p, i, permForm(p))).join('') + (S.perm.length ? '' : '<div class="msg info">Brak pozycji – dodaj układ warstw stropu, dachu lub ściany albo wybierz typową przegrodę w generatorze.</div>');
   return listLayout('perm', phead('Obciążenia stałe G', 'PN-EN 1991-1-1 · rozdz. 5 · zał. A', 'Każdy układ to przegroda złożona z warstw. Wybierz materiał – ciężar objętościowy podstawia się z bazy (możesz go zmienić), wpisz grubość. Dla elementów w rozstawie (krokwie, legary) użyj trybu γ·b·h/a. Elementy liniowe (belki, ściany na stropie) liczone są w kN/m.'), left, permSide());
 }
 
@@ -7396,6 +8232,12 @@ function windDiagram(c, r, D, sel) {
   if (c.type === 'fwall') return SVG.wind.fwall(c.id, r, c, sel);
   return '';
 }
+/* widok schematu: 3D (aksonometria), rzut i przekrój albo oba (ustawienie widoku – S.ui.wv) */
+const windView = () => (S.ui.wv === 'plan' || S.ui.wv === 'both' ? S.ui.wv : '3d');
+function windViewSeg(c) {
+  const v = windView();
+  return `<div class="seg wview" role="tablist" aria-label="Widok schematu">${[['3d', 'Widok 3D', 'Aksonometria budynku / elementu ze strefami i kierunkiem wiatru'], ['plan', 'Rzut', 'Rzut z wymiarami stref i przekrój'], ['both', 'Oba', 'Widok 3D i rzut z wymiarami']].map(([k, n, tt]) => `<button type="button" data-wview="${k}" data-wid="${c.id}" class="${k === v ? 'on' : ''}" title="${tt}">${n}</button>`).join('')}</div>`;
+}
 function windDirSeg(c, r, D) {
   if (!r.dirs || r.dirs.length < 2) return '';
   return `<div class="seg wdirs" role="tablist" aria-label="Kierunek wiatru">${r.dirs.map(x => `<button type="button" data-wdir="${c.id}|${x.th}" class="${x === D ? 'on' : ''}" title="${esc(strip(x.head))}">${thLbl(x.th)}</button>`).join('')}</div>`;
@@ -7429,11 +8271,14 @@ function windProfile(D) {
 function windInteractive(c, r, big) {
   const D = windDir(c, r);
   const sel = windSelKey(c, r, D);
-  const dg = windDiagram(c, r, D, sel);
-  if (!dg) return '';
-  let h = `<div class="wtools">${windDirSeg(c, r, D)}<span class="hint" style="margin:0">kliknij strefę – ciśnienia poniżej</span>${big ? '' : `<button type="button" class="btn sm" data-wzoom="${c.id}" title="Otwórz schemat w dużym oknie">⛶ Powiększ</button>`}</div>`;
-  h += `<div class="wdiag${big ? ' big' : ''}">${dg}</div>`;
-  h += windZoneInfo(c, r, D, sel);
+  const dg = windDiagram(c, r, D, sel), d3 = SVG.wind3d(c, r, D, sel);
+  if (!dg && !d3) return '';
+  const v = dg ? (d3 ? windView() : 'plan') : '3d';
+  const zones = windRowsOf(r, D).length > 0;
+  let h = `<div class="wtools">${windDirSeg(c, r, D)}${dg && d3 ? windViewSeg(c) : ''}${zones ? '<span class="hint" style="margin:0">kliknij strefę – ciśnienia poniżej</span>' : ''}${big ? '' : `<button type="button" class="btn sm" data-wzoom="${c.id}" title="Otwórz schemat w dużym oknie">⛶ Powiększ</button>`}</div>`;
+  if (v !== 'plan' && d3) h += `<div class="wdiag w3${big ? ' big' : ''}">${d3}</div>`;
+  if (v !== '3d' && dg) h += `<div class="wdiag${big ? ' big' : ''}">${dg}</div>`;
+  if (zones) h += windZoneInfo(c, r, D, sel);
   return h;
 }
 function windModalHTML(c) {
@@ -7448,6 +8293,8 @@ function resWind(c, rep) {
       h += '<div class="kvs">' + kv('q<sub>p</sub>(z<sub>e</sub>)', r.qp, 'kN/m²', 'hl', 3) + kv('z<sub>e</sub>', r.ze, 'm', '', 2) + kv('L × B × h', F(r.L, 2) + ' × ' + F(r.B, 2) + ' × ' + F(r.h, 2), 'm') + (r.cpi ? kv('c<sub>pi</sub>', r.cpi.vals.map(v => Fs(v, 2)).join(' / '), '') : '') + '</div>' + warnHTML(r.warn);
       r.dirs.forEach(D => {
         h += `<div class="lsub">${D.head} – b = ${F(D.b, 2)} m, d = ${F(D.d, 2)} m, e = ${F(D.e, 2)} m</div>`;
+        const d3 = SVG.wind3d(c, r, D, '');
+        if (d3) h += `<div class="wdiag rep w3">${d3}</div>`;
         h += `<div class="wdiag rep">${SVG.wind.bld(c.id, c.type, r, D, '')}</div>`;
         h += windTable(c, r, D.rows, '', false) + windProfile(D);
         if (isNum(D.Fnet)) h += noteHTML('Siła wypadkowa D + E (brak korelacji, f = ' + F(D.fcor, 3) + '): ' + F(D.Fnet, 3) + ' kN/m² rzutu ściany.');
@@ -7462,7 +8309,8 @@ function resWind(c, rep) {
     return h + noteHTML(r.note) + stepsHTML(r.common.concat(D.steps));
   }
   const inter = c.type === 'canopy1' || c.type === 'canopy2' || c.type === 'fwall';
-  if (inter) h += rep ? `<div class="wdiag rep">${windDiagram(c, r, null, '')}</div>` : windInteractive(c, r);
+  if (rep) { const d3 = SVG.wind3d(c, r, null, ''); if (d3) h += `<div class="wdiag rep w3">${d3}</div>`; if (inter) h += `<div class="wdiag rep">${windDiagram(c, r, null, '')}</div>`; }
+  else h += windInteractive(c, r);
   h += '<div class="kvs">' + kv('q<sub>p</sub>(z<sub>e</sub>)', r.qp, 'kN/m²', 'hl', 3) + (isNum(r.ze) ? kv('z<sub>e</sub>', r.ze, 'm', '', 2) : '');
   if (r.cpi) h += kv('c<sub>pi</sub>', r.cpi.vals.map(v => Fs(v, 2)).join(' / '), '');
   if (r.sign) h += kv('F<sub>w</sub>', r.sign.Fw, 'kN', 'd', 2);
@@ -7485,17 +8333,24 @@ function windTab() {
 /* =====================================================================
    T – TERMICZNE
    ===================================================================== */
+let THM = 'tmax';
 function thermSiteForm() {
   const o = 'ts';
-  let f = fNum(o, 'Tmax', 'maksymalna temperatura powietrza w cieniu', '°C', { sym: 'T<sub>max</sub>', hint: 'z mapy ZK do PN-EN 1991-1-5 dla miejsca budowy' });
-  f += fNum(o, 'Tmin', 'minimalna temperatura powietrza w cieniu', '°C', { sym: 'T<sub>min</sub>', hint: 'z mapy ZK do PN-EN 1991-1-5 dla miejsca budowy' });
+  const t = isNum(S.loc.lat) ? CLIM.tAt(S.loc.lon, S.loc.lat) : null;
+  let f = fSel(o, 'src', 'Źródło T<sub>max</sub>, T<sub>min</sub>', [['map', 'mapa izoterm w programie – wg lokalizacji (orientacyjnie)'], ['man', 'wartości wpisane ręcznie']], { full: true, rr: true });
+  if (S.ts.src === 'map') f += hint(t ? `Odczyt z mapy dla ${esc(S.loc.name || 'wskazanego miejsca')}: T<sub>max</sub> = ${F(t.Tmax, 1)} °C, T<sub>min</sub> = ${F(t.Tmin, 1)} °C. Zmiana wartości poniżej przełącza na wpis ręczny.` : 'Wskaż lokalizację w zakładce Projekt – wartości odczytają się z map izoterm.');
+  else if (t) f += hint(`Mapa izoterm w programie (orientacyjnie): T<sub>max</sub> ≈ ${F(t.Tmax, 1)} °C, T<sub>min</sub> ≈ ${F(t.Tmin, 1)} °C.`);
+  f += fNum(o, 'Tmax', 'maksymalna temperatura powietrza w cieniu', '°C', { rr: true, sym: 'T<sub>max</sub>', hint: 'z mapy ZK do PN-EN 1991-1-5 dla miejsca budowy' });
+  f += fNum(o, 'Tmin', 'minimalna temperatura powietrza w cieniu', '°C', { rr: true, sym: 'T<sub>min</sub>', hint: 'z mapy ZK do PN-EN 1991-1-5 dla miejsca budowy' });
   f += fNum(o, 'T0', 'temperatura początkowa (scalenia)', '°C', { sym: 'T<sub>0</sub>', list: [[10, 'zał. A.1(3) – wartość zalecana'], [8, ''], [15, '']] });
   f += fChk(o, 'altCorr', 'poprawka wysokościowa T<sub>max</sub>, T<sub>min</sub> (zał. A.1(2) uw.: −1,0 / −0,5 °C na 100 m)');
   return f;
 }
 function thermSiteRes() {
   const t = R.thermSite;
-  return `<div class="kvs">${kv('T<sub>max</sub>', t.Tmax, '°C', '', 1)}${kv('T<sub>min</sub>', t.Tmin, '°C', '', 1)}${kv('T<sub>0</sub>', t.T0, '°C', 'hl', 1)}</div>` + stepsHTML(t.steps) + `<div class="msg warn">Wartości T<sub>max</sub> i T<sub>min</sub> odczytaj z map Załącznika krajowego do PN-EN 1991-1-5 (program nie zawiera map izoterm). ψ dla temperatury: ${EC.PSI.temp.map(x => F(x, 1)).join(' / ')}.</div>`;
+  const m = SVG.map(THM, null, S.loc, {});
+  const maps = `<div class="mapbar"><div class="seg" role="tablist" aria-label="Mapa izoterm"><button type="button" data-act="thmL" data-v="tmax" class="${THM === 'tmax' ? 'on' : ''}">Izotermy T<sub>max</sub></button><button type="button" data-act="thmL" data-v="tmin" class="${THM === 'tmin' ? 'on' : ''}">Izotermy T<sub>min</sub></button></div></div><div class="thmap"><div class="map">${m.svg}</div><div class="legend">${m.leg}</div></div>`;
+  return `<div class="kvs">${kv('T<sub>max</sub>', t.Tmax, '°C', '', 1)}${kv('T<sub>min</sub>', t.Tmin, '°C', '', 1)}${kv('T<sub>0</sub>', t.T0, '°C', 'hl', 1)}</div>` + maps + stepsHTML(t.steps) + `<div class="msg warn">Mapy izoterm w programie są <b>rekonstrukcją orientacyjną</b> (wygładzone pole z wartości dla ok. 50 miejscowości, tereny nizinne – bez poprawki wysokościowej). Przed przyjęciem do projektu porównaj T<sub>max</sub> i T<sub>min</sub> z mapami Załącznika krajowego do PN-EN 1991-1-5 i w razie różnicy wpisz wartości ręcznie. ψ dla temperatury: ${EC.PSI.temp.map(x => F(x, 1)).join(' / ')}.</div>`;
 }
 function thermForm(c) {
   const o = 'therm.' + c.id;
@@ -7821,7 +8676,7 @@ const ODT = (function () {
    ObciążeniaEC – raport obliczeń (pełny, zestawienie, własny; druk / PDF, HTML, .odt, CSV)
    ===================================================================== */
 'use strict';
-const REP_EXTRA = `.rep .kvs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.rep .kv{border:1px solid #d9dde3;border-radius:3px;padding:3px 8px;background:#f7f8fa}.rep .kv.hl{border-color:#1d5bb8;background:#e8f0fc}.rep .kv .k{display:block;font-size:8pt;color:#5b6576}.rep .kv .v{font-weight:600;font-family:Consolas,"DejaVu Sans Mono",monospace}.rep .kv .v small{font-weight:400;color:#5b6576;margin-left:3px}.rep .msg{padding:3px 7px;margin:4px 0;font-size:9.5pt;border-left:3px solid #a35d00;background:#fdf1dc}.rep .msg.info{border-color:#5b6576;background:#eef0f3}.rep .msg.ok{border-color:#1d7f3c;background:#e6f4ea}.rep .msg.err{border-color:#c0262d;background:#fde8e8}.rep .note{color:#4a5466;font-size:9pt;margin:4px 0}.rep .lsub{font-weight:650;margin:8px 0 3px;color:#0f3f86}.rep ol.steps{margin:4px 0 8px;padding-left:20px;font-size:9.5pt}.rep ol.steps li{margin-bottom:2px;break-inside:avoid}.rep ol.steps .f{display:block}.rep ol.steps .rf{display:block;color:#5b6576;font-size:8.5pt}.rep .chip{display:inline-block;min-width:22px;padding:0 4px;border-radius:2px;color:#fff;font:600 8.5pt Consolas,monospace;text-align:center}.rep .chip.G{background:#5b6576}.rep .chip.Q{background:#1d5bb8}.rep .chip.S{background:#0f7c8c}.rep .chip.W{background:#6a46b5}.rep .chip.T{background:#b4561b}.rep .chip.X{background:#1b2230}.rep table.t td.p{color:#c0262d}.rep table.t td.s{color:#1d5bb8}.rep .diag{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.rep .diag figure{margin:0;flex:1 1 230px;max-width:360px;border:1px solid #d9dde3;padding:4px}.rep .diag figcaption{font-size:8pt;color:#5b6576}.rep .map svg{max-height:380px}.rep svg .zf{stroke:rgba(23,33,43,.35);stroke-width:var(--sw);fill-opacity:.9}.rep svg .wj{fill:none;stroke:#1b2230;stroke-opacity:.35;stroke-width:calc(var(--sw)*.9)}.rep svg .ct circle{fill:#1b2230}.rep svg .ct text{fill:#1b2230;paint-order:stroke;stroke:#fff;stroke-width:calc(var(--sw)*2.6)}.rep svg .mk-c{fill:#c0262d;stroke:#fff;stroke-width:calc(var(--sw)*1.8)}.rep svg .mk-h{fill:#c0262d;fill-opacity:.16;stroke:#c0262d;stroke-width:var(--sw)}.rep .zS1{fill:#F2EDC9}.rep .zS1_2{fill:#DCE5C9}.rep .zS2{fill:#BFDCCF}.rep .zS2_3{fill:#9CCCC8}.rep .zS3{fill:#72B5C0}.rep .zS3_4{fill:#5F9FB1}.rep .zS4{fill:#4E86A2}.rep .zS3_5{fill:#71909B}.rep .zS5{fill:#4B5F70}.rep .lywrap{max-width:600px;margin:4px 0 8px}.rep svg.lysvg text{font:12px Arial,sans-serif;fill:#1b2230}.rep svg .lyb{stroke:#8a94a6;stroke-width:1}.rep svg .lyl{fill:none;stroke:#7a8494;stroke-width:.9}.rep svg.lysvg .lyn{font-weight:600}.rep svg.lysvg .lyv{font-size:11px;fill:#4a5466}.rep svg.lysvg .lygv{font-weight:700;fill:#1b2230}.rep svg.lysvg .lyt{font:11px Consolas,monospace;fill:#7a8494}.rep svg.lysvg .lytot{font-weight:700}.rep svg .lyhit{fill:transparent}.rep .lyfig{margin:0}.rep .lyfig figcaption{font-size:8pt;color:#5b6576}.rep .wdiag{margin:4px 0 8px;max-width:640px}.rep svg.wsvg text{font:12px Arial,sans-serif;fill:#1b2230}.rep svg.wsvg .t2{fill:#5b6576}.rep svg.wsvg .sec{font-weight:700;fill:#0f3f86}.rep svg.wsvg .zl{font-weight:700;font-size:14px;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep svg.wsvg .zv{font:600 11.5px Consolas,monospace;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep svg .dim line,.rep svg .dim path{stroke:#7a8494;stroke-width:.9;fill:none}.rep svg.wsvg .dim text{font-size:11px;fill:#4a5466}.rep svg .bldp{fill:#eef0f3;stroke:#8a94a6}.rep svg .ridge{stroke:#4a5466;stroke-dasharray:7 4;fill:none}.rep svg .wzs{fill:#1d5bb8}.rep svg .wzp{fill:#c0262d}.rep svg .wz0{fill:#eef0f3}.rep svg .wzg rect,.rep svg .wzg path{stroke:#8a94a6;stroke-width:1}.rep svg .wzb{fill:none}.rep svg.wsvg .elab{font-size:10.5px;font-style:italic;fill:#4a5466;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep .zW1{fill:#EFEEDA}.rep .zW1_2{fill:#D5DCBF}.rep .zW2{fill:#A8CEE0}.rep .zW3{fill:#C9AB7B}`;
+const REP_EXTRA = `.rep .kvs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.rep .kv{border:1px solid #d9dde3;border-radius:3px;padding:3px 8px;background:#f7f8fa}.rep .kv.hl{border-color:#1d5bb8;background:#e8f0fc}.rep .kv .k{display:block;font-size:8pt;color:#5b6576}.rep .kv .v{font-weight:600;font-family:Consolas,"DejaVu Sans Mono",monospace}.rep .kv .v small{font-weight:400;color:#5b6576;margin-left:3px}.rep .msg{padding:3px 7px;margin:4px 0;font-size:9.5pt;border-left:3px solid #a35d00;background:#fdf1dc}.rep .msg.info{border-color:#5b6576;background:#eef0f3}.rep .msg.ok{border-color:#1d7f3c;background:#e6f4ea}.rep .msg.err{border-color:#c0262d;background:#fde8e8}.rep .note{color:#4a5466;font-size:9pt;margin:4px 0}.rep .lsub{font-weight:650;margin:8px 0 3px;color:#0f3f86}.rep ol.steps{margin:4px 0 8px;padding-left:20px;font-size:9.5pt}.rep ol.steps li{margin-bottom:2px;break-inside:avoid}.rep ol.steps .f{display:block}.rep ol.steps .rf{display:block;color:#5b6576;font-size:8.5pt}.rep .chip{display:inline-block;min-width:22px;padding:0 4px;border-radius:2px;color:#fff;font:600 8.5pt Consolas,monospace;text-align:center}.rep .chip.G{background:#5b6576}.rep .chip.Q{background:#1d5bb8}.rep .chip.S{background:#0f7c8c}.rep .chip.W{background:#6a46b5}.rep .chip.T{background:#b4561b}.rep .chip.X{background:#1b2230}.rep table.t td.p{color:#c0262d}.rep table.t td.s{color:#1d5bb8}.rep .diag{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.rep .diag figure{margin:0;flex:1 1 230px;max-width:360px;border:1px solid #d9dde3;padding:4px}.rep .diag figcaption{font-size:8pt;color:#5b6576}.rep .map svg{max-height:380px}.rep svg .zf{stroke:rgba(23,33,43,.35);stroke-width:var(--sw);fill-opacity:.9}.rep svg .wj{fill:none;stroke:#1b2230;stroke-opacity:.35;stroke-width:calc(var(--sw)*.9)}.rep svg .ct circle{fill:#1b2230}.rep svg .ct text{fill:#1b2230;paint-order:stroke;stroke:#fff;stroke-width:calc(var(--sw)*2.6)}.rep svg .mk-c{fill:#c0262d;stroke:#fff;stroke-width:calc(var(--sw)*1.8)}.rep svg .mk-h{fill:#c0262d;fill-opacity:.16;stroke:#c0262d;stroke-width:var(--sw)}.rep .zS1{fill:#F2EDC9}.rep .zS1_2{fill:#DCE5C9}.rep .zS2{fill:#BFDCCF}.rep .zS2_3{fill:#9CCCC8}.rep .zS3{fill:#72B5C0}.rep .zS3_4{fill:#5F9FB1}.rep .zS4{fill:#4E86A2}.rep .zS3_5{fill:#71909B}.rep .zS5{fill:#4B5F70}.rep .lywrap{max-width:600px;margin:4px 0 8px}.rep svg.lysvg text{font:12px Arial,sans-serif;fill:#1b2230}.rep svg .lyb{stroke:#8a94a6;stroke-width:1}.rep svg .lyl{fill:none;stroke:#7a8494;stroke-width:.9}.rep svg.lysvg .lyn{font-weight:600}.rep svg.lysvg .lyv{font-size:11px;fill:#4a5466}.rep svg.lysvg .lygv{font-weight:700;fill:#1b2230}.rep svg.lysvg .lyt{font:11px Consolas,monospace;fill:#7a8494}.rep svg.lysvg .lytot{font-weight:700}.rep svg .lyhit{fill:transparent}.rep .lyfig{margin:0}.rep .lyfig figcaption{font-size:8pt;color:#5b6576}.rep .wdiag{margin:4px 0 8px;max-width:640px}.rep svg.wsvg text{font:12px Arial,sans-serif;fill:#1b2230}.rep svg.wsvg .t2{fill:#5b6576}.rep svg.wsvg .sec{font-weight:700;fill:#0f3f86}.rep svg.wsvg .zl{font-weight:700;font-size:14px;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep svg.wsvg .zv{font:600 11.5px Consolas,monospace;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep svg .dim line,.rep svg .dim path{stroke:#7a8494;stroke-width:.9;fill:none}.rep svg.wsvg .dim text{font-size:11px;fill:#4a5466}.rep svg .bldp{fill:#eef0f3;stroke:#8a94a6}.rep svg .ridge{stroke:#4a5466;stroke-dasharray:7 4;fill:none}.rep svg .wzs{fill:#1d5bb8}.rep svg .wzp{fill:#c0262d}.rep svg .wz0{fill:#eef0f3}.rep svg .wzg rect,.rep svg .wzg path{stroke:#8a94a6;stroke-width:1}.rep svg .wzb{fill:none}.rep svg.wsvg .elab{font-size:10.5px;font-style:italic;fill:#4a5466;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep .wdiag.w3{max-width:560px}.rep svg .w3f{fill:#eef0f3;stroke:none}.rep svg .w3e{fill:none;stroke:#8a94a6;stroke-width:1.1}.rep svg .w3g{fill:#7a8494;fill-opacity:.07;stroke:#7a8494;stroke-opacity:.4;stroke-dasharray:4 3}.rep svg .w3a{stroke:#1d5bb8;stroke-width:2.2}.rep svg .w3ah{fill:#1d5bb8}.rep svg .w3f2{stroke:#c0262d;stroke-width:2.6}.rep svg .w3f2h{fill:#c0262d}.rep svg .w3t{stroke:#0f3f86;stroke-width:1.6}.rep svg .w3th{fill:#0f3f86}.rep svg .w3post{stroke:#4a5466;stroke-width:3}.rep svg .w3ax{stroke:#4a5466;stroke-dasharray:6 4}.rep svg .w3fr{fill:#1d5bb8;fill-opacity:.28;stroke:#1d5bb8}.rep svg.wsvg .wlab{font-size:11px;fill:#4a5466}.rep svg.wsvg .dim text{font-size:11px;fill:#4a5466}.rep .zF08{fill:#E3EFD3}.rep .zF10{fill:#B9DBE3}.rep .zF12{fill:#86B7D9}.rep .zF14{fill:#5C8CC7}.rep svg .fzb{fill:none;stroke:#4a5466;stroke-dasharray:6 3}.rep svg .isf.tx{fill:#c0262d}.rep svg .isf.tn{fill:#1d5bb8}.rep svg .isl{fill:none;stroke:#4a5466;stroke-opacity:.55}.rep svg .isv text{font:600 10px Consolas,monospace;fill:#1b2230;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep .zW1{fill:#EFEEDA}.rep .zW1_2{fill:#D5DCBF}.rep .zW2{fill:#A8CEE0}.rep .zW3{fill:#C9AB7B}`;
 (function () { const s = document.createElement('style'); s.textContent = REP_EXTRA; document.head.appendChild(s); })();
 /* ---------- ustawienia raportu ----------
    S.rep.mode: 'full' – raport pełny (wartości, schematy i tok obliczeń), 'short' – zestawienie (bez toku obliczeń),
@@ -7860,16 +8715,20 @@ function buildReport(kind) {
   const ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
   h += `<p>Strefa obciążenia śniegiem ${ROM[+S.ss.zone] || S.ss.zone}${+S.ss.zoneB ? '–' + (ROM[+S.ss.zoneB] || S.ss.zoneB) + ' (pas przejściowy)' : ''}, A = ${F(S.ss.A, 0)} m n.p.m.; strefa obciążenia wiatrem ${ROM[+S.ws.zone] || S.ws.zone}${+S.ws.zoneB ? '–' + (ROM[+S.ws.zoneB] || S.ws.zoneB) + ' (pas przejściowy)' : ''}, kategoria terenu ${esc(S.ws.terrain)}.</p>`;
   const L = S.loc;
+  if (isNum(hzOf(L))) h += `<p>Głębokość przemarzania gruntu h<sub>z</sub> = ${F(hzOf(L), 2)} m${isNum(L.hzMan) ? ' (przyjęto)' : ' – strefa ' + esc(L.hzZone) + ' wg PN-81/B-03020, rys. 1 (odczyt z mapy orientacyjnej w programie)'}.</p>`;
   if (o.map && isNum(L.lat)) {
-    const nb = { nb: L.bands === false }, m1 = SVG.map('snow', null, L, nb), m2 = SVG.map('wind', null, L, nb);
-    h += `<div class="fig"><figure class="map">${m1.svg}<figcaption>Strefy obciążenia śniegiem (PN-EN 1991-1-3/NA)</figcaption></figure><figure class="map">${m2.svg}<figcaption>Strefy obciążenia wiatrem (PN-EN 1991-1-4/NA)</figcaption></figure></div>`;
+    const nb = { nb: L.bands === false }, m1 = SVG.map('snow', null, L, nb), m2 = SVG.map('wind', null, L, nb), m3 = SVG.map('frost', null, L, {});
+    h += `<div class="fig"><figure class="map">${m1.svg}<figcaption>Strefy obciążenia śniegiem (PN-EN 1991-1-3/NA)</figcaption></figure><figure class="map">${m2.svg}<figcaption>Strefy obciążenia wiatrem (PN-EN 1991-1-4/NA)</figcaption></figure><figure class="map">${m3.svg}<figcaption>Strefy przemarzania gruntu (PN-81/B-03020) – mapa orientacyjna</figcaption></figure></div>`;
   }
   h += `<h3>Obciążenie śniegiem gruntu</h3><div class="kvs">${kv('s<sub>k</sub>', R.snowSite.sk, 'kN/m²', 'hl', 3)}${kv('C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub>', R.snowSite.k, 'kN/m²', '', 3)}</div>${stepsHTML(R.snowSite.steps)}`;
   h += `<h3>Wiatr – bazowe i szczytowe ciśnienie prędkości</h3><div class="kvs">${kv('v<sub>b,0</sub>', R.windBase.vb0, 'm/s', '', 2)}${kv('v<sub>b</sub>', R.windBase.vb, 'm/s', '', 2)}${kv('q<sub>b</sub>', R.windBase.qb, 'kN/m²', 'hl', 3)}</div>${stepsHTML(R.windBase.steps)}`;
   const zs = [2, 5, 10, 15, 20, 30, 50];
   const wb = R.windBase;
   h += `<table><thead><tr><th>z [m]</th>${zs.map(z => `<th class="r">${z}</th>`).join('')}</tr></thead><tbody><tr><td>q<sub>p</sub>(z) [kN/m²] – ${S.ws.method === 'NA' ? 'ZK, tabl. NA.3' : S.ws.method === 'EN' ? 'wzory ogólne CEN' : 'ręcznie'}, kat. ${esc(S.ws.terrain)}</td>${zs.map(z => `<td class="num">${F(EC.qpAt(z, S.ws, wb).qp, 3)}</td>`).join('')}</tr></tbody></table>`;
-  if (S.therm.length) h += `<h3>Temperatury charakterystyczne</h3>${stepsHTML(R.thermSite.steps)}`;
+  if (S.therm.length) {
+    h += `<h3>Temperatury charakterystyczne</h3>${stepsHTML(R.thermSite.steps)}`;
+    if (o.map && isNum(L.lat)) { const t1 = SVG.map('tmax', null, L, {}), t2 = SVG.map('tmin', null, L, {}); h += `<div class="fig"><figure class="map">${t1.svg}<figcaption>Izotermy T<sub>max</sub> [°C] – mapa orientacyjna (porównaj z ZK do PN-EN 1991-1-5)</figcaption></figure><figure class="map">${t2.svg}<figcaption>Izotermy T<sub>min</sub> [°C] – mapa orientacyjna (porównaj z ZK do PN-EN 1991-1-5)</figcaption></figure></div>`; }
+  }
   /* pozycje (tylko zaznaczone w Podsumowaniu) */
   const P = inc('perm'), Q = inc('imp'), SN = inc('snow'), W = inc('wind'), T = inc('therm'), Gs = inc('groups');
   if (o.perm && P.length) { h += H2('Obciążenia stałe G (PN-EN 1991-1-1)'); P.forEach(p => { h += repItem('perm', p, idx('perm', p), resPerm(p, true)); }); }
@@ -8489,6 +9348,13 @@ function addItem(col, type) {
 
 /* ---------- motyw ---------- */
 function applyTheme(t) { if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+function setScrollMode(m, say) {
+  SCROLL = m === 'page' ? 'page' : 'split';
+  try { localStorage.setItem(LS_SCROLL, SCROLL); } catch (e) { }
+  const b = $('#bScroll'); if (b) { b.classList.toggle('on', SCROLL === 'split'); b.setAttribute('aria-pressed', String(SCROLL === 'split')); b.title = SCROLL === 'split' ? 'Przewijanie: kolumny danych i wyników osobno – kliknij, aby przewijać całą stronę razem' : 'Przewijanie: cała strona razem – kliknij, aby przewijać kolumny danych i wyników osobno'; }
+  if (S) renderTab(S.ui.tab, true);
+  if (say) toast(SCROLL === 'split' ? 'Kolumny danych i wyników przewijają się osobno.' : 'Cała strona przewija się razem.');
+}
 function cycleTheme() { let t = ''; try { t = localStorage.getItem(LS_THEME) || ''; } catch (e) { } t = t === '' ? 'light' : t === 'light' ? 'dark' : ''; try { localStorage.setItem(LS_THEME, t); } catch (e) { } applyTheme(t); toast('Motyw: ' + (t === 'light' ? 'jasny' : t === 'dark' ? 'ciemny' : 'automatyczny (systemowy)')); }
 
 function about() {
@@ -8496,7 +9362,10 @@ function about() {
   <p>Program do kompletnego zestawiania obciążeń konstrukcji budowlanych w Polsce: ciężar własny z bazą ${MATDB.MATS.length - 2} materiałów, obciążenia użytkowe, śnieg, wiatr, oddziaływania termiczne, obciążenia montażowe oraz kombinacje SGN/SGU wg PN-EN 1990 – z Załącznikami krajowymi PL. Każdy wynik ma tok obliczeń z podstawieniem liczb i odwołaniem do punktu normy (kliknij odwołanie, aby zobaczyć objaśnienie).</p>
   <p><b>Automatyzacja:</b> lokalizacja → strefy i wysokość (pasy przejściowe ±10 km można wyłączyć przełącznikiem na mapie – wtedy strefa wg granicy); kreator tworzy pełne zestawienie budynku; każdą wartość (γ, grubości, współczynniki, ψ, γ, strefy, q<sub>p</sub>) można zmienić ręcznie.</p>
   <p><b>Śnieg i wiatr:</b> rodzaje dachów, zasp i elementów są podzakładkami. Rodzaj bez przypadku pokazuje wartości domyślne i podgląd wyników – pierwsza zmiana danych (albo „Uwzględnij w projekcie”) dodaje go do zestawienia; „Kolejny przypadek tego rodzaju” lub ⧉ – kilka przypadków jednego rodzaju.</p>
-  <p><b>Układ:</b> na szerokim ekranie dane (lewa kolumna) i wyniki (prawa) przewijają się osobno; podział kolumn zmienisz, przeciągając pionową linię między nimi.</p>
+  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie.</p>
+  <p><b>Generator przegród</b> (zakładka G – stałe, „⚙ Generator przegród…”): typowe stropy, dachy, stropodachy, ściany, podłogi na gruncie i ścianki z przykładowymi warstwami – dodaj jako nową przegrodę albo zastąp warstwy wybranej; grubości i ciężary zmienisz potem ręcznie.</p>
+  <p><b>Mapy klimatyczne:</b> w zakładce Projekt – mapa stref przemarzania gruntu (h<sub>z</sub> = 0,8 / 1,0 / 1,2 / 1,4 m wg PN-81/B-03020; poza Eurokodem, informacyjnie dla posadowienia), w zakładce Termiczne – mapy izoterm T<sub>max</sub> i T<sub>min</sub> (odczyt dla lokalizacji lub wartości ręczne). Obie mapy są orientacyjną rekonstrukcją – sprawdź wartości z mapami normowymi.</p>
+  <p><b>Układ:</b> na szerokim ekranie dane (lewa kolumna) i wyniki (prawa) przewijają się osobno – przycisk „Tryb przewijania” (dwie kolumny ze strzałkami) na pasku narzędzi przełącza na przewijanie całej strony razem; podział kolumn zmienisz, przeciągając pionową linię między nimi.</p>
   <p><b>Raport</b> (zakładka Raport obliczeń): <b>pełny</b> (wartości, schematy i tok obliczeń), <b>zestawienie</b> (bez toku obliczeń) albo <b>własny</b> – edytowalny tekst zapisywany w projekcie (formatowanie, wstawianie aktualnych obliczeń i daty). Pozycje do raportu wybierasz w Podsumowaniu; odwołania do punktów i tablic norm są domyślnie pomijane (opcja „odwołania do norm”). Zapis: HTML, .odt (LibreOffice Writer, Word), CSV; druk / PDF bez nagłówków i stopek przeglądarki.</p>
   <p><b>Skróty:</b> ${ART ? 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – pobierz plik .json, Ctrl+O – otwórz plik, Ctrl+P – pobierz raport HTML' : 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – zapisz jako, Ctrl+O – otwórz, Ctrl+N – nowy, Ctrl+P – drukuj raport'}; Ctrl+kółko na mapie – powiększenie; Esc – zamknij okno.</p>
   <p><b>Dane:</b> mapy stref i baza miejscowości – z programu ObciążeniaEC1 (granice wg map ZK do PN-EN 1991-1-3 i 1991-1-4 z pasami przejściowymi, gminy PRG 2025, wysokości Copernicus DEM). Ciężary: PN-EN 1991-1-1 zał. A oraz dane orientacyjne (literatura, producenci).</p>
@@ -8533,6 +9402,8 @@ document.addEventListener('click', e => {
   if (wz) { const [id, key] = wz.dataset.wz.split('|'); S.ui.wz = S.ui.wz || {}; S.ui.wz[id] = key; save(); windRefresh(id); return; }
   const wd = t.closest('[data-wdir]');
   if (wd) { const [id, th] = wd.dataset.wdir.split('|'); const c = itemOf('wind', id); if (c) { c.theta = th; changed(false); windRefresh(id); } return; }
+  const wvw = t.closest('[data-wview]');
+  if (wvw) { S.ui.wv = wvw.dataset.wview; save(); windRefresh(wvw.dataset.wid); return; }
   const wzm = t.closest('[data-wzoom]');
   if (wzm) { const c = itemOf('wind', wzm.dataset.wzoom); if (c) modal(windModalHTML(c), 'wide'); return; }
   const a = t.closest('[data-act]'); if (!a) return;
@@ -8543,6 +9414,7 @@ document.addEventListener('click', e => {
   switch (act) {
     case 'up': case 'down': case 'dup': case 'del': if (ci) itemAction(act, ci.col, ci.id); return;
     case 'add': addItem(a.dataset.col, a.dataset.type); return;
+    case 'permGen': openPermGen(); return;
     case 'draftUse': { const d = draftById(a.dataset.col, a.dataset.id); if (d) { draftAdopt(a.dataset.col, d); changed(true); } return; }
     case 'ladd': case 'laddrib': { const p = itemOf('perm', a.dataset.p); if (!p) return; const nl = act === 'laddrib' ? RIB('C24', 8, 18, 90) : Ly('USRV', 1); p.layers.push(nl); S.ui.lay = S.ui.lay || {}; S.ui.lay[p.id] = nl.id; changed(true); return; }
     case 'lins': case 'ldup': {
@@ -8569,6 +9441,7 @@ document.addEventListener('click', e => {
     case 'cloud': openCloud(); return;
     case 'ownIns': case 'ownDate': case 'ownReset': case 'ownClr': ownAction(act, a); return;
     case 'theme': cycleTheme(); return;
+    case 'scrollMode': setScrollMode(SCROLL === 'split' ? 'page' : 'split', true); return;
     case 'about': about(); return;
     case 'mclose': closeModal(); return;
     case 'locApply': if (!isNum(S.loc.lat)) { toast('Najpierw wskaż lokalizację.'); return; } locApply(); changed(true); toast('Przypisano strefy z mapy.'); return;
@@ -8579,6 +9452,7 @@ document.addEventListener('click', e => {
       return;
     }
     case 'mapL': MAPL = a.dataset.v; refreshLight(); return;
+    case 'thmL': THM = a.dataset.v === 'tmin' ? 'tmin' : 'tmax'; refreshLight(); return;
     case 'mapZ': { const v = MAPV || { x: 0, y: 0, w: SVG.MAP_W, h: SVG.MAP_H }; const z = SVG.MAP_W / v.w; MAPV = a.dataset.v === 'all' ? null : SVG.zoomView(v.x + v.w / 2, v.y + v.h / 2, Math.max(1, Math.min(16, a.dataset.v === 'in' ? z * 1.8 : z / 1.8))); if (MAPV && MAPV.w >= SVG.MAP_W - 1) MAPV = null; refreshLight(); return; }
     case 'wizard': confirmDlg('Kreator – automatyczne zestawienie', 'Zastąpić obecne pozycje G, Q, S, W, T i zestawienia nowymi, utworzonymi dla budynku: <b>' + esc({ A: 'mieszkalny', B: 'biurowy', C1: 'szkoła / restauracja', D1: 'handel', E1: 'magazyn', hala: 'hala stalowa' }[S.wiz.type] || '') + '</b>, ' + F(S.wiz.L, 1) + ' × ' + F(S.wiz.B, 1) + ' m, h = ' + F(S.wiz.H, 1) + ' m? Lokalizacja i współczynniki pozostaną bez zmian.', 'Utwórz', () => { snap(); genProject(S.wiz, S); changed(true); showTab('sum'); toast('Utworzono zestawienie – sprawdź pozycje w zakładkach G, Q, S, W, T.', true); }); return;
     case 'example': confirmDlg('Przykład', 'Wczytać projekt przykładowy (budynek mieszkalny w Łodzi)? Bieżący projekt zostanie zastąpiony (możesz cofnąć).', 'Wczytaj', () => { snap(); S = example(); changed(true); showTab('proj'); toast('Wczytano przykład.', true); }); return;
@@ -8664,6 +9538,7 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') { clou
   showTab(S.ui.tab || 'proj');
   if (!DIRTY) CLEAN = stateKey();          // stan z autozapisu bez niezapisanych zmian – punkt odniesienia dla znacznika ●
   updateTitle();
+  setScrollMode(SCROLL);
   initCapabilities();
   window.__OEC = { get S() { return S; }, get R() { return R; }, EC, genProject, example, compute: () => (R = compute()) };
 })();

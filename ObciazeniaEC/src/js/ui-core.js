@@ -11,8 +11,11 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const fin = x => isNum(x) ? String(+x.toFixed(6)).replace('.', ',') : '';
 const pnum = s => { if (s == null) return NaN; s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); if (s === '' || s === '-') return NaN; const v = Number(s); return isFinite(v) ? v : NaN; };
 const today = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
-const APP_VER = '1.2.0';
-const LS_KEY = 'obciazeniaEC.v1', LS_THEME = 'obciazeniaEC.theme';
+const APP_VER = '1.3.0';
+const LS_KEY = 'obciazeniaEC.v1', LS_THEME = 'obciazeniaEC.theme', LS_SCROLL = 'obciazeniaEC.scroll';
+/* przewijanie: 'split' – kolumny danych i wyników osobno (domyślnie), 'page' – cała strona razem (ustawienie widoku tej przeglądarki) */
+let SCROLL = 'split';
+try { SCROLL = localStorage.getItem(LS_SCROLL) === 'page' ? 'page' : 'split'; } catch (e) { }
 const ART = !!window.__OEC_ARTIFACT;   // wersja online (artefakt claude.ai)
 const PSI_DEF = JSON.parse(JSON.stringify(EC.PSI));
 const COLS = ['perm', 'imp', 'snow', 'wind', 'therm', 'groups'];
@@ -62,7 +65,9 @@ function newWind(type) {
 const THERM_T = { bld: 'Element budynku', bridge: 'Pomost / most', custom: 'Dowolna zmiana temperatury' };
 function newTherm(type) { return { id: uid(), type, name: THERM_T[type], orient: 'SW', abs: '0.9', TinS: 20, TinW: 25, pos: 'wall', depth: 'shallow', mat: 'bet', E: 32, aT: 10, L: 30, hs: 0.25, restr: 1, btype: '3', sub3: 'slab', surf: '50', dT: 25, dT2: 5 }; }
 function newGroup() { return { id: uid(), name: 'Nowe zestawienie', mode: 'direct', alpha: 0, unit: 'area', b: 1.0, perm: [], vars: [] }; }
-function newLoc() { return { name: '', desc: '', kind: '', lat: null, lon: null, A: null, src: '', snow: '', wind: '', gs: [], gw: [], aNote: '', bands: true }; }
+function newLoc() { return { name: '', desc: '', kind: '', lat: null, lon: null, A: null, src: '', snow: '', wind: '', gs: [], gw: [], aNote: '', bands: true, hz: null, hzZone: '', hzMan: null }; }
+/* głębokość przemarzania przyjęta w projekcie: ręcznie albo z mapy stref */
+const hzOf = L => (isNum(L.hzMan) ? L.hzMan : L.hz);
 function blank() {
   return {
     v: 1, meta: { name: '', object: '', address: '', investor: '', author: '', checker: '', date: today(), notes: '' },
@@ -70,7 +75,7 @@ function blank() {
     psi: null, loc: newLoc(),
     ss: { zone: 2, zoneB: 0, trans: 'avg', skTrans: null, A: 150, Ce: 1, Ct: 1, skMan: false, skUser: 1.0 },
     ws: { zone: 1, zoneB: 0, trans: 'avg', A: 150, terrain: 'III', method: 'NA', cdir: 1, cseason: 1, co: 1, kI: 1, rho: 1.25, cscd: 1, qpUser: 0.6, vbMan: false, vb0User: 22 },
-    ts: { Tmax: 36, Tmin: -30, T0: 10, altCorr: false },
+    ts: { Tmax: 36, Tmin: -30, T0: 10, altCorr: false, src: 'map' },
     umat: [], perm: [], imp: [], snow: [], wind: [], therm: [], groups: [],
     wiz: { type: 'A', roof: 'duo', L: 20, B: 12, H: 9.5, Hk: 6.5, alpha: 35, n: 3, hp: 0.6, rafter: 0.9 },
     rep: { mode: 'full', own: '', ownOn: false, skip: {} },
@@ -82,7 +87,9 @@ function migrate(o) {
   if (!o || typeof o !== 'object') return b;
   const s = Object.assign(b, o);
   ['meta', 'f', 'ss', 'ws', 'ts', 'wiz', 'ui'].forEach(k => { s[k] = Object.assign(blank()[k], o[k] || {}); });
+  if (o.ts && !o.ts.src) s.ts.src = 'man';   // projekty sprzed v1.3 – zachowaj wpisane T_max, T_min
   s.loc = Object.assign(newLoc(), o.loc || {});
+  if (isNum(s.loc.lat) && isNum(s.loc.lon) && !isNum(s.loc.hz)) { const fz = CLIM.frostAt(s.loc.lon, s.loc.lat); if (fz) { s.loc.hz = fz.hz; s.loc.hzZone = fz.zone; } }
   COLS.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   if (!Array.isArray(s.umat)) s.umat = [];
   s.perm = s.perm.map(p => Object.assign(newPerm(p.type === 'line' ? 'line' : 'layers'), p));
@@ -157,6 +164,10 @@ function locApply(s) {
   if (ps) { s.ss.zone = ps.zone; s.ss.zoneB = ps.zoneB; }
   if (pw) { s.ws.zone = pw.zone; s.ws.zoneB = pw.zoneB; }
   if (isNum(L.A)) { s.ss.A = L.A; s.ws.A = L.A; }
+  /* strefa przemarzania i temperatury z map (orientacyjnych) */
+  const fz = CLIM.frostAt(L.lon, L.lat);
+  L.hz = fz ? fz.hz : null; L.hzZone = fz ? fz.zone : '';
+  if (s.ts.src === 'map') { const t = CLIM.tAt(L.lon, L.lat); if (t) { s.ts.Tmax = t.Tmax; s.ts.Tmin = t.Tmin; } }
 }
 
 /* ---------- przeliczenie całości ---------- */
@@ -418,7 +429,7 @@ function renderTab(t, top) {
   const el = $('#p-' + t);
   const y = top ? 0 : $('#panes').scrollTop, ys = top ? [0, 0] : colScroll(el);
   el.innerHTML = T.render();
-  el.classList.toggle('split', !!el.querySelector(':scope > .datawrap'));
+  el.classList.toggle('split', SCROLL === 'split' && !!el.querySelector(':scope > .datawrap'));
   if (T.after) T.after(el);
   barShow(el.querySelector('.subtabs button.on'));
   $('#panes').scrollTop = y;
@@ -504,6 +515,8 @@ function postSet(o, k) {
   if (o.startsWith('imp.') && k === 'storeM') { const it = getObj(o); const m = EC.matOf(it.storeM); it.storeG = m.g; }
   if (o.startsWith('therm.') && k === 'mat') { const it = getObj(o); const m = EC.ALPHA[it.mat]; if (m) { it.E = m.E; it.aT = m.a; } }
   if (o === 'loc' && (k === 'A' || k === 'lat' || k === 'lon' || k === 'bands')) { if (k === 'A') S.loc.aNote = ''; locApply(); }
+  if (o === 'ts' && (k === 'Tmax' || k === 'Tmin') && S.ts.src !== 'man') { S.ts.src = 'man'; const sl = document.querySelector('select[data-o="ts"][data-k="src"]'); if (sl) sl.value = 'man'; }
+  if (o === 'ts' && k === 'src' && S.ts.src === 'map') locApply();
   if (o === 'ws' && k === 'method' && S.ws.method === 'man' && !isNum(S.ws.qpUser)) S.ws.qpUser = 0.6;
   if (o === 'f' && k === 'rc') S.f.useKFI = S.f.rc !== 'RC2' ? true : S.f.useKFI;
 }

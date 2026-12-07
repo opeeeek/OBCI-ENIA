@@ -106,13 +106,14 @@ function projTab() {
   lf += `<div class="row wide"><label>&nbsp;</label><span><button type="button" class="btn sm" data-act="locElev" title="Pobiera wysokość z Open-Meteo (Copernicus DEM) – wymaga internetu">Pobierz A z internetu</button> <button type="button" class="btn sm" data-act="locApply">Przypisz strefy z mapy</button></span></div>`;
   if (L.aNote) lf += `<div class="msg warn">${L.aNote}</div>`;
   if (isNum(L.lat)) {
-    lf += `<div class="kvs" style="margin-top:8px">${kv('strefa śniegowa', GEO.label(L.snow), '', 'hl')}${kv('strefa wiatrowa', GEO.label(L.wind), '', 'hl')}${kv('A', isNum(L.A) ? F(L.A, 0) : '—', 'm n.p.m.')}</div>`;
+    lf += `<div class="kvs" style="margin-top:8px">${kv('strefa śniegowa', GEO.label(L.snow), '', 'hl')}${kv('strefa wiatrowa', GEO.label(L.wind), '', 'hl')}${kv('A', isNum(L.A) ? F(L.A, 0) : '—', 'm n.p.m.')}${kv('przemarzanie h<sub>z</sub>' + (isNum(L.hzMan) ? ' (ręcznie)' : L.hzZone ? ' (strefa ' + L.hzZone + ')' : ''), isNum(hzOf(L)) ? F(hzOf(L), 2) : '—', 'm')}</div>`;
     if (L.name || L.desc) lf += `<div class="note"><b>${esc(L.name)}</b>${L.desc ? ' – ' + esc(L.desc) : ''}<br>${F(L.lat, 4)}° N, ${F(L.lon, 4)}° E${L.src ? ' · ' + esc(L.src) : ''}</div>`;
     const gs = nb ? GEO.unband(L.gs) : L.gs || [], gw = nb ? GEO.unband(L.gw) : L.gw || [];
     if (gs.length > 1) lf += `<div class="msg warn">Gmina obejmuje kilka stref śniegowych: ${gs.map(GEO.label).join(', ')} – wskaż działkę na mapie.</div>`;
     if (gw.length > 1) lf += `<div class="msg warn">Gmina obejmuje kilka stref wiatrowych: ${gw.map(GEO.label).join(', ')} – wskaż działkę na mapie.</div>`;
     if (nb && (L.snowBand || L.windBand)) lf += `<div class="note">Miejsce leży w pasie przejściowym (${[L.snowBand && 'śnieg ' + GEO.label(L.snowBand).replace(' (pas przejściowy)', ''), L.windBand && 'wiatr ' + GEO.label(L.windBand).replace(' (pas przejściowy)', '')].filter(Boolean).join(', ')}) – pasy przejściowe są wyłączone, przyjęto strefę po bliższej stronie granicy.</div>`;
   }
+  lf += fNum('loc', 'hzMan', 'głębokość przemarzania gruntu – przyjęta', 'm', { opt: true, rr: true, sym: 'h<sub>z</sub>', ph: isNum(L.hz) ? fin(L.hz) + ' (z mapy)' : '', list: [[0.8, 'strefa I'], [1.0, 'strefa II'], [1.2, 'strefa III'], [1.4, 'strefa IV']], hint: 'Puste – wg mapy stref przemarzania (PN-81/B-03020, rys. 1 – w programie rekonstrukcja orientacyjna). Na granicy stref i w terenach górskich sprawdź mapę normową; głębokość posadowienia fundamentów nie mniejsza niż h<sub>z</sub> (PN-81/B-03020).' });
   left += `<details class="grp" open><summary>${CHEV}<h3>Lokalizacja obiektu</h3></summary><div class="gbody">${lf}</div></details>`;
   /* współczynniki */
   let ff = fSel('f', 'rule', 'Kombinacje SGN', [['610ab', 'wzory (6.10a) i (6.10b) – zalecane w ZK PL'], ['610', 'wzór (6.10)']], { full: true });
@@ -144,10 +145,11 @@ function projSide() {
   const L = S.loc;
   const nb = L.bands === false;
   const m = SVG.map(MAPL, MAPV, L, { attr: 'data-map="1"', nb });
-  let h = `<div class="mapbar"><div class="seg"><button type="button" data-act="mapL" data-v="snow" class="${MAPL === 'snow' ? 'on' : ''}">Strefy śniegowe</button><button type="button" data-act="mapL" data-v="wind" class="${MAPL === 'wind' ? 'on' : ''}">Strefy wiatrowe</button></div><label class="mtog" title="Pasy przejściowe ±10 km wzdłuż granic stref (mapy ZK). Wyłączone – strefa wg granicy, przypisanie strefy bez pasa."><input type="checkbox" data-o="loc" data-k="bands" data-rr="1"${nb ? '' : ' checked'}>pasy przejściowe</label><div class="seg"><button type="button" data-act="mapZ" data-v="in" aria-label="Przybliż">+</button><button type="button" data-act="mapZ" data-v="out" aria-label="Oddal">−</button><button type="button" data-act="mapZ" data-v="all">Cała Polska</button></div></div>`;
+  let h = `<div class="mapbar"><div class="seg"><button type="button" data-act="mapL" data-v="snow" class="${MAPL === 'snow' ? 'on' : ''}">Strefy śniegowe</button><button type="button" data-act="mapL" data-v="wind" class="${MAPL === 'wind' ? 'on' : ''}">Strefy wiatrowe</button><button type="button" data-act="mapL" data-v="frost" class="${MAPL === 'frost' ? 'on' : ''}" title="Strefy przemarzania gruntu h_z wg PN-81/B-03020 (rekonstrukcja orientacyjna)">Przemarzanie</button></div><label class="mtog"${MAPL === 'frost' ? ' hidden' : ''} title="Pasy przejściowe ±10 km wzdłuż granic stref (mapy ZK). Wyłączone – strefa wg granicy, przypisanie strefy bez pasa."><input type="checkbox" data-o="loc" data-k="bands" data-rr="1"${nb ? '' : ' checked'}>pasy przejściowe</label><div class="seg"><button type="button" data-act="mapZ" data-v="in" aria-label="Przybliż">+</button><button type="button" data-act="mapZ" data-v="out" aria-label="Oddal">−</button><button type="button" data-act="mapZ" data-v="all">Cała Polska</button></div></div>`;
   h += `<div class="map">${m.svg}</div><div class="legend">${m.leg}<span style="margin-left:auto;color:var(--ink3)">kliknij mapę, aby wskazać miejsce · przeciągnij, aby przesunąć</span></div>`;
   const sn = R.snowSite, wb = R.windBase;
-  h += `<div class="kvs" style="margin-top:10px">${kv('s<sub>k</sub> – śnieg na gruncie', sn.sk, 'kN/m²', 'hl', 3)}${kv('C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub>', sn.k, 'kN/m²', '', 3)}${kv('v<sub>b,0</sub>', wb.vb0, 'm/s', '', 1)}${kv('q<sub>b</sub>', wb.qb, 'kN/m²', 'hl', 3)}${kv('q<sub>p</sub>(10 m), kat. ' + esc(S.ws.terrain), EC.qpAt(10, S.ws, wb).qp, 'kN/m²', '', 3)}${kv('T<sub>max</sub> / T<sub>min</sub>', F(R.thermSite.Tmax, 0) + ' / ' + F(R.thermSite.Tmin, 0), '°C')}</div>`;
+  h += `<div class="kvs" style="margin-top:10px">${kv('s<sub>k</sub> – śnieg na gruncie', sn.sk, 'kN/m²', 'hl', 3)}${kv('C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub>', sn.k, 'kN/m²', '', 3)}${kv('v<sub>b,0</sub>', wb.vb0, 'm/s', '', 1)}${kv('q<sub>b</sub>', wb.qb, 'kN/m²', 'hl', 3)}${kv('q<sub>p</sub>(10 m), kat. ' + esc(S.ws.terrain), EC.qpAt(10, S.ws, wb).qp, 'kN/m²', '', 3)}${kv('T<sub>max</sub> / T<sub>min</sub>', F(R.thermSite.Tmax, 0) + ' / ' + F(R.thermSite.Tmin, 0), '°C')}${kv('h<sub>z</sub> – przemarzanie', isNum(hzOf(L)) ? F(hzOf(L), 2) : '—', 'm')}</div>`;
+  if (MAPL === 'frost') return h + `<div class="note">Strefy przemarzania gruntu wg PN-81/B-03020, rys. 1: I – 0,8 m, II – 1,0 m, III – 1,2 m, IV – 1,4 m. <b>Mapa w programie jest rekonstrukcją orientacyjną</b> (granice stref odtworzone z opisów i przypisań miast; strefa IV – na wschód od linii Kętrzyn – Ełk – granica państwa). Przy granicy stref oraz w górach sprawdź mapę normową i w razie potrzeby wpisz h<sub>z</sub> ręcznie.</div>`;
   h += `<div class="note">${nb ? 'Granice stref: mapy PN-EN 1991-1-3/NA i PN-EN 1991-1-4/NA <b>bez pasów przejściowych</b> – granica przebiega środkiem pasa ±10 km; miejsce przy granicy dostaje strefę po swojej stronie.' : 'Granice stref: mapy PN-EN 1991-1-3/NA i PN-EN 1991-1-4/NA z pasami przejściowymi ±10 km (uproszczone do ok. 0,5 km); w pasie wartość wg ustawienia w zakładkach S i W (średnia z dwóch stref, większa lub ręcznie).'} Na granicy stref lub gminy – sprawdź położenie działki.</div>`;
   return h;
 }
@@ -224,6 +226,53 @@ function resPerm(p, rep) {
   h += warnHTML(r.warn) + stepsHTML(r.steps) + '</div>';
   return h;
 }
+/* ---------- generator typowych przegród ---------- */
+const PGS = { k: 'zbPanel', par: {}, name: '' };
+const pgMk = { ly: (m, t, nm) => Ly(m, t, nm), rib: (m, b, h, a, nm) => RIB(m, b, h, a, nm) };
+function pgTpl(k) { return PRZEGRODY.PG.find(t => t.k === k) || PRZEGRODY.PG[0]; }
+function pgCalc(t, par) { const p = Object.assign({ id: 'pgprev' }, PRZEGRODY.build(t, par, pgMk)); return { p, r: EC.permCalc(p, S.f, umatMap()) }; }
+function pgList() {
+  return Object.entries(PRZEGRODY.PG_GROUPS).map(([g, gn]) => `<div class="pgg">${gn}</div>` + PRZEGRODY.PG.filter(t => t.g === g).map(t => { const { r } = pgCalc(t, {}); return `<button type="button" data-pg="${t.k}" class="${t.k === PGS.k ? 'on' : ''}"><span>${esc(t.n)}</span><b>${F(r.gk, 2)}</b></button>`; }).join('')).join('');
+}
+function pgPrev() {
+  const t = pgTpl(PGS.k), { p, r } = pgCalc(t, PGS.par), user = umatMap();
+  let h = `<div class="lywrap">${SVG.layers(p, r, user, '', {})}</div>`;
+  h += `<div class="kvs">${kv('g<sub>k</sub> – na m² przegrody', r.gk, 'kN/m²', 'hl', 3)}${r.alpha > 0 ? kv('g<sub>k</sub> – na m² rzutu', r.gkH, 'kN/m²', '', 3) : ''}${kv('g<sub>d</sub> = γ<sub>G,sup</sub>·g<sub>k</sub>', r.gd, 'kN/m²', 'd', 3)}</div>`;
+  h += `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Warstwa</th><th class="r">t / wymiary</th><th class="r">γ / g</th><th class="r">g<sub>k</sub></th></tr></thead><tbody>${r.rows.map((x, i) => { const m = EC.matOf(x.L.m, user); return `<tr><td>${i + 1}</td><td>${esc(x.L.nm || m.n)}<br><small>${esc(m.n)}</small></td><td class="num">${x.mode === 'v' ? F(x.L.t, 2) + ' cm' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm' : '—'}</td><td class="num">${F(x.L.g, x.L.g < 1 ? 3 : 2)} ${x.mode === 'a' ? 'kN/m²' : 'kN/m³'}</td><td class="num">${F(x.gk, 3)}</td></tr>`; }).join('')}</tbody></table></div>`;
+  return h;
+}
+function pgRight() {
+  const t = pgTpl(PGS.k);
+  let h = `<h4>${esc(t.n)}</h4><p class="hint" style="margin-top:0">${esc(t.d)}</p>`;
+  h += `<div class="row wide"><label for="pgName">Nazwa przegrody</label><input class="txt" id="pgName" value="${esc(PGS.name || t.n)}"></div>`;
+  h += Object.entries(t.P || {}).map(([k, d]) => `<div class="row"><label for="pgp-${k}">${esc(d[0])}</label><input class="txt" id="pgp-${k}" data-pgp="${k}" value="${fin(isNum(PGS.par[k]) ? PGS.par[k] : d[1])}" style="text-align:right"><span class="unit">${d[2]}</span></div>`).join('');
+  return h + `<div id="pgPrev">${pgPrev()}</div>`;
+}
+function permGenHTML() {
+  const cur = itemOf('perm', S.ui.act.perm);
+  const rep = cur && cur.type !== 'line' ? `<button class="btn" id="pgRep" title="Warstwy wybranej przegrody zostaną zastąpione warstwami z generatora">Zastąp warstwy w ${esc(symOf('perm', cur.id))}</button>` : '';
+  return `<h3>Generator przegród</h3><p class="hint" style="margin-top:-4px">Typowe przegrody z przykładowymi warstwami (od góry / strony zewnętrznej). Grubości i ciężary z bazy materiałów – po wstawieniu każdą warstwę można zmienić. Wartość przy nazwie: g<sub>k</sub> [kN/m²] dla parametrów domyślnych.</p>
+  <div class="pgwrap"><div class="pglist" id="pgList">${pgList()}</div><div class="pgright" id="pgRight">${pgRight()}</div></div>
+  <div class="dact"><button class="btn" data-act="mclose">Anuluj</button>${rep}<button class="btn pri" id="pgIns">Wstaw jako nową przegrodę</button></div>`;
+}
+function openPermGen() {
+  PGS.par = {}; PGS.name = '';
+  modal(permGenHTML(), 'wide');
+  const m = $('#modal');
+  const take = () => { const t = pgTpl(PGS.k); const it = Object.assign(newPerm('layers'), PRZEGRODY.build(t, PGS.par, pgMk)); it.name = ($('#pgName').value || '').trim() || t.n; return it; };
+  m.querySelector('#pgList').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (!b) return; PGS.k = b.dataset.pg; PGS.par = {}; PGS.name = ''; m.querySelectorAll('#pgList [data-pg]').forEach(x => x.classList.toggle('on', x === b)); m.querySelector('#pgRight').innerHTML = pgRight(); });
+  m.querySelector('#pgRight').addEventListener('input', e => {
+    const t = e.target;
+    if (t.id === 'pgName') { PGS.name = t.value; return; }
+    if (!t.dataset.pgp) return;
+    const v = pnum(t.value); t.classList.toggle('bad', !isNum(v) || v < 0); if (!isNum(v) || v < 0) return;
+    PGS.par[t.dataset.pgp] = v; m.querySelector('#pgPrev').innerHTML = pgPrev();
+  });
+  m.querySelector('#pgIns').addEventListener('click', () => { const it = take(); snap(); S.perm.push(it); S.ui.act.perm = it.id; S.ui.lay = S.ui.lay || {}; closeModal(); changed(true); toast('Wstawiono przegrodę: ' + esc(it.name), true); const el = $(`#p-perm details[data-id="${it.id}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); });
+  const rp = m.querySelector('#pgRep');
+  if (rp) rp.addEventListener('click', () => { const cur = itemOf('perm', S.ui.act.perm); if (!cur) return; const it = take(); snap(); cur.layers = it.layers; cur.alpha = it.alpha; cur.name = it.name; closeModal(); changed(true); toast('Zastąpiono warstwy: ' + esc(symOf('perm', cur.id)) + ' ' + esc(cur.name), true); });
+}
+
 /* edytor warstwy wybranej na schemacie */
 function rangeList(m) {
   const nums = String(m.r || '').match(/\d+(?:,\d+)?/g) || [];
@@ -252,7 +301,7 @@ function layerEditor(p, L) {
   return h;
 }
 function permTab() {
-  const left = addBar('perm', { layers: 'Układ warstw (przegroda)', line: 'Element liniowy (belka, ściana)' }) + S.perm.map((p, i) => itemBox('perm', p, i, permForm(p))).join('') + (S.perm.length ? '' : '<div class="msg info">Brak pozycji – dodaj układ warstw stropu, dachu lub ściany.</div>');
+  const left = addBar('perm', { layers: 'Układ warstw (przegroda)', line: 'Element liniowy (belka, ściana)' }, `<button type="button" class="btn sm pri" data-act="permGen" title="Typowe stropy, dachy, stropodachy, ściany – z przykładowymi warstwami">⚙ Generator przegród…</button>`) + S.perm.map((p, i) => itemBox('perm', p, i, permForm(p))).join('') + (S.perm.length ? '' : '<div class="msg info">Brak pozycji – dodaj układ warstw stropu, dachu lub ściany albo wybierz typową przegrodę w generatorze.</div>');
   return listLayout('perm', phead('Obciążenia stałe G', 'PN-EN 1991-1-1 · rozdz. 5 · zał. A', 'Każdy układ to przegroda złożona z warstw. Wybierz materiał – ciężar objętościowy podstawia się z bazy (możesz go zmienić), wpisz grubość. Dla elementów w rozstawie (krokwie, legary) użyj trybu γ·b·h/a. Elementy liniowe (belki, ściany na stropie) liczone są w kN/m.'), left, permSide());
 }
 
@@ -492,6 +541,12 @@ function windDiagram(c, r, D, sel) {
   if (c.type === 'fwall') return SVG.wind.fwall(c.id, r, c, sel);
   return '';
 }
+/* widok schematu: 3D (aksonometria), rzut i przekrój albo oba (ustawienie widoku – S.ui.wv) */
+const windView = () => (S.ui.wv === 'plan' || S.ui.wv === 'both' ? S.ui.wv : '3d');
+function windViewSeg(c) {
+  const v = windView();
+  return `<div class="seg wview" role="tablist" aria-label="Widok schematu">${[['3d', 'Widok 3D', 'Aksonometria budynku / elementu ze strefami i kierunkiem wiatru'], ['plan', 'Rzut', 'Rzut z wymiarami stref i przekrój'], ['both', 'Oba', 'Widok 3D i rzut z wymiarami']].map(([k, n, tt]) => `<button type="button" data-wview="${k}" data-wid="${c.id}" class="${k === v ? 'on' : ''}" title="${tt}">${n}</button>`).join('')}</div>`;
+}
 function windDirSeg(c, r, D) {
   if (!r.dirs || r.dirs.length < 2) return '';
   return `<div class="seg wdirs" role="tablist" aria-label="Kierunek wiatru">${r.dirs.map(x => `<button type="button" data-wdir="${c.id}|${x.th}" class="${x === D ? 'on' : ''}" title="${esc(strip(x.head))}">${thLbl(x.th)}</button>`).join('')}</div>`;
@@ -525,11 +580,14 @@ function windProfile(D) {
 function windInteractive(c, r, big) {
   const D = windDir(c, r);
   const sel = windSelKey(c, r, D);
-  const dg = windDiagram(c, r, D, sel);
-  if (!dg) return '';
-  let h = `<div class="wtools">${windDirSeg(c, r, D)}<span class="hint" style="margin:0">kliknij strefę – ciśnienia poniżej</span>${big ? '' : `<button type="button" class="btn sm" data-wzoom="${c.id}" title="Otwórz schemat w dużym oknie">⛶ Powiększ</button>`}</div>`;
-  h += `<div class="wdiag${big ? ' big' : ''}">${dg}</div>`;
-  h += windZoneInfo(c, r, D, sel);
+  const dg = windDiagram(c, r, D, sel), d3 = SVG.wind3d(c, r, D, sel);
+  if (!dg && !d3) return '';
+  const v = dg ? (d3 ? windView() : 'plan') : '3d';
+  const zones = windRowsOf(r, D).length > 0;
+  let h = `<div class="wtools">${windDirSeg(c, r, D)}${dg && d3 ? windViewSeg(c) : ''}${zones ? '<span class="hint" style="margin:0">kliknij strefę – ciśnienia poniżej</span>' : ''}${big ? '' : `<button type="button" class="btn sm" data-wzoom="${c.id}" title="Otwórz schemat w dużym oknie">⛶ Powiększ</button>`}</div>`;
+  if (v !== 'plan' && d3) h += `<div class="wdiag w3${big ? ' big' : ''}">${d3}</div>`;
+  if (v !== '3d' && dg) h += `<div class="wdiag${big ? ' big' : ''}">${dg}</div>`;
+  if (zones) h += windZoneInfo(c, r, D, sel);
   return h;
 }
 function windModalHTML(c) {
@@ -544,6 +602,8 @@ function resWind(c, rep) {
       h += '<div class="kvs">' + kv('q<sub>p</sub>(z<sub>e</sub>)', r.qp, 'kN/m²', 'hl', 3) + kv('z<sub>e</sub>', r.ze, 'm', '', 2) + kv('L × B × h', F(r.L, 2) + ' × ' + F(r.B, 2) + ' × ' + F(r.h, 2), 'm') + (r.cpi ? kv('c<sub>pi</sub>', r.cpi.vals.map(v => Fs(v, 2)).join(' / '), '') : '') + '</div>' + warnHTML(r.warn);
       r.dirs.forEach(D => {
         h += `<div class="lsub">${D.head} – b = ${F(D.b, 2)} m, d = ${F(D.d, 2)} m, e = ${F(D.e, 2)} m</div>`;
+        const d3 = SVG.wind3d(c, r, D, '');
+        if (d3) h += `<div class="wdiag rep w3">${d3}</div>`;
         h += `<div class="wdiag rep">${SVG.wind.bld(c.id, c.type, r, D, '')}</div>`;
         h += windTable(c, r, D.rows, '', false) + windProfile(D);
         if (isNum(D.Fnet)) h += noteHTML('Siła wypadkowa D + E (brak korelacji, f = ' + F(D.fcor, 3) + '): ' + F(D.Fnet, 3) + ' kN/m² rzutu ściany.');
@@ -558,7 +618,8 @@ function resWind(c, rep) {
     return h + noteHTML(r.note) + stepsHTML(r.common.concat(D.steps));
   }
   const inter = c.type === 'canopy1' || c.type === 'canopy2' || c.type === 'fwall';
-  if (inter) h += rep ? `<div class="wdiag rep">${windDiagram(c, r, null, '')}</div>` : windInteractive(c, r);
+  if (rep) { const d3 = SVG.wind3d(c, r, null, ''); if (d3) h += `<div class="wdiag rep w3">${d3}</div>`; if (inter) h += `<div class="wdiag rep">${windDiagram(c, r, null, '')}</div>`; }
+  else h += windInteractive(c, r);
   h += '<div class="kvs">' + kv('q<sub>p</sub>(z<sub>e</sub>)', r.qp, 'kN/m²', 'hl', 3) + (isNum(r.ze) ? kv('z<sub>e</sub>', r.ze, 'm', '', 2) : '');
   if (r.cpi) h += kv('c<sub>pi</sub>', r.cpi.vals.map(v => Fs(v, 2)).join(' / '), '');
   if (r.sign) h += kv('F<sub>w</sub>', r.sign.Fw, 'kN', 'd', 2);
@@ -581,17 +642,24 @@ function windTab() {
 /* =====================================================================
    T – TERMICZNE
    ===================================================================== */
+let THM = 'tmax';
 function thermSiteForm() {
   const o = 'ts';
-  let f = fNum(o, 'Tmax', 'maksymalna temperatura powietrza w cieniu', '°C', { sym: 'T<sub>max</sub>', hint: 'z mapy ZK do PN-EN 1991-1-5 dla miejsca budowy' });
-  f += fNum(o, 'Tmin', 'minimalna temperatura powietrza w cieniu', '°C', { sym: 'T<sub>min</sub>', hint: 'z mapy ZK do PN-EN 1991-1-5 dla miejsca budowy' });
+  const t = isNum(S.loc.lat) ? CLIM.tAt(S.loc.lon, S.loc.lat) : null;
+  let f = fSel(o, 'src', 'Źródło T<sub>max</sub>, T<sub>min</sub>', [['map', 'mapa izoterm w programie – wg lokalizacji (orientacyjnie)'], ['man', 'wartości wpisane ręcznie']], { full: true, rr: true });
+  if (S.ts.src === 'map') f += hint(t ? `Odczyt z mapy dla ${esc(S.loc.name || 'wskazanego miejsca')}: T<sub>max</sub> = ${F(t.Tmax, 1)} °C, T<sub>min</sub> = ${F(t.Tmin, 1)} °C. Zmiana wartości poniżej przełącza na wpis ręczny.` : 'Wskaż lokalizację w zakładce Projekt – wartości odczytają się z map izoterm.');
+  else if (t) f += hint(`Mapa izoterm w programie (orientacyjnie): T<sub>max</sub> ≈ ${F(t.Tmax, 1)} °C, T<sub>min</sub> ≈ ${F(t.Tmin, 1)} °C.`);
+  f += fNum(o, 'Tmax', 'maksymalna temperatura powietrza w cieniu', '°C', { rr: true, sym: 'T<sub>max</sub>', hint: 'z mapy ZK do PN-EN 1991-1-5 dla miejsca budowy' });
+  f += fNum(o, 'Tmin', 'minimalna temperatura powietrza w cieniu', '°C', { rr: true, sym: 'T<sub>min</sub>', hint: 'z mapy ZK do PN-EN 1991-1-5 dla miejsca budowy' });
   f += fNum(o, 'T0', 'temperatura początkowa (scalenia)', '°C', { sym: 'T<sub>0</sub>', list: [[10, 'zał. A.1(3) – wartość zalecana'], [8, ''], [15, '']] });
   f += fChk(o, 'altCorr', 'poprawka wysokościowa T<sub>max</sub>, T<sub>min</sub> (zał. A.1(2) uw.: −1,0 / −0,5 °C na 100 m)');
   return f;
 }
 function thermSiteRes() {
   const t = R.thermSite;
-  return `<div class="kvs">${kv('T<sub>max</sub>', t.Tmax, '°C', '', 1)}${kv('T<sub>min</sub>', t.Tmin, '°C', '', 1)}${kv('T<sub>0</sub>', t.T0, '°C', 'hl', 1)}</div>` + stepsHTML(t.steps) + `<div class="msg warn">Wartości T<sub>max</sub> i T<sub>min</sub> odczytaj z map Załącznika krajowego do PN-EN 1991-1-5 (program nie zawiera map izoterm). ψ dla temperatury: ${EC.PSI.temp.map(x => F(x, 1)).join(' / ')}.</div>`;
+  const m = SVG.map(THM, null, S.loc, {});
+  const maps = `<div class="mapbar"><div class="seg" role="tablist" aria-label="Mapa izoterm"><button type="button" data-act="thmL" data-v="tmax" class="${THM === 'tmax' ? 'on' : ''}">Izotermy T<sub>max</sub></button><button type="button" data-act="thmL" data-v="tmin" class="${THM === 'tmin' ? 'on' : ''}">Izotermy T<sub>min</sub></button></div></div><div class="thmap"><div class="map">${m.svg}</div><div class="legend">${m.leg}</div></div>`;
+  return `<div class="kvs">${kv('T<sub>max</sub>', t.Tmax, '°C', '', 1)}${kv('T<sub>min</sub>', t.Tmin, '°C', '', 1)}${kv('T<sub>0</sub>', t.T0, '°C', 'hl', 1)}</div>` + maps + stepsHTML(t.steps) + `<div class="msg warn">Mapy izoterm w programie są <b>rekonstrukcją orientacyjną</b> (wygładzone pole z wartości dla ok. 50 miejscowości, tereny nizinne – bez poprawki wysokościowej). Przed przyjęciem do projektu porównaj T<sub>max</sub> i T<sub>min</sub> z mapami Załącznika krajowego do PN-EN 1991-1-5 i w razie różnicy wpisz wartości ręcznie. ψ dla temperatury: ${EC.PSI.temp.map(x => F(x, 1)).join(' / ')}.</div>`;
 }
 function thermForm(c) {
   const o = 'therm.' + c.id;

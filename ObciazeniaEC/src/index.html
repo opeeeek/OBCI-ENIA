@@ -22,6 +22,7 @@
   --map-bg: #f7f9f8; --zstroke: rgba(23, 33, 43, .35); --zop: .9;
   --zS1: #F2EDC9; --zS1_2: #DCE5C9; --zS2: #BFDCCF; --zS2_3: #9CCCC8; --zS3: #72B5C0; --zS3_4: #5F9FB1; --zS4: #4E86A2; --zS3_5: #71909B; --zS5: #4B5F70;
   --zW1: #EFEEDA; --zW1_2: #D5DCBF; --zW2: #A8CEE0; --zW3: #C9AB7B;
+  --zF08: #E3EFD3; --zF10: #B9DBE3; --zF12: #86B7D9; --zF14: #5C8CC7;
   --mono: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
   --ui: "Segoe UI", "Segoe UI Variable", system-ui, -apple-system, "Liberation Sans", Arial, sans-serif;
 }
@@ -94,7 +95,7 @@ nav.tabs .sy { display: inline-grid; place-items: center; width: 19px; height: 1
 .dsplit { align-self: stretch; cursor: col-resize; border-radius: 4px; position: relative; }
 .dsplit::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; background: var(--line2); border-radius: 2px; }
 .dsplit:hover::after { background: var(--acc); }
-.dside { position: sticky; top: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.dside { position: static; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 @media (max-width: 980px) { .datawrap { grid-template-columns: minmax(0, 1fr); } .dsplit { display: none; } .dside { position: static; } }
 /* szeroki ekran: dane (lewa) i wyniki (prawa) przewijają się niezależnie, nagłówek zakładki zostaje na miejscu */
 @media (min-width: 981px) {
@@ -104,6 +105,9 @@ nav.tabs .sy { display: inline-grid; place-items: center; width: 19px; height: 1
   .pane.split > .datawrap > .dleft, .pane.split > .datawrap > .dside { min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px 4px 40px 2px; }
   .pane.split > .datawrap > .dside { position: static; }
 }
+/* elementy kolumn nie kurczą się do wysokości okna – kolumna się przewija */
+.dside > *, .dleft > * { flex-shrink: 0; }
+.tb button.on { background: var(--hdrhov); border-color: var(--hdrln); }
 .phead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
 .phead h2 { margin: 0; font-size: 17px; font-weight: 650; }
 .phead .ref { font: 11.5px var(--mono); color: var(--ink3); }
@@ -267,6 +271,17 @@ svg .lyr { stroke: var(--bldln); stroke-width: .8; }
 .rinc.off { color: var(--ink3); text-decoration: line-through; }
 tr.roff td:not(:last-child):not(:first-child) { opacity: .55; }
 #fileName { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---------- generator przegród */
+.pgwrap { display: grid; grid-template-columns: minmax(230px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.pglist { max-height: min(64vh, 640px); overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 4px; background: var(--panel2); }
+.pglist .pgg { font-size: 10.5px; font-weight: 650; letter-spacing: .5px; text-transform: uppercase; color: var(--ink3); padding: 8px 8px 4px; }
+.pglist button { display: flex; width: 100%; gap: 8px; justify-content: space-between; align-items: baseline; text-align: left; border: 1px solid transparent; background: transparent; color: var(--ink); padding: 6px 8px; border-radius: 5px; cursor: pointer; font-size: 12.5px; }
+.pglist button b { font: 600 11.5px var(--mono); color: var(--ink2); white-space: nowrap; }
+.pglist button:hover { background: var(--hover); }
+.pglist button.on { background: var(--acc2); border-color: var(--acc); }
+.pgright h4 { margin: 0 0 4px; font-size: 15px; }
+.pgright .lywrap { margin: 8px 0; }
+@media (max-width: 760px) { .pgwrap { grid-template-columns: minmax(0, 1fr); } .pglist { max-height: 34vh; } }
 /* ---------- podzakładki rodzajów (śnieg, wiatr) */
 .subtabs { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 0 0 12px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); }
 .subtabs .sgl { font-size: 10.5px; font-weight: 650; letter-spacing: .5px; text-transform: uppercase; color: var(--ink3); margin: 0 1px 0 9px; white-space: nowrap; }
@@ -320,6 +335,18 @@ table.t tr[data-lay]:hover td { background: var(--hover); }
 .wdiag { border: 1px solid var(--line2); border-radius: 6px; background: var(--panel2); padding: 6px; margin: 0 0 10px; }
 .wdiag svg.wsvg { width: 100%; height: auto; display: block; max-height: 80vh; }
 .wdiag.big svg.wsvg { max-height: 72vh; }
+/* schematy 3D (aksonometria) */
+.wtools .wview button { padding: 4px 10px; }
+svg .w3f { fill: var(--bld); stroke: none; }
+svg .w3e { fill: none; stroke: var(--bldln); stroke-width: 1.2; stroke-linejoin: round; }
+svg .w3g { fill: var(--ink3); fill-opacity: .07; stroke: var(--ink3); stroke-opacity: .35; stroke-dasharray: 4 3; stroke-width: 1; }
+svg .w3a { stroke: var(--acc); stroke-width: 2.4; } svg .w3ah { fill: var(--acc); }
+svg .w3f2 { stroke: var(--press); stroke-width: 3; } svg .w3f2h { fill: var(--press); }
+svg .w3t { stroke: var(--acc3); stroke-width: 1.8; } svg .w3th { fill: var(--acc3); }
+svg .w3post { stroke: var(--ink2); stroke-width: 3.2; stroke-linecap: round; }
+svg .w3ax { stroke: var(--ink2); stroke-width: 1.2; stroke-dasharray: 6 4; }
+svg .w3fr { fill: var(--acc); fill-opacity: .32; stroke: var(--acc); stroke-width: 1; }
+svg .w3d .wzg path { stroke-linejoin: round; }
 svg.wsvg text { font: 14px var(--ui); fill: var(--ink); }
 svg.wsvg .elab { font-size: 11.5px; font-style: italic; fill: var(--ink2); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
 svg.wsvg .t2 { fill: var(--ink3); }
@@ -381,6 +408,12 @@ svg .mk-h { fill: var(--fail); fill-opacity: .16; stroke: var(--fail); stroke-wi
 .lg i { width: 15px; height: 10px; border-radius: 2px; border: 1px solid var(--zstroke); display: inline-block; opacity: var(--zop); }
 .zS1 { fill: var(--zS1); background: var(--zS1); } .zS1_2 { fill: var(--zS1_2); background: var(--zS1_2); } .zS2 { fill: var(--zS2); background: var(--zS2); } .zS2_3 { fill: var(--zS2_3); background: var(--zS2_3); }
 .zS3 { fill: var(--zS3); background: var(--zS3); } .zS3_4 { fill: var(--zS3_4); background: var(--zS3_4); } .zS4 { fill: var(--zS4); background: var(--zS4); } .zS3_5 { fill: var(--zS3_5); background: var(--zS3_5); } .zS5 { fill: var(--zS5); background: var(--zS5); }
+.zF08 { fill: var(--zF08); background: var(--zF08); } .zF10 { fill: var(--zF10); background: var(--zF10); } .zF12 { fill: var(--zF12); background: var(--zF12); } .zF14 { fill: var(--zF14); background: var(--zF14); }
+svg .fzb { fill: none; stroke: var(--ink2); stroke-opacity: .7; stroke-width: calc(var(--sw) * 1.3); stroke-dasharray: 6 3; }
+svg .isf.tx { fill: var(--press); } svg .isf.tn { fill: var(--suct); }
+svg .isl { fill: none; stroke: var(--ink2); stroke-opacity: .55; stroke-width: calc(var(--sw) * .9); }
+svg .isv text { font: 600 10px var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--map-bg); stroke-width: 3px; stroke-linejoin: round; }
+.thmap .map svg { max-height: 460px; }
 .zW1 { fill: var(--zW1); background: var(--zW1); } .zW1_2 { fill: var(--zW1_2); background: var(--zW1_2); } .zW2 { fill: var(--zW2); background: var(--zW2); } .zW3 { fill: var(--zW3); background: var(--zW3); }
 .srch { position: relative; }
 .ac { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; box-shadow: 0 10px 30px var(--shadow); max-height: 340px; overflow: auto; }
@@ -504,6 +537,7 @@ svg .mk-h { fill: var(--fail); fill-opacity: .16; stroke: var(--fail); stroke-wi
     <button data-act="exporthtml" title="Zapisz raport jako plik HTML"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span class="lbl">Raport HTML</span></button>
     <button data-act="csv" title="Zestawienie wyników do arkusza (CSV)"><span class="lbl">CSV</span></button>
     <span class="sep"></span>
+    <button data-act="scrollMode" id="bScroll" title="Przewijanie: kolumny danych i wyników osobno / cała strona razem" aria-label="Tryb przewijania"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7" height="16" rx="1.5"/><rect x="13.5" y="4" width="7" height="16" rx="1.5"/><path d="M7 8v8M17 8v8M5.5 10 7 8l1.5 2M15.5 14l1.5 2 1.5-2"/></svg></button>
     <button data-act="theme" title="Motyw: automatyczny / jasny / ciemny" aria-label="Motyw"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" style="fill:currentColor"/></svg></button>
     <button data-act="about" title="O programie, skróty, źródła danych" aria-label="O programie">?</button>
   </div>
@@ -543,9 +577,12 @@ svg .mk-h { fill: var(--fail); fill-opacity: .16; stroke: var(--fail); stroke-wi
 <script src="js/geo-data.js"></script>
 <script src="js/materials.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/przegrody.js"></script>
 <script src="js/norm.js"></script>
 <script src="js/svg.js"></script>
 <script src="js/windsvg.js"></script>
+<script src="js/wind3d.js"></script>
+<script src="js/clim.js"></script>
 <script src="js/ui-core.js"></script>
 <script src="js/ui-tabs.js"></script>
 <script src="js/odt.js"></script>

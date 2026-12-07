@@ -437,6 +437,13 @@ function addItem(col, type) {
 
 /* ---------- motyw ---------- */
 function applyTheme(t) { if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+function setScrollMode(m, say) {
+  SCROLL = m === 'page' ? 'page' : 'split';
+  try { localStorage.setItem(LS_SCROLL, SCROLL); } catch (e) { }
+  const b = $('#bScroll'); if (b) { b.classList.toggle('on', SCROLL === 'split'); b.setAttribute('aria-pressed', String(SCROLL === 'split')); b.title = SCROLL === 'split' ? 'Przewijanie: kolumny danych i wyników osobno – kliknij, aby przewijać całą stronę razem' : 'Przewijanie: cała strona razem – kliknij, aby przewijać kolumny danych i wyników osobno'; }
+  if (S) renderTab(S.ui.tab, true);
+  if (say) toast(SCROLL === 'split' ? 'Kolumny danych i wyników przewijają się osobno.' : 'Cała strona przewija się razem.');
+}
 function cycleTheme() { let t = ''; try { t = localStorage.getItem(LS_THEME) || ''; } catch (e) { } t = t === '' ? 'light' : t === 'light' ? 'dark' : ''; try { localStorage.setItem(LS_THEME, t); } catch (e) { } applyTheme(t); toast('Motyw: ' + (t === 'light' ? 'jasny' : t === 'dark' ? 'ciemny' : 'automatyczny (systemowy)')); }
 
 function about() {
@@ -444,7 +451,10 @@ function about() {
   <p>Program do kompletnego zestawiania obciążeń konstrukcji budowlanych w Polsce: ciężar własny z bazą ${MATDB.MATS.length - 2} materiałów, obciążenia użytkowe, śnieg, wiatr, oddziaływania termiczne, obciążenia montażowe oraz kombinacje SGN/SGU wg PN-EN 1990 – z Załącznikami krajowymi PL. Każdy wynik ma tok obliczeń z podstawieniem liczb i odwołaniem do punktu normy (kliknij odwołanie, aby zobaczyć objaśnienie).</p>
   <p><b>Automatyzacja:</b> lokalizacja → strefy i wysokość (pasy przejściowe ±10 km można wyłączyć przełącznikiem na mapie – wtedy strefa wg granicy); kreator tworzy pełne zestawienie budynku; każdą wartość (γ, grubości, współczynniki, ψ, γ, strefy, q<sub>p</sub>) można zmienić ręcznie.</p>
   <p><b>Śnieg i wiatr:</b> rodzaje dachów, zasp i elementów są podzakładkami. Rodzaj bez przypadku pokazuje wartości domyślne i podgląd wyników – pierwsza zmiana danych (albo „Uwzględnij w projekcie”) dodaje go do zestawienia; „Kolejny przypadek tego rodzaju” lub ⧉ – kilka przypadków jednego rodzaju.</p>
-  <p><b>Układ:</b> na szerokim ekranie dane (lewa kolumna) i wyniki (prawa) przewijają się osobno; podział kolumn zmienisz, przeciągając pionową linię między nimi.</p>
+  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie.</p>
+  <p><b>Generator przegród</b> (zakładka G – stałe, „⚙ Generator przegród…”): typowe stropy, dachy, stropodachy, ściany, podłogi na gruncie i ścianki z przykładowymi warstwami – dodaj jako nową przegrodę albo zastąp warstwy wybranej; grubości i ciężary zmienisz potem ręcznie.</p>
+  <p><b>Mapy klimatyczne:</b> w zakładce Projekt – mapa stref przemarzania gruntu (h<sub>z</sub> = 0,8 / 1,0 / 1,2 / 1,4 m wg PN-81/B-03020; poza Eurokodem, informacyjnie dla posadowienia), w zakładce Termiczne – mapy izoterm T<sub>max</sub> i T<sub>min</sub> (odczyt dla lokalizacji lub wartości ręczne). Obie mapy są orientacyjną rekonstrukcją – sprawdź wartości z mapami normowymi.</p>
+  <p><b>Układ:</b> na szerokim ekranie dane (lewa kolumna) i wyniki (prawa) przewijają się osobno – przycisk „Tryb przewijania” (dwie kolumny ze strzałkami) na pasku narzędzi przełącza na przewijanie całej strony razem; podział kolumn zmienisz, przeciągając pionową linię między nimi.</p>
   <p><b>Raport</b> (zakładka Raport obliczeń): <b>pełny</b> (wartości, schematy i tok obliczeń), <b>zestawienie</b> (bez toku obliczeń) albo <b>własny</b> – edytowalny tekst zapisywany w projekcie (formatowanie, wstawianie aktualnych obliczeń i daty). Pozycje do raportu wybierasz w Podsumowaniu; odwołania do punktów i tablic norm są domyślnie pomijane (opcja „odwołania do norm”). Zapis: HTML, .odt (LibreOffice Writer, Word), CSV; druk / PDF bez nagłówków i stopek przeglądarki.</p>
   <p><b>Skróty:</b> ${ART ? 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – pobierz plik .json, Ctrl+O – otwórz plik, Ctrl+P – pobierz raport HTML' : 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – zapisz jako, Ctrl+O – otwórz, Ctrl+N – nowy, Ctrl+P – drukuj raport'}; Ctrl+kółko na mapie – powiększenie; Esc – zamknij okno.</p>
   <p><b>Dane:</b> mapy stref i baza miejscowości – z programu ObciążeniaEC1 (granice wg map ZK do PN-EN 1991-1-3 i 1991-1-4 z pasami przejściowymi, gminy PRG 2025, wysokości Copernicus DEM). Ciężary: PN-EN 1991-1-1 zał. A oraz dane orientacyjne (literatura, producenci).</p>
@@ -481,6 +491,8 @@ document.addEventListener('click', e => {
   if (wz) { const [id, key] = wz.dataset.wz.split('|'); S.ui.wz = S.ui.wz || {}; S.ui.wz[id] = key; save(); windRefresh(id); return; }
   const wd = t.closest('[data-wdir]');
   if (wd) { const [id, th] = wd.dataset.wdir.split('|'); const c = itemOf('wind', id); if (c) { c.theta = th; changed(false); windRefresh(id); } return; }
+  const wvw = t.closest('[data-wview]');
+  if (wvw) { S.ui.wv = wvw.dataset.wview; save(); windRefresh(wvw.dataset.wid); return; }
   const wzm = t.closest('[data-wzoom]');
   if (wzm) { const c = itemOf('wind', wzm.dataset.wzoom); if (c) modal(windModalHTML(c), 'wide'); return; }
   const a = t.closest('[data-act]'); if (!a) return;
@@ -491,6 +503,7 @@ document.addEventListener('click', e => {
   switch (act) {
     case 'up': case 'down': case 'dup': case 'del': if (ci) itemAction(act, ci.col, ci.id); return;
     case 'add': addItem(a.dataset.col, a.dataset.type); return;
+    case 'permGen': openPermGen(); return;
     case 'draftUse': { const d = draftById(a.dataset.col, a.dataset.id); if (d) { draftAdopt(a.dataset.col, d); changed(true); } return; }
     case 'ladd': case 'laddrib': { const p = itemOf('perm', a.dataset.p); if (!p) return; const nl = act === 'laddrib' ? RIB('C24', 8, 18, 90) : Ly('USRV', 1); p.layers.push(nl); S.ui.lay = S.ui.lay || {}; S.ui.lay[p.id] = nl.id; changed(true); return; }
     case 'lins': case 'ldup': {
@@ -517,6 +530,7 @@ document.addEventListener('click', e => {
     case 'cloud': openCloud(); return;
     case 'ownIns': case 'ownDate': case 'ownReset': case 'ownClr': ownAction(act, a); return;
     case 'theme': cycleTheme(); return;
+    case 'scrollMode': setScrollMode(SCROLL === 'split' ? 'page' : 'split', true); return;
     case 'about': about(); return;
     case 'mclose': closeModal(); return;
     case 'locApply': if (!isNum(S.loc.lat)) { toast('Najpierw wskaż lokalizację.'); return; } locApply(); changed(true); toast('Przypisano strefy z mapy.'); return;
@@ -527,6 +541,7 @@ document.addEventListener('click', e => {
       return;
     }
     case 'mapL': MAPL = a.dataset.v; refreshLight(); return;
+    case 'thmL': THM = a.dataset.v === 'tmin' ? 'tmin' : 'tmax'; refreshLight(); return;
     case 'mapZ': { const v = MAPV || { x: 0, y: 0, w: SVG.MAP_W, h: SVG.MAP_H }; const z = SVG.MAP_W / v.w; MAPV = a.dataset.v === 'all' ? null : SVG.zoomView(v.x + v.w / 2, v.y + v.h / 2, Math.max(1, Math.min(16, a.dataset.v === 'in' ? z * 1.8 : z / 1.8))); if (MAPV && MAPV.w >= SVG.MAP_W - 1) MAPV = null; refreshLight(); return; }
     case 'wizard': confirmDlg('Kreator – automatyczne zestawienie', 'Zastąpić obecne pozycje G, Q, S, W, T i zestawienia nowymi, utworzonymi dla budynku: <b>' + esc({ A: 'mieszkalny', B: 'biurowy', C1: 'szkoła / restauracja', D1: 'handel', E1: 'magazyn', hala: 'hala stalowa' }[S.wiz.type] || '') + '</b>, ' + F(S.wiz.L, 1) + ' × ' + F(S.wiz.B, 1) + ' m, h = ' + F(S.wiz.H, 1) + ' m? Lokalizacja i współczynniki pozostaną bez zmian.', 'Utwórz', () => { snap(); genProject(S.wiz, S); changed(true); showTab('sum'); toast('Utworzono zestawienie – sprawdź pozycje w zakładkach G, Q, S, W, T.', true); }); return;
     case 'example': confirmDlg('Przykład', 'Wczytać projekt przykładowy (budynek mieszkalny w Łodzi)? Bieżący projekt zostanie zastąpiony (możesz cofnąć).', 'Wczytaj', () => { snap(); S = example(); changed(true); showTab('proj'); toast('Wczytano przykład.', true); }); return;
@@ -612,6 +627,7 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') { clou
   showTab(S.ui.tab || 'proj');
   if (!DIRTY) CLEAN = stateKey();          // stan z autozapisu bez niezapisanych zmian – punkt odniesienia dla znacznika ●
   updateTitle();
+  setScrollMode(SCROLL);
   initCapabilities();
   window.__OEC = { get S() { return S; }, get R() { return R; }, EC, genProject, example, compute: () => (R = compute()) };
 })();

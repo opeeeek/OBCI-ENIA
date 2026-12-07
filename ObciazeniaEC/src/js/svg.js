@@ -258,7 +258,13 @@ const CITIES = [['Warszawa', 21.012, 52.230], ['Kraków', 19.945, 50.065], ['Gda
 const MAP_CACHE = {};
 function ringPath(r) { return r.map((p, i) => (i ? 'L' : 'M') + mx(p[0]).toFixed(1) + ' ' + my(p[1]).toFixed(1)).join('') + 'Z'; }
 let MAP_N = 0;
+/* dodatkowe warstwy mapy (clim.js): { warstwa: { name, svg: () => string, leg: () => html } } */
+const MAP_EXT = {};
 function mapLayer(layer, nb) {
+  if (MAP_EXT[layer]) {
+    if (!MAP_CACHE[layer]) MAP_CACHE[layer] = MAP_EXT[layer].svg() + `<path class="wj" d="${GEO.woj().map(ringPath).join('')}"/>`;
+    return MAP_CACHE[layer].replace(/@ID@/g, 'mc' + (++MAP_N));
+  }
   const key = layer + (nb ? '-nb' : '');
   if (MAP_CACHE[key]) return MAP_CACHE[key].replace(/@ID@/g, 'mc' + (++MAP_N));
   const feats = layer === 'wind' ? GEO.wind() : GEO.snow();
@@ -291,8 +297,8 @@ function map(layer, view, mark, opts) {
     mk = `<g class="mk"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(r * 2.6).toFixed(2)}" class="mk-h"/><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${r.toFixed(2)}" class="mk-c"/></g>`;
   }
   const cities = CITIES.map(([n, lo, la]) => `<g class="ct"><circle cx="${mx(lo).toFixed(1)}" cy="${my(la).toFixed(1)}" r="${(2.2 * sc).toFixed(2)}"/><text x="${(mx(lo) + 4 * sc).toFixed(1)}" y="${(my(la) + 3 * sc).toFixed(1)}" style="font-size:${(11 * sc).toFixed(2)}px">${n}</text></g>`).join('');
-  const svg = `<svg ${opts.attr || ''} viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" role="img" aria-label="Mapa stref${opts.nb ? ' (bez pasów przejściowych)' : ''}" style="--sw:${(1 * sc).toFixed(3)}px">${mapLayer(layer, opts.nb)}${cities}${mk}</svg>`;
-  const leg = (layer === 'wind' ? WIND_LEG : SNOW_LEG).filter(([c]) => !opts.nb || !c.includes('-')).map(([c, t]) => `<span class="lg"><i class="z${c.replace('-', '_')}"></i>${t}</span>`).join('');
+  const svg = `<svg ${opts.attr || ''} viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" role="img" aria-label="${MAP_EXT[layer] ? esc(MAP_EXT[layer].name) : 'Mapa stref' + (opts.nb ? ' (bez pasów przejściowych)' : '')}" style="--sw:${(1 * sc).toFixed(3)}px">${mapLayer(layer, opts.nb)}${cities}${mk}</svg>`;
+  const leg = MAP_EXT[layer] ? MAP_EXT[layer].leg() : (layer === 'wind' ? WIND_LEG : SNOW_LEG).filter(([c]) => !opts.nb || !c.includes('-')).map(([c, t]) => `<span class="lg"><i class="z${c.replace('-', '_')}"></i>${t}</span>`).join('');
   return { svg, leg };
 }
 function zoomView(cx, cy, z) {
@@ -300,6 +306,6 @@ function zoomView(cx, cy, z) {
   return { x: Math.max(-40, Math.min(MAP_W - w + 40, cx - w / 2)), y: Math.max(-40, Math.min(MAP_H - h + 40, cy - h / 2)), w, h };
 }
 
-root.SVG = { arrow, snow, walls, roofPlan, fwall, layers, canopy, stack, map, zoomView, GEO, mx, my, ilon, ilat, MAP_W, MAP_H, esc, strip };
+root.SVG = { arrow, snow, walls, roofPlan, fwall, layers, canopy, stack, map, zoomView, GEO, mx, my, ilon, ilat, MAP_W, MAP_H, MAP_EXT, esc, strip };
 root.GEO = GEO;
 })(typeof window !== 'undefined' ? window : globalThis);
