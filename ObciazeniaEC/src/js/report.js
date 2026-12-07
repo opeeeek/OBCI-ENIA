@@ -24,7 +24,6 @@ const repTitle = () => 'Zestawienie obciążeń' + (S.meta.name ? ' – ' + S.me
 function buildReport(kind) {
   kind = kind || repKind();
   const o = repOpts();
-  const M = S.meta;
   const steps = kind === 'full';
   const noSteps = h => steps ? h : h.replace(/<ol class="steps">[\s\S]*?<\/ol>/g, '');
   let h = `<h1>Zestawienie obciążeń</h1>`;
@@ -37,14 +36,13 @@ function buildReport(kind) {
   h += `<table><tbody><tr><th style="width:28%">Kombinacje SGN</th><td>${S.f.rule === '610' ? 'wzór (6.10)' : 'wzory (6.10a) i (6.10b), ξ = ' + F(S.f.xi, 2)}; γ<sub>G,sup</sub> = ${F(S.f.gGsup, 2)}, γ<sub>G,inf</sub> = ${F(S.f.gGinf, 2)}, γ<sub>Q</sub> = ${F(S.f.gQ, 2)}${S.f.useKFI ? '; K<sub>FI</sub> = ' + F(EC.KFI[S.f.rc] || 1, 2) + ' (' + S.f.rc + ')' : ''}</td></tr><tr><th>Równowaga EQU</th><td>γ<sub>G,sup</sub> = ${F(S.f.eqGsup, 2)}, γ<sub>G,inf</sub> = ${F(S.f.eqGinf, 2)}, γ<sub>Q</sub> = ${F(S.f.eqQ, 2)}</td></tr></tbody></table>`;
   const PN = [['A', 'Kat. A'], ['B', 'Kat. B'], ['C', 'Kat. C'], ['D', 'Kat. D'], ['E', 'Kat. E'], ['F', 'Kat. F'], ['G', 'Kat. G'], ['H', 'Kat. H'], ['snow', 'Śnieg ≤ 1000 m'], ['snowHi', 'Śnieg > 1000 m'], ['wind', 'Wiatr'], ['temp', 'Temperatura']];
   h += `<table><thead><tr><th>ψ</th>${PN.map(p => `<th class="r">${p[1]}</th>`).join('')}</tr></thead><tbody>${[0, 1, 2].map(i => `<tr><td>ψ<sub>${i}</sub></td>${PN.map(p => `<td class="num">${F(EC.PSI[p[0]][i], 1)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  if (M.notes) h += `<div class="nt">${esc(M.notes).replace(/\n/g, '<br>')}</div>`;
   /* 2. parametry klimatyczne (bez danych lokalizacyjnych) */
   h += H2('Parametry klimatyczne');
   const ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
   h += `<p>Strefa obciążenia śniegiem ${ROM[+S.ss.zone] || S.ss.zone}${+S.ss.zoneB ? '–' + (ROM[+S.ss.zoneB] || S.ss.zoneB) + ' (pas przejściowy)' : ''}, A = ${F(S.ss.A, 0)} m n.p.m.; strefa obciążenia wiatrem ${ROM[+S.ws.zone] || S.ws.zone}${+S.ws.zoneB ? '–' + (ROM[+S.ws.zoneB] || S.ws.zoneB) + ' (pas przejściowy)' : ''}, kategoria terenu ${esc(S.ws.terrain)}.</p>`;
   const L = S.loc;
   if (o.map && isNum(L.lat)) {
-    const m1 = SVG.map('snow', null, L), m2 = SVG.map('wind', null, L);
+    const nb = { nb: L.bands === false }, m1 = SVG.map('snow', null, L, nb), m2 = SVG.map('wind', null, L, nb);
     h += `<div class="fig"><figure class="map">${m1.svg}<figcaption>Strefy obciążenia śniegiem (PN-EN 1991-1-3/NA)</figcaption></figure><figure class="map">${m2.svg}<figcaption>Strefy obciążenia wiatrem (PN-EN 1991-1-4/NA)</figcaption></figure></div>`;
   }
   h += `<h3>Obciążenie śniegiem gruntu</h3><div class="kvs">${kv('s<sub>k</sub>', R.snowSite.sk, 'kN/m²', 'hl', 3)}${kv('C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub>', R.snowSite.k, 'kN/m²', '', 3)}</div>${stepsHTML(R.snowSite.steps)}`;

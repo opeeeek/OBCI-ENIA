@@ -96,6 +96,14 @@ nav.tabs .sy { display: inline-grid; place-items: center; width: 19px; height: 1
 .dsplit:hover::after { background: var(--acc); }
 .dside { position: sticky; top: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 @media (max-width: 980px) { .datawrap { grid-template-columns: minmax(0, 1fr); } .dsplit { display: none; } .dside { position: static; } }
+/* szeroki ekran: dane (lewa) i wyniki (prawa) przewijają się niezależnie, nagłówek zakładki zostaje na miejscu */
+@media (min-width: 981px) {
+  .pane.split.on { display: flex; flex-direction: column; height: 100%; padding-bottom: 0; overflow: hidden; }
+  .pane.split > * { flex: none; }
+  .pane.split > .datawrap { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+  .pane.split > .datawrap > .dleft, .pane.split > .datawrap > .dside { min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px 4px 40px 2px; }
+  .pane.split > .datawrap > .dside { position: static; }
+}
 .phead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
 .phead h2 { margin: 0; font-size: 17px; font-weight: 650; }
 .phead .ref { font: 11.5px var(--mono); color: var(--ink3); }
@@ -259,6 +267,23 @@ svg .lyr { stroke: var(--bldln); stroke-width: .8; }
 .rinc.off { color: var(--ink3); text-decoration: line-through; }
 tr.roff td:not(:last-child):not(:first-child) { opacity: .55; }
 #fileName { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---------- podzakładki rodzajów (śnieg, wiatr) */
+.subtabs { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 0 0 12px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); }
+.subtabs .sgl { font-size: 10.5px; font-weight: 650; letter-spacing: .5px; text-transform: uppercase; color: var(--ink3); margin: 0 1px 0 9px; white-space: nowrap; }
+.subtabs button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 5px 10px; border-radius: 14px; cursor: pointer; white-space: nowrap; font-size: 12.5px; display: inline-flex; gap: 6px; align-items: center; line-height: 1.2; }
+.subtabs button:hover { border-color: var(--acc); }
+.subtabs button.empty { color: var(--ink3); border-style: dashed; }
+.subtabs button.on { background: var(--acc); border-color: var(--acc); color: var(--onacc); font-weight: 600; border-style: solid; }
+.subtabs .n { min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center; font: 600 10.5px var(--mono); color: #fff; }
+.subtabs.S .n { background: var(--cS); } .subtabs.W .n { background: var(--cW); }
+.subtabs button.on .n { background: var(--onacc); color: var(--acc); }
+@media (max-width: 760px) { .subtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; } }
+details.item.draft { border-style: dashed; }
+.drafthd { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; margin: 0 0 10px; padding: 8px 10px; border-radius: 5px; background: var(--infobg); color: var(--ink2); font-size: 12.5px; }
+.drafthd span { flex: 1 1 260px; }
+.prevtag { font-size: 11.5px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
+.addmore { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 4px 0 10px; }
+.addmore .hint { margin: 0; }
 /* ---------- schemat warstw (klikany) */
 .lywrap { border: 1px solid var(--line2); border-radius: 6px; background: var(--panel2); padding: 8px; margin: 0 0 10px; }
 .lyfig { margin: 0; }
@@ -335,6 +360,11 @@ table.t tr.sel td { background: var(--acc2); font-weight: 650; }
 .map svg { display: block; width: 100%; height: auto; max-height: 560px; cursor: crosshair; user-select: none; -webkit-user-select: none; }
 svg .zf { stroke: var(--zstroke); stroke-width: var(--sw); fill-opacity: var(--zop); }
 svg .zb { stroke-dasharray: calc(var(--sw) * 3) calc(var(--sw) * 2); }
+svg .nbg { opacity: var(--zop); }
+svg .nbg .nbf { fill-opacity: 1; stroke-linejoin: round; }
+svg .nbs { fill: none; stroke-linejoin: round; }
+.mtog { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink2); cursor: pointer; white-space: nowrap; padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); }
+.mtog input { margin: 0; }
 svg .wj { fill: none; stroke: var(--ink); stroke-opacity: .35; stroke-width: calc(var(--sw) * .9); }
 svg .ct circle { fill: var(--ink); }
 svg .ct text { fill: var(--ink); paint-order: stroke; stroke: var(--map-bg); stroke-width: calc(var(--sw) * 2.6); stroke-linejoin: round; }

@@ -11,7 +11,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const fin = x => isNum(x) ? String(+x.toFixed(6)).replace('.', ',') : '';
 const pnum = s => { if (s == null) return NaN; s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); if (s === '' || s === '-') return NaN; const v = Number(s); return isFinite(v) ? v : NaN; };
 const today = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
-const APP_VER = '1.1.0';
+const APP_VER = '1.2.0';
 const LS_KEY = 'obciazeniaEC.v1', LS_THEME = 'obciazeniaEC.theme';
 const ART = !!window.__OEC_ARTIFACT;   // wersja online (artefakt claude.ai)
 const PSI_DEF = JSON.parse(JSON.stringify(EC.PSI));
@@ -46,6 +46,11 @@ function newImp(kind) {
 const SNOW_T = { mono: 'Dach jednospadowy / płaski', duo: 'Dach dwuspadowy', multi: 'Dach wielopołaciowy – kosz', cyl: 'Dach walcowy', tall: 'Dach przy wyższej budowli', obst: 'Zaspa przy attyce / przeszkodzie', over: 'Nawis śnieżny na okapie', guard: 'Bariera przeciwśnieżna (śniegołap)' };
 function newSnow(type) { return { id: uid(), type, name: SNOW_T[type], a1: type === 'mono' ? 5 : 30, a2: 30, guard: false, h: type === 'cyl' ? 3 : type === 'tall' ? 3 : 0.8, b: type === 'cyl' ? 12 : 3, b1: 12, b2: 10, au: 0, bu: 5, L: 20, mu: 0.8, dman: false, d: 0.3, muMan: false }; }
 const WIND_T = { walls: 'Ściany budynku', flat: 'Dach płaski', mono: 'Dach jednospadowy', duo: 'Dach dwuspadowy', hip: 'Dach czterospadowy (kopertowy)', canopy1: 'Wiata jednospadowa', canopy2: 'Wiata dwuspadowa', fwall: 'Ściana wolnostojąca / attyka', sign: 'Tablica reklamowa', force: 'Siła na element (c_f podany)', fric: 'Tarcie wiatru' };
+function newWindSeeded(type, s) {
+  const it = newWind(type), w = (s || S || {}).wiz;
+  if (['walls', 'flat', 'mono', 'duo', 'hip'].includes(type) && w) Object.assign(it, { h: num(w.H, 10), b: num(w.L, 20), d: num(w.B, 12) });
+  return it;
+}
 function newWind(type) {
   const o = { id: uid(), type, name: WIND_T[type], h: 10, b: 20, d: 12, a: type === 'mono' ? 10 : type === 'canopy1' ? 5 : type === 'canopy2' ? 10 : 30, a90: 30, eaves: 'sharp', hp: 0.6, rr: 0.5, am: 45, Aload: 10, cpiMode: 'std', cpiFace: 'D', cpiRatio: 2, cpiMuV: 0.5, cpi1: 0.2, cpi2: -0.3, mode: 'wall', hb: 10, l: 20, phi: 1, ret: false, psis: 1, zeUse: false, zeMan: 2, zg: 3, zeF: 10, cf: 2.0, Aref: 1, cfr: 0.02 };
   if (type === 'fwall') Object.assign(o, { h: 2, l: 20 });
@@ -57,7 +62,7 @@ function newWind(type) {
 const THERM_T = { bld: 'Element budynku', bridge: 'Pomost / most', custom: 'Dowolna zmiana temperatury' };
 function newTherm(type) { return { id: uid(), type, name: THERM_T[type], orient: 'SW', abs: '0.9', TinS: 20, TinW: 25, pos: 'wall', depth: 'shallow', mat: 'bet', E: 32, aT: 10, L: 30, hs: 0.25, restr: 1, btype: '3', sub3: 'slab', surf: '50', dT: 25, dT2: 5 }; }
 function newGroup() { return { id: uid(), name: 'Nowe zestawienie', mode: 'direct', alpha: 0, unit: 'area', b: 1.0, perm: [], vars: [] }; }
-function newLoc() { return { name: '', desc: '', kind: '', lat: null, lon: null, A: null, src: '', snow: '', wind: '', gs: [], gw: [], aNote: '' }; }
+function newLoc() { return { name: '', desc: '', kind: '', lat: null, lon: null, A: null, src: '', snow: '', wind: '', gs: [], gw: [], aNote: '', bands: true }; }
 function blank() {
   return {
     v: 1, meta: { name: '', object: '', address: '', investor: '', author: '', checker: '', date: today(), notes: '' },
@@ -69,7 +74,7 @@ function blank() {
     umat: [], perm: [], imp: [], snow: [], wind: [], therm: [], groups: [],
     wiz: { type: 'A', roof: 'duo', L: 20, B: 12, H: 9.5, Hk: 6.5, alpha: 35, n: 3, hp: 0.6, rafter: 0.9 },
     rep: { mode: 'full', own: '', ownOn: false, skip: {} },
-    ui: { tab: 'proj', act: {}, lw: 54, closed: {} }
+    ui: { tab: 'proj', act: {}, lw: 54, closed: {}, sub: {} }
   };
 }
 function migrate(o) {
@@ -93,6 +98,7 @@ function migrate(o) {
   ['app', 'saved', 'version'].forEach(k => { delete s[k]; });
   if (!s.ui.act) s.ui.act = {};
   if (!s.ui.closed) s.ui.closed = {};
+  if (!s.ui.sub || typeof s.ui.sub !== 'object') s.ui.sub = {};
   return s;
 }
 function umatMap(s) { const m = {}; ((s || S).umat || []).forEach(u => { m[u.k] = { grp: 'usr', k: u.k, n: u.n || 'materiał własny', g: u.g, u: u.u === 'a' ? 'a' : 'v', r: u.r || '', src: 'u', note: u.note || '' }; }); return m; }
@@ -145,8 +151,8 @@ function locApply(s) {
   s = s || S;
   const L = s.loc;
   if (!isNum(L.lat) || !isNum(L.lon)) return;
-  const z = GEO.at(L.lon, L.lat);
-  L.snow = z.snow || ''; L.wind = z.wind || '';
+  const z = GEO.at(L.lon, L.lat, L.bands === false);
+  L.snow = z.snow || ''; L.wind = z.wind || ''; L.snowBand = z.snowBand || ''; L.windBand = z.windBand || '';
   const ps = GEO.parse(z.snow), pw = GEO.parse(z.wind);
   if (ps) { s.ss.zone = ps.zone; s.ss.zoneB = ps.zoneB; }
   if (pw) { s.ws.zone = pw.zone; s.ws.zoneB = pw.zoneB; }
@@ -158,7 +164,38 @@ function applyPsi() {
   Object.keys(PSI_DEF).forEach(k => { EC.PSI[k] = (S.psi && Array.isArray(S.psi[k]) && S.psi[k].every(isNum)) ? S.psi[k].slice() : PSI_DEF[k].slice(); });
 }
 function symOf(col, id) { const i = S[col].findIndex(x => x.id === id); return i < 0 ? '?' : SYM[col] + (i + 1); }
-function itemOf(col, id) { return S[col].find(x => x.id === id); }
+function itemOf(col, id) { return S[col].find(x => x.id === id) || draftById(col, id) || undefined; }
+/* ---------- szkice rodzajów (podzakładki śniegu i wiatru) ----------
+   Rodzaj bez przypadku w projekcie pokazuje formularz z wartościami domyślnymi i podgląd wyników.
+   Pierwsza zmiana danych (albo przycisk „Uwzględnij”) dodaje przypadek do projektu. */
+const DRAFT = { snow: {}, wind: {} };
+function draftOf(col, type) {
+  const D = DRAFT[col]; if (!D) return null;
+  if (D[type]) return D[type];
+  const d = D[type] = col === 'snow' ? newSnow(type) : newWindSeeded(type);
+  if (R) R[col][d.id] = col === 'snow' ? EC.snowCalc(d, R.snowSite, S.f) : EC.windCalc(d, S.ws, S.f);   // podgląd od razu, bez pełnego przeliczenia
+  return d;
+}
+function draftById(col, id) { const D = DRAFT[col]; return D ? Object.values(D).find(d => d.id === id) || null : null; }
+const isDraft = (col, c) => !!(c && DRAFT[col] && !S[col].includes(c));
+function draftAdopt(col, d) {
+  snap();
+  delete DRAFT[col][d.type];
+  S[col].push(d);
+  S.ui.act[TAB_OF[col]] = d.id;
+  S.ui.sub[col] = d.type;
+  toast(`Dodano do projektu: ${symOf(col, d.id)} ${esc(d.name)}`, true);
+}
+function draftCommit(el) {
+  const p = String(el.dataset.o || '').split('.');
+  if (!DRAFT[p[0]] || S[p[0]].some(x => x.id === p[1])) return;
+  const d = draftById(p[0], p[1]); if (!d) return;
+  draftAdopt(p[0], d);
+  /* bez pełnego przerysowania (pole zachowuje fokus): nagłówek pozycji i licznik na podzakładce */
+  const box = el.closest('details.draft');
+  if (box) { box.classList.remove('draft'); box.removeAttribute('data-draft'); const hd = box.querySelector('.drafthd'); if (hd) hd.remove(); const sm = box.querySelector(':scope > summary'); if (sm) sm.outerHTML = itemHead(p[0], d, S[p[0]].length - 1); }
+  const sb = $(`#p-${TAB_OF[p[0]]} .subtabs`); if (sb) sb.outerHTML = subTabs(p[0]);
+}
 function compute() {
   applyPsi();
   const user = umatMap();
@@ -172,6 +209,9 @@ function compute() {
   S.imp.forEach(c => { out.imp[c.id] = EC.imposedCalc(c, S.f); });
   S.snow.forEach(c => { out.snow[c.id] = EC.snowCalc(c, out.snowSite, S.f); });
   S.wind.forEach(c => { out.wind[c.id] = EC.windCalc(c, S.ws, S.f); });
+  /* podgląd szkiców (bez ostrzeżeń zbiorczych) */
+  Object.values(DRAFT.snow).forEach(c => { out.snow[c.id] = EC.snowCalc(c, out.snowSite, S.f); });
+  Object.values(DRAFT.wind).forEach(c => { out.wind[c.id] = EC.windCalc(c, S.ws, S.f); });
   S.therm.forEach(c => { out.therm[c.id] = EC.thermCalc(c, S.ts, Aloc); });
   R = out;
   S.groups.forEach(g => { out.groups[g.id] = groupCalc(g); });
@@ -352,14 +392,14 @@ function refreshLight() {
   $$('[data-lfx]').forEach(el => { const [pid, i] = el.dataset.lfx.split('.'); const r = R.perm[pid]; el.innerHTML = r && r.rows[+i] ? (r.rows[+i].f || '') : ''; });
   const side = $('#p-' + S.ui.tab + ' .dside');
   if (side && TABS[S.ui.tab] && TABS[S.ui.tab].side) {
-    const y = $('#panes').scrollTop;
+    const y = $('#panes').scrollTop, ys = side.scrollTop;
     const ae = document.activeElement;
     if (ae && side.contains(ae) && side.querySelector('[data-live]')) {
       /* fokus w panelu (np. edytor warstwy) – odśwież tylko części wynikowe, pola edycji zostają */
       const tmp = document.createElement('div'); tmp.innerHTML = TABS[S.ui.tab].side();
       side.querySelectorAll('[data-live]').forEach(el => { const n = tmp.querySelector(`[data-live="${el.dataset.live}"]`); if (n) el.innerHTML = n.innerHTML; });
     } else side.innerHTML = TABS[S.ui.tab].side();
-    $('#panes').scrollTop = y;
+    $('#panes').scrollTop = y; side.scrollTop = ys;
   }
   if (TABS[S.ui.tab] && TABS[S.ui.tab].light) TABS[S.ui.tab].light();
 }
@@ -369,21 +409,28 @@ function renderStatus() {
   st.className = ne ? 'fail' : nw ? 'warn' : 'ok';
   st.textContent = ne ? '✖ Błędy: ' + ne : nw ? '⚠ Uwagi: ' + nw : '✔ Zestawienie kompletne';
 }
-function renderTab(t) {
+/* aktywny przycisk paska zakładek/podzakładek widoczny także na wąskim ekranie (pasek przewijany w poziomie) */
+function barShow(b) { const bar = b && b.parentElement; if (!bar || bar.scrollWidth <= bar.clientWidth + 1) return; const l = b.offsetLeft - bar.offsetLeft, r = l + b.offsetWidth; if (l < bar.scrollLeft || r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = Math.max(0, l - 24); }
+/* kolumny danych (lewa) i wyników (prawa) przewijają się osobno – pozycje zachowane przy przerysowaniu */
+const colScroll = el => ['.dleft', '.dside'].map(q => { const c = el.querySelector(':scope > .datawrap > ' + q); return c ? c.scrollTop : 0; });
+function renderTab(t, top) {
   const T = TABS[t]; if (!T) return;
   const el = $('#p-' + t);
-  const y = $('#panes').scrollTop;
+  const y = top ? 0 : $('#panes').scrollTop, ys = top ? [0, 0] : colScroll(el);
   el.innerHTML = T.render();
+  el.classList.toggle('split', !!el.querySelector(':scope > .datawrap'));
   if (T.after) T.after(el);
+  barShow(el.querySelector('.subtabs button.on'));
   $('#panes').scrollTop = y;
+  ['.dleft', '.dside'].forEach((q, i) => { const c = el.querySelector(':scope > .datawrap > ' + q); if (c) c.scrollTop = ys[i]; });
 }
 function showTab(t) {
   if (!TABS[t]) t = 'proj';
   S.ui.tab = t;
   $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  barShow($('nav.tabs button.on'));
   $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t));
-  renderTab(t);
-  $('#panes').scrollTop = 0;
+  renderTab(t, true);
   save();
 }
 function setActive(col, id) {
@@ -392,13 +439,14 @@ function setActive(col, id) {
   S.ui.act[t] = id;
   $$('#p-' + t + ' details.grp.item').forEach(d => d.classList.toggle('act', d.dataset.id === id));
   const side = $('#p-' + t + ' .dside');
-  if (side && TABS[t].side) side.innerHTML = TABS[t].side();
+  if (side && TABS[t].side) { side.innerHTML = TABS[t].side(); side.scrollTop = 0; }
   save();
 }
 function gotoItem(col, id) {
   if (col === 'loc' || col === 'ss' && false) { showTab('proj'); return; }
   const t = col === 'ss' ? 'snow' : col === 'ws' ? 'wind' : TAB_OF[col] || 'proj';
   if (id) S.ui.act[t] = id;
+  if (t === 'snow' || t === 'wind') { const it = id && S[t].find(x => x.id === id); S.ui.sub[t] = it ? it.type : 'site'; }
   showTab(t);
   const el = id ? $(`#p-${t} details[data-id="${id}"]`) : null;
   if (el) { el.open = true; el.scrollIntoView({ block: 'start' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
@@ -407,6 +455,11 @@ function gotoItem(col, id) {
 /* ---------- zdarzenia pól ---------- */
 function setField(el, finalCommit) {
   const obj = getObj(el.dataset.o); if (!obj) return false;
+  const ok = setFieldV(obj, el);
+  if (ok) draftCommit(el);
+  return ok;
+}
+function setFieldV(obj, el) {
   const k = el.dataset.k;
   if (el.type === 'checkbox') obj[k] = el.checked;
   else if (el.dataset.num) {
@@ -450,7 +503,7 @@ function postSet(o, k) {
   if (o.startsWith('imp.') && k === 'fl') { const it = getObj(o); it.Qax = null; }
   if (o.startsWith('imp.') && k === 'storeM') { const it = getObj(o); const m = EC.matOf(it.storeM); it.storeG = m.g; }
   if (o.startsWith('therm.') && k === 'mat') { const it = getObj(o); const m = EC.ALPHA[it.mat]; if (m) { it.E = m.E; it.aT = m.a; } }
-  if (o === 'loc' && (k === 'A' || k === 'lat' || k === 'lon')) { if (k === 'A') S.loc.aNote = ''; locApply(); }
+  if (o === 'loc' && (k === 'A' || k === 'lat' || k === 'lon' || k === 'bands')) { if (k === 'A') S.loc.aNote = ''; locApply(); }
   if (o === 'ws' && k === 'method' && S.ws.method === 'man' && !isNum(S.ws.qpUser)) S.ws.qpUser = 0.6;
   if (o === 'f' && k === 'rc') S.f.useKFI = S.f.rc !== 'RC2' ? true : S.f.useKFI;
 }

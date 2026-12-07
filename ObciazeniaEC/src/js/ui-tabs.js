@@ -48,14 +48,56 @@ function activeOf(t, col, def) {
   return id;
 }
 
+/* ---------- podzakładki rodzajów (śnieg, wiatr) ---------- */
+const SUB_DEF = {
+  snow: { site: 'Śnieg na gruncie s<sub>k</sub>', siteT: 'Strefa, wysokość A, C_e, C_t – obciążenie śniegiem gruntu', aria: 'Rodzaje dachów i zasp',
+    groups: [['Dachy', ['mono', 'duo', 'multi', 'cyl']], ['Zaspy i inne', ['tall', 'obst', 'over', 'guard']]],
+    short: { mono: 'Jednospadowy / płaski', duo: 'Dwuspadowy', multi: 'Wielopołaciowy (kosz)', cyl: 'Walcowy', tall: 'Przy wyższej budowli', obst: 'Zaspa przy przeszkodzie', over: 'Nawis na okapie', guard: 'Bariera przeciwśnieżna' } },
+  wind: { site: 'Parametry wiatru q<sub>p</sub>', siteT: 'Strefa, kategoria terenu, v_b,0, q_b, metoda q_p', aria: 'Rodzaje elementów',
+    groups: [['Budynek', ['walls', 'flat', 'mono', 'duo', 'hip']], ['Inne', ['canopy1', 'canopy2', 'fwall', 'sign', 'force', 'fric']]],
+    short: { walls: 'Ściany', flat: 'Dach płaski', mono: 'Dach jednospadowy', duo: 'Dach dwuspadowy', hip: 'Dach czterospadowy', canopy1: 'Wiata jednospadowa', canopy2: 'Wiata dwuspadowa', fwall: 'Ściana wolnostojąca / attyka', sign: 'Tablica', force: 'Siła (c<sub>f</sub>)', fric: 'Tarcie' } }
+};
+const typesOf = col => (col === 'snow' ? SNOW_T : WIND_T);
+function subOf(col) {
+  const T = typesOf(col);
+  let v = S.ui.sub[col];
+  if (v !== 'site' && !T[v]) { const a = S[col].find(x => x.id === S.ui.act[col]) || S[col][0]; v = a ? a.type : 'site'; S.ui.sub[col] = v; }
+  return v;
+}
+function subTabs(col) {
+  const D = SUB_DEF[col], cur = subOf(col), T = typesOf(col);
+  const cnt = t => S[col].filter(c => c.type === t).length;
+  const b = (v, lab, n, tit) => `<button type="button" role="tab" aria-selected="${cur === v}" data-sub="${col}|${v}" class="${cur === v ? 'on' : ''}${v !== 'site' && !n ? ' empty' : ''}" title="${esc(tit)}"><span>${lab}</span>${n ? `<span class="n">${n}</span>` : ''}</button>`;
+  let h = `<div class="subtabs ${CHIP[col]}" role="tablist" aria-label="${esc(D.aria)}">${b('site', D.site, 0, D.siteT)}`;
+  D.groups.forEach(([g, ts]) => { h += `<span class="sgl">${g}</span>` + ts.map(t => { const n = cnt(t); return b(t, D.short[t], n, T[t] + (n ? ' – przypadków w projekcie: ' + n : ' – jeszcze nie w projekcie')); }).join(''); });
+  return h + '</div>';
+}
+function subActive(col, sub) {
+  const t = TAB_OF[col], list = S[col].filter(c => c.type === sub);
+  const c = list.find(x => x.id === S.ui.act[t]) || list[0] || draftOf(col, sub);
+  S.ui.act[t] = c.id;
+  return c;
+}
+function subBox(col, c, res) {
+  const dr = isDraft(col, c);
+  return box(`<span class="chip ${CHIP[col]}">${dr ? SYM[col] : symOf(col, c.id)}</span> ${esc(c.name)}${dr ? ' <span class="prevtag">podgląd – jeszcze nie w projekcie</span>' : ''}`, res(c));
+}
+function subLeft(col, sub, form) {
+  const list = S[col].filter(c => c.type === sub), T = typesOf(col);
+  if (!list.length) {
+    const d = draftOf(col, sub);
+    return `<details class="grp item draft act" data-col="${col}" data-id="${d.id}" data-draft="1" open><summary>${CHEV}<span class="chip ${CHIP[col]}">${SYM[col]}</span><h3>${esc(d.name)}</h3><span class="sumv" data-sumv="${col}.${d.id}">${sumVal(col, d.id)}</span></summary><div class="gbody"><div class="drafthd"><span>Tego przypadku nie ma jeszcze w projekcie – poniżej wartości domyślne, obok podgląd wyników. Pierwsza zmiana danych dodaje go do zestawienia.</span><button type="button" class="btn sm pri" data-act="draftUse" data-col="${col}" data-id="${d.id}">Uwzględnij w projekcie</button></div>${form(d)}</div></details>`;
+  }
+  return list.map(c => itemBox(col, c, S[col].indexOf(c), form(c))).join('') + `<div class="addmore"><button type="button" class="btn sm" data-act="add" data-col="${col}" data-type="${sub}">Kolejny przypadek tego rodzaju</button><span class="hint">np. druga połać o innym kącie; ⧉ w nagłówku powiela przypadek z danymi</span></div>`;
+}
+
 /* =====================================================================
    PROJEKT I LOKALIZACJA
    ===================================================================== */
 let LOC_Q = '', LOC_RES = [], LOC_ONL = [];
 function projTab() {
-  const L = S.loc;
+  const L = S.loc, nb = L.bands === false;
   let left = '';
-  left += `<details class="grp" open><summary>${CHEV}<h3>Dane projektu</h3></summary><div class="gbody">${fTxt('meta', 'name', 'Nazwa obiektu / projektu')}${fTxt('meta', 'object', 'Element / branża')}${fTxt('meta', 'address', 'Adres / lokalizacja')}${fTxt('meta', 'investor', 'Inwestor')}${fTxt('meta', 'author', 'Opracował')}${fTxt('meta', 'checker', 'Sprawdził')}${fTxt('meta', 'date', 'Data')}${fTxt('meta', 'notes', 'Uwagi do raportu', { area: true })}</div></details>`;
   /* lokalizacja */
   let lf = `<div class="srch"><div class="row wide"><label for="locq">Szukaj miejscowości lub gminy</label><input class="txt" id="locq" data-locq="1" value="${esc(LOC_Q)}" placeholder="np. Zakopane, Kościelisko, Hel" autocomplete="off" spellcheck="false"></div><div class="ac" id="locac" hidden></div></div>`;
   lf += hint('Baza wbudowana: ~950 miast z wysokością n.p.m. i ~2470 gmin (dane z ObciążeniaEC1). Możesz też kliknąć punkt na mapie – strefy przypiszą się automatycznie.');
@@ -66,8 +108,10 @@ function projTab() {
   if (isNum(L.lat)) {
     lf += `<div class="kvs" style="margin-top:8px">${kv('strefa śniegowa', GEO.label(L.snow), '', 'hl')}${kv('strefa wiatrowa', GEO.label(L.wind), '', 'hl')}${kv('A', isNum(L.A) ? F(L.A, 0) : '—', 'm n.p.m.')}</div>`;
     if (L.name || L.desc) lf += `<div class="note"><b>${esc(L.name)}</b>${L.desc ? ' – ' + esc(L.desc) : ''}<br>${F(L.lat, 4)}° N, ${F(L.lon, 4)}° E${L.src ? ' · ' + esc(L.src) : ''}</div>`;
-    if (L.gs && L.gs.length > 1) lf += `<div class="msg warn">Gmina obejmuje kilka stref śniegowych: ${L.gs.map(GEO.label).join(', ')} – wskaż działkę na mapie.</div>`;
-    if (L.gw && L.gw.length > 1) lf += `<div class="msg warn">Gmina obejmuje kilka stref wiatrowych: ${L.gw.map(GEO.label).join(', ')} – wskaż działkę na mapie.</div>`;
+    const gs = nb ? GEO.unband(L.gs) : L.gs || [], gw = nb ? GEO.unband(L.gw) : L.gw || [];
+    if (gs.length > 1) lf += `<div class="msg warn">Gmina obejmuje kilka stref śniegowych: ${gs.map(GEO.label).join(', ')} – wskaż działkę na mapie.</div>`;
+    if (gw.length > 1) lf += `<div class="msg warn">Gmina obejmuje kilka stref wiatrowych: ${gw.map(GEO.label).join(', ')} – wskaż działkę na mapie.</div>`;
+    if (nb && (L.snowBand || L.windBand)) lf += `<div class="note">Miejsce leży w pasie przejściowym (${[L.snowBand && 'śnieg ' + GEO.label(L.snowBand).replace(' (pas przejściowy)', ''), L.windBand && 'wiatr ' + GEO.label(L.windBand).replace(' (pas przejściowy)', '')].filter(Boolean).join(', ')}) – pasy przejściowe są wyłączone, przyjęto strefę po bliższej stronie granicy.</div>`;
   }
   left += `<details class="grp" open><summary>${CHEV}<h3>Lokalizacja obiektu</h3></summary><div class="gbody">${lf}</div></details>`;
   /* współczynniki */
@@ -98,12 +142,13 @@ function projTab() {
 }
 function projSide() {
   const L = S.loc;
-  const m = SVG.map(MAPL, MAPV, L, { attr: 'data-map="1"' });
-  let h = `<div class="mapbar"><div class="seg"><button type="button" data-act="mapL" data-v="snow" class="${MAPL === 'snow' ? 'on' : ''}">Strefy śniegowe</button><button type="button" data-act="mapL" data-v="wind" class="${MAPL === 'wind' ? 'on' : ''}">Strefy wiatrowe</button></div><div class="seg"><button type="button" data-act="mapZ" data-v="in" aria-label="Przybliż">+</button><button type="button" data-act="mapZ" data-v="out" aria-label="Oddal">−</button><button type="button" data-act="mapZ" data-v="all">Cała Polska</button></div></div>`;
+  const nb = L.bands === false;
+  const m = SVG.map(MAPL, MAPV, L, { attr: 'data-map="1"', nb });
+  let h = `<div class="mapbar"><div class="seg"><button type="button" data-act="mapL" data-v="snow" class="${MAPL === 'snow' ? 'on' : ''}">Strefy śniegowe</button><button type="button" data-act="mapL" data-v="wind" class="${MAPL === 'wind' ? 'on' : ''}">Strefy wiatrowe</button></div><label class="mtog" title="Pasy przejściowe ±10 km wzdłuż granic stref (mapy ZK). Wyłączone – strefa wg granicy, przypisanie strefy bez pasa."><input type="checkbox" data-o="loc" data-k="bands" data-rr="1"${nb ? '' : ' checked'}>pasy przejściowe</label><div class="seg"><button type="button" data-act="mapZ" data-v="in" aria-label="Przybliż">+</button><button type="button" data-act="mapZ" data-v="out" aria-label="Oddal">−</button><button type="button" data-act="mapZ" data-v="all">Cała Polska</button></div></div>`;
   h += `<div class="map">${m.svg}</div><div class="legend">${m.leg}<span style="margin-left:auto;color:var(--ink3)">kliknij mapę, aby wskazać miejsce · przeciągnij, aby przesunąć</span></div>`;
   const sn = R.snowSite, wb = R.windBase;
   h += `<div class="kvs" style="margin-top:10px">${kv('s<sub>k</sub> – śnieg na gruncie', sn.sk, 'kN/m²', 'hl', 3)}${kv('C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub>', sn.k, 'kN/m²', '', 3)}${kv('v<sub>b,0</sub>', wb.vb0, 'm/s', '', 1)}${kv('q<sub>b</sub>', wb.qb, 'kN/m²', 'hl', 3)}${kv('q<sub>p</sub>(10 m), kat. ' + esc(S.ws.terrain), EC.qpAt(10, S.ws, wb).qp, 'kN/m²', '', 3)}${kv('T<sub>max</sub> / T<sub>min</sub>', F(R.thermSite.Tmax, 0) + ' / ' + F(R.thermSite.Tmin, 0), '°C')}</div>`;
-  h += `<div class="note">Granice stref: mapy PN-EN 1991-1-3/NA i PN-EN 1991-1-4/NA z pasami przejściowymi ±10 km (uproszczone do ok. 0,5 km). Na granicy stref lub gminy – sprawdź położenie działki.</div>`;
+  h += `<div class="note">${nb ? 'Granice stref: mapy PN-EN 1991-1-3/NA i PN-EN 1991-1-4/NA <b>bez pasów przejściowych</b> – granica przebiega środkiem pasa ±10 km; miejsce przy granicy dostaje strefę po swojej stronie.' : 'Granice stref: mapy PN-EN 1991-1-3/NA i PN-EN 1991-1-4/NA z pasami przejściowymi ±10 km (uproszczone do ok. 0,5 km); w pasie wartość wg ustawienia w zakładkach S i W (średnia z dwóch stref, większa lub ręcznie).'} Na granicy stref lub gminy – sprawdź położenie działki.</div>`;
   return h;
 }
 
@@ -311,7 +356,7 @@ function snowSiteRes() {
 }
 function snowForm(c) {
   const o = 'snow.' + c.id;
-  let h = fTxt(o, 'name', 'Nazwa') + fSel(o, 'type', 'Przypadek', Object.entries(SNOW_T), { full: true, rr: true });
+  let h = fTxt(o, 'name', 'Nazwa');
   switch (c.type) {
     case 'mono': h += fNum(o, 'a1', 'kąt nachylenia połaci', '°', { sym: 'α', hint: 'dach płaski: α = 0…5°' }) + fChk(o, 'guard', 'śniegołapy lub attyka przy okapie (μ<sub>1</sub> ≥ 0,8)', { rr: false }); break;
     case 'duo': h += fNum(o, 'a1', 'połać 1', '°', { sym: 'α<sub>1</sub>' }) + fNum(o, 'a2', 'połać 2', '°', { sym: 'α<sub>2</sub>' }) + fChk(o, 'guard', 'śniegołapy lub attyki przy okapach (μ<sub>1</sub> ≥ 0,8)', { rr: false }); break;
@@ -334,15 +379,14 @@ function resSnow(c, rep) {
   return h;
 }
 function snowSide() {
-  const id = activeOf('snow', 'snow', 'site');
-  if (id === 'site') return box('<span class="chip S">s<sub>k</sub></span> Obciążenie śniegiem gruntu', snowSiteRes());
-  const c = itemOf('snow', id);
-  return box(`<span class="chip S">${symOf('snow', id)}</span> ${esc(c.name)}`, resSnow(c));
+  const sub = subOf('snow');
+  if (sub === 'site') return box('<span class="chip S">s<sub>k</sub></span> Obciążenie śniegiem gruntu', snowSiteRes());
+  return subBox('snow', subActive('snow', sub), resSnow);
 }
 function snowTab() {
-  let left = siteBox('snow', 'site', 'S', 'Lokalizacja – obciążenie śniegiem gruntu s<sub>k</sub>', snowSiteForm(), `s<sub>k</sub> = <b>${F(R.snowSite.sk, 3)}</b> kN/m²`);
-  left += addBar('snow', SNOW_T) + S.snow.map((c, i) => itemBox('snow', c, i, snowForm(c))).join('');
-  return listLayout('snow', phead('Obciążenie śniegiem S', 'PN-EN 1991-1-3 · ZK PL', 's = μ<sub>i</sub>·C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub> – na m² rzutu poziomego dachu. Strefa i wysokość A pochodzą z lokalizacji (możesz je zmienić). Dodawaj przypadki: dachy jedno-, dwu- i wielopołaciowe, walcowe, zaspy przy wyższej budowli i attykach, nawisy i bariery przeciwśnieżne.'), left, snowSide());
+  const sub = subOf('snow'), side = snowSide();
+  const left = sub === 'site' ? siteBox('snow', 'site', 'S', 'Lokalizacja – obciążenie śniegiem gruntu s<sub>k</sub>', snowSiteForm(), `s<sub>k</sub> = <b>${F(R.snowSite.sk, 3)}</b> kN/m²`) : subLeft('snow', sub, snowForm);
+  return listLayout('snow', phead('Obciążenie śniegiem S', 'PN-EN 1991-1-3 · ZK PL', 's = μ<sub>i</sub>·C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub> – na m² rzutu poziomego dachu. Strefa i wysokość A pochodzą z lokalizacji (możesz je zmienić). Rodzaje dachów i zasp wybierasz w podzakładkach – każdy rodzaj ma własny formularz i wyniki.') + subTabs('snow'), left, side);
 }
 
 /* =====================================================================
@@ -382,7 +426,7 @@ function windSiteRes() {
 }
 function windForm(c) {
   const o = 'wind.' + c.id;
-  let h = fTxt(o, 'name', 'Nazwa') + fSel(o, 'type', 'Element', Object.entries(WIND_T), { full: true, rr: true });
+  let h = fTxt(o, 'name', 'Nazwa');
   const bld = ['walls', 'flat', 'mono', 'duo', 'hip'].includes(c.type);
   if (bld) {
     const ridge = ['mono', 'duo', 'hip'].includes(c.type);
@@ -524,15 +568,14 @@ function resWind(c, rep) {
   return h + noteHTML(r.note) + stepsHTML(r.steps);
 }
 function windSide() {
-  const id = activeOf('wind', 'wind', 'site');
-  if (id === 'site') return box('<span class="chip W">q<sub>b</sub></span> Bazowe i szczytowe ciśnienie prędkości', windSiteRes());
-  const c = itemOf('wind', id);
-  return box(`<span class="chip W">${symOf('wind', id)}</span> ${esc(c.name)}`, resWind(c));
+  const sub = subOf('wind');
+  if (sub === 'site') return box('<span class="chip W">q<sub>b</sub></span> Bazowe i szczytowe ciśnienie prędkości', windSiteRes());
+  return subBox('wind', subActive('wind', sub), resWind);
 }
 function windTab() {
-  let left = siteBox('wind', 'site', 'W', 'Lokalizacja – bazowe ciśnienie prędkości q<sub>b</sub>', windSiteForm(), `q<sub>b</sub> = <b>${F(R.windBase.qb, 3)}</b> kN/m² · ${S.ws.method === 'NA' ? 'ZK' : S.ws.method === 'EN' ? 'CEN' : 'ręcznie'}`);
-  left += addBar('wind', WIND_T) + S.wind.map((c, i) => itemBox('wind', c, i, windForm(c))).join('');
-  return listLayout('wind', phead('Oddziaływanie wiatru W', 'PN-EN 1991-1-4 · ZK PL', 'w<sub>e</sub> = q<sub>p</sub>(z<sub>e</sub>)·c<sub>pe</sub>, w<sub>i</sub> = q<sub>p</sub>(z<sub>i</sub>)·c<sub>pi</sub>, w<sub>net</sub> = w<sub>e</sub> − w<sub>i</sub> (dodatnie – parcie). Ściany, dachy płaskie, jedno-, dwu- i czterospadowe, wiaty, attyki, ściany wolnostojące, tablice, siły i tarcie. q<sub>p</sub> domyślnie wg ZK PL; dla porównania – wzory CEN.'), left, windSide());
+  const sub = subOf('wind'), side = windSide();
+  const left = sub === 'site' ? siteBox('wind', 'site', 'W', 'Lokalizacja – bazowe ciśnienie prędkości q<sub>b</sub>', windSiteForm(), `q<sub>b</sub> = <b>${F(R.windBase.qb, 3)}</b> kN/m² · ${S.ws.method === 'NA' ? 'ZK' : S.ws.method === 'EN' ? 'CEN' : 'ręcznie'}`) : subLeft('wind', sub, windForm);
+  return listLayout('wind', phead('Oddziaływanie wiatru W', 'PN-EN 1991-1-4 · ZK PL', 'w<sub>e</sub> = q<sub>p</sub>(z<sub>e</sub>)·c<sub>pe</sub>, w<sub>i</sub> = q<sub>p</sub>(z<sub>i</sub>)·c<sub>pi</sub>, w<sub>net</sub> = w<sub>e</sub> − w<sub>i</sub> (dodatnie – parcie). Ściany, dachy, wiaty, attyki, ściany wolnostojące, tablice, siły i tarcie – w podzakładkach. q<sub>p</sub> domyślnie wg ZK PL; dla porównania – wzory CEN.') + subTabs('wind'), left, side);
 }
 
 /* =====================================================================

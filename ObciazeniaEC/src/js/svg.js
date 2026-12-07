@@ -217,7 +217,20 @@ const GEO = (function () {
   function parse(code) { if (!code) return null; const m = /^[SW](\d)(?:-(\d))?$/.exec(code); return m ? { zone: +m[1], zoneB: m[2] ? +m[2] : 0, code } : null; }
   const ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
   function label(code) { const p = parse(code); if (!p) return '—'; return p.zoneB ? ROM[p.zone] + '–' + ROM[p.zoneB] + ' (pas przejściowy)' : ROM[p.zone]; }
-  function at(lon, lat) { const s = zoneIn(snow(), lon, lat), w = zoneIn(wind(), lon, lat); return { snow: s && s.code, wind: w && w.code, approx: !!((s && !s.exact) || (w && !w.exact)), outside: !s && !w }; }
+  /* bez pasów przejściowych: punkt z pasa Sa-b należy do bliższej ze stref a, b (granica stref = środek pasa ±10 km) */
+  function noBand(feats, z, x, y) {
+    const p = z && parse(z.code); if (!p || !p.zoneB) return z;
+    const pre = z.code[0];
+    const d = n => Math.min(...feats.filter(f => f.code === pre + n).map(f => Math.min(...f.rings.map(r => distRing(x, y, r)))), Infinity);
+    return Object.assign({}, z, { code: pre + (d(p.zone) <= d(p.zoneB) ? p.zone : p.zoneB), band: z.code });
+  }
+  function at(lon, lat, nb) {
+    let s = zoneIn(snow(), lon, lat), w = zoneIn(wind(), lon, lat);
+    if (nb) { s = noBand(snow(), s, lon, lat); w = noBand(wind(), w, lon, lat); }
+    return { snow: s && s.code, wind: w && w.code, snowBand: s && s.band, windBand: w && w.band, approx: !!((s && !s.exact) || (w && !w.exact)), outside: !s && !w };
+  }
+  /* lista stref gminy bez pasów: S1-2 → S1, S2 */
+  function unband(codes) { const o = []; (codes || []).forEach(c => { const p = parse(c); if (!p) return; [p.zone, p.zoneB].filter(Boolean).forEach(z => { const k = c[0] + z; if (!o.includes(k)) o.push(k); }); }); return o.sort(); }
   const norm = s => String(s || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   function towns() { return TW || (TW = GEO_TOWNS.split('\n').map(l => { const a = l.split('|'); return { kind: 'miasto', n: a[0], pow: GEO_POW[+a[1]], woj: GEO_WOJL[+a[2]], lon: +a[3], lat: +a[4], A: +a[5], k: norm(a[0]) }; })); }
   const GT = { 1: 'gmina miejska', 2: 'gmina wiejska', 3: 'gmina miejsko-wiejska' };
@@ -236,7 +249,7 @@ const GEO = (function () {
     res.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2].n.length - b[2].n.length || a[2].n.localeCompare(b[2].n, 'pl'));
     return res.slice(0, limit || 12).map(r => r[2]);
   }
-  return { snow, wind, woj, at, parse, label, search, towns, gminy, norm, K };
+  return { snow, wind, woj, at, parse, label, unband, search, towns, gminy, norm, K };
 })();
 const MAP_W = 634, MAP_H = 610;
 const mx = lon => (lon - 14.0) * GEO.K * 100, my = lat => (55.05 - lat) * 100;
@@ -244,12 +257,27 @@ const ilon = x => x / (GEO.K * 100) + 14.0, ilat = y => 55.05 - y / 100;
 const CITIES = [['Warszawa', 21.012, 52.230], ['Kraków', 19.945, 50.065], ['Gdańsk', 18.647, 54.352], ['Wrocław', 17.038, 51.108], ['Poznań', 16.925, 52.406], ['Szczecin', 14.553, 53.429], ['Białystok', 23.169, 53.133], ['Lublin', 22.568, 51.247], ['Rzeszów', 21.999, 50.041], ['Katowice', 19.024, 50.265], ['Łódź', 19.456, 51.759], ['Olsztyn', 20.480, 53.778], ['Zakopane', 19.950, 49.299], ['Suwałki', 22.931, 54.112], ['Koszalin', 16.170, 54.190], ['Zielona Góra', 15.506, 51.935]];
 const MAP_CACHE = {};
 function ringPath(r) { return r.map((p, i) => (i ? 'L' : 'M') + mx(p[0]).toFixed(1) + ' ' + my(p[1]).toFixed(1)).join('') + 'Z'; }
-function mapLayer(layer) {
-  if (MAP_CACHE[layer]) return MAP_CACHE[layer];
+let MAP_N = 0;
+function mapLayer(layer, nb) {
+  const key = layer + (nb ? '-nb' : '');
+  if (MAP_CACHE[key]) return MAP_CACHE[key].replace(/@ID@/g, 'mc' + (++MAP_N));
   const feats = layer === 'wind' ? GEO.wind() : GEO.snow();
-  let s = feats.map(f => `<path class="zf z${f.code.replace('-', '_')}${f.code.includes('-') ? ' zb' : ''}" d="${f.rings.map(ringPath).join('')}" fill-rule="evenodd"/>`).join('');
+  const cls = c => 'z' + c.replace('-', '_');
+  let s;
+  if (!nb) s = feats.map(f => `<path class="zf ${cls(f.code)}${f.code.includes('-') ? ' zb' : ''}" d="${f.rings.map(ringPath).join('')}" fill-rule="evenodd"/>`).join('');
+  else {
+    /* bez pasów przejściowych: pas (≈ 2 × 10 km) dzielą po połowie sąsiednie strefy – obrys strefy o szerokości pasa, przycięty do pasa */
+    const zones = feats.filter(f => !f.code.includes('-')), bands = feats.filter(f => f.code.includes('-'));
+    const half = 10 / 111 * 100;   // 10 km w jednostkach mapy
+    const seam = c => `style="stroke:var(--${c});stroke-width:calc(var(--sw) * 1.6)"`;   // obrys w barwie strefy – bez jasnych szczelin na styku kształtów
+    s = '<g class="nbg">' + bands.map(f => { const c = cls(f.code[0] + GEO.parse(f.code).zone); return `<path class="zf nbf ${c}" d="${f.rings.map(ringPath).join('')}" fill-rule="evenodd" ${seam(c)}/>`; }).join('');
+    s += `<clipPath id="@ID@">${bands.map(f => `<path d="${f.rings.map(ringPath).join('')}" fill-rule="evenodd"/>`).join('')}</clipPath>`;
+    s += `<g clip-path="url(#@ID@)">${zones.map(f => `<path class="nbs" d="${f.rings.map(ringPath).join('')}" style="stroke:var(--${cls(f.code)});stroke-width:${(2 * half + 1).toFixed(1)}"/>`).join('')}</g>`;
+    s += zones.map(f => `<path class="zf nbf ${cls(f.code)}" d="${f.rings.map(ringPath).join('')}" fill-rule="evenodd" ${seam(cls(f.code))}/>`).join('') + '</g>';
+  }
   s += `<path class="wj" d="${GEO.woj().map(ringPath).join('')}"/>`;
-  return (MAP_CACHE[layer] = s);
+  MAP_CACHE[key] = s;
+  return s.replace(/@ID@/g, 'mc' + (++MAP_N));
 }
 const SNOW_LEG = [['S1', 'I'], ['S1-2', 'I–II'], ['S2', 'II'], ['S2-3', 'II–III'], ['S3', 'III'], ['S3-4', 'III–IV'], ['S4', 'IV'], ['S3-5', 'III–V'], ['S5', 'V']];
 const WIND_LEG = [['W1', 'I'], ['W1-2', 'I–II'], ['W2', 'II'], ['W3', 'III']];
@@ -263,8 +291,8 @@ function map(layer, view, mark, opts) {
     mk = `<g class="mk"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(r * 2.6).toFixed(2)}" class="mk-h"/><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${r.toFixed(2)}" class="mk-c"/></g>`;
   }
   const cities = CITIES.map(([n, lo, la]) => `<g class="ct"><circle cx="${mx(lo).toFixed(1)}" cy="${my(la).toFixed(1)}" r="${(2.2 * sc).toFixed(2)}"/><text x="${(mx(lo) + 4 * sc).toFixed(1)}" y="${(my(la) + 3 * sc).toFixed(1)}" style="font-size:${(11 * sc).toFixed(2)}px">${n}</text></g>`).join('');
-  const svg = `<svg ${opts.attr || ''} viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" role="img" aria-label="Mapa stref" style="--sw:${(1 * sc).toFixed(3)}px">${mapLayer(layer)}${cities}${mk}</svg>`;
-  const leg = (layer === 'wind' ? WIND_LEG : SNOW_LEG).map(([c, t]) => `<span class="lg"><i class="z${c.replace('-', '_')}"></i>${t}</span>`).join('');
+  const svg = `<svg ${opts.attr || ''} viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" role="img" aria-label="Mapa stref${opts.nb ? ' (bez pasów przejściowych)' : ''}" style="--sw:${(1 * sc).toFixed(3)}px">${mapLayer(layer, opts.nb)}${cities}${mk}</svg>`;
+  const leg = (layer === 'wind' ? WIND_LEG : SNOW_LEG).filter(([c]) => !opts.nb || !c.includes('-')).map(([c, t]) => `<span class="lg"><i class="z${c.replace('-', '_')}"></i>${t}</span>`).join('');
   return { svg, leg };
 }
 function zoomView(cx, cy, z) {

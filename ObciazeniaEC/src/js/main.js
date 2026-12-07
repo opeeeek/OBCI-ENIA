@@ -69,7 +69,7 @@ function genProject(w, base) {
     s.groups.push({ id: uid(), name: 'Dach – na m² rzutu poziomego', mode: 'proj', alpha: a, unit: 'area', b: 1, perm: [rf.id], vars: [{ ref: 'imp:' + qRoof.id, key: 'q' }, { ref: 'snow:' + sMain.id, key: roof === 'duo' ? 'max' : 's' }, { ref: 'wind:' + wRoof.id, key: wk }] });
   }
   s.groups.push({ id: uid(), name: 'Ściana zewnętrzna – parcie/ssanie wiatru', mode: 'direct', alpha: 0, unit: 'area', b: 1, perm: [], vars: [{ ref: 'wind:' + wWalls.id, key: 'D' }] });
-  s.ui.act = {};
+  s.ui.act = {}; s.ui.sub = {};
   return s;
 }
 function example() {
@@ -300,7 +300,9 @@ function locSearchRender() {
   if (!LOC_Q || LOC_Q.length < 2) { ac.hidden = true; return; }
   if (!LOC_RES.length) { ac.innerHTML = '<div class="ac-e">Brak wyników w bazie wbudowanej – kliknij miejsce na mapie i wpisz wysokość A.</div>'; ac.hidden = false; return; }
   ac.innerHTML = LOC_RES.map((e, i) => {
-    const z = e.kind === 'miasto' ? GEO.at(e.lon, e.lat) : { snow: e.s[0], wind: e.w[0] };
+    const nb = S.loc.bands === false;
+    if (e.kind !== 'miasto' && nb) e = Object.assign({}, e, { s: GEO.unband(e.s), w: GEO.unband(e.w) });
+    const z = e.kind === 'miasto' ? GEO.at(e.lon, e.lat, nb) : { snow: e.s[0], wind: e.w[0] };
     const zs = e.kind === 'miasto' ? 'śnieg ' + GEO.label(z.snow).replace(' (pas przejściowy)', '*') + ' · wiatr ' + GEO.label(z.wind).replace(' (pas przejściowy)', '*') + ' · A ≈ ' + e.A + ' m' : 'śnieg ' + e.s.map(c => GEO.label(c).replace(' (pas przejściowy)', '*')).join('/') + ' · wiatr ' + e.w.map(c => GEO.label(c).replace(' (pas przejściowy)', '*')).join('/');
     return `<button type="button" class="ac-i" data-locpick="${i}"><b>${esc(e.n)}</b><span>${e.kind}, ${String(e.pow).startsWith('m.') || String(e.pow).includes('prawach') ? '' : 'pow. '}${esc(e.pow)}, woj. ${esc(e.woj)}</span><small>${zs}</small></button>`;
   }).join('');
@@ -421,12 +423,13 @@ function addItem(col, type) {
   if (col === 'perm') it = newPerm(type === 'line' ? 'line' : 'layers');
   else if (col === 'imp') it = newImp(type);
   else if (col === 'snow') it = newSnow(type);
-  else if (col === 'wind') { it = newWind(type); if (['walls', 'flat', 'mono', 'duo', 'hip'].includes(type) && S.wiz) Object.assign(it, { h: num(S.wiz.H, 10), b: num(S.wiz.L, 20), d: num(S.wiz.B, 12) }); }
+  else if (col === 'wind') it = newWindSeeded(type);
   else if (col === 'therm') it = newTherm(type);
   else if (col === 'groups') it = newGroup();
   if (!it) return;
   S[col].push(it);
   S.ui.act[TAB_OF[col]] = it.id;
+  if (col === 'snow' || col === 'wind') S.ui.sub[col] = type;
   delete S.ui.closed[it.id];
   changed(true);
   const el = $(`#p-${TAB_OF[col]} details[data-id="${it.id}"]`); if (el) el.scrollIntoView({ block: 'nearest' });
@@ -439,7 +442,9 @@ function cycleTheme() { let t = ''; try { t = localStorage.getItem(LS_THEME) || 
 function about() {
   modal(`<h3>ObciążeniaEC ${APP_VER} – zestawienie obciążeń wg Eurokodów</h3>
   <p>Program do kompletnego zestawiania obciążeń konstrukcji budowlanych w Polsce: ciężar własny z bazą ${MATDB.MATS.length - 2} materiałów, obciążenia użytkowe, śnieg, wiatr, oddziaływania termiczne, obciążenia montażowe oraz kombinacje SGN/SGU wg PN-EN 1990 – z Załącznikami krajowymi PL. Każdy wynik ma tok obliczeń z podstawieniem liczb i odwołaniem do punktu normy (kliknij odwołanie, aby zobaczyć objaśnienie).</p>
-  <p><b>Automatyzacja:</b> lokalizacja → strefy i wysokość; kreator tworzy pełne zestawienie budynku; każdą wartość (γ, grubości, współczynniki, ψ, γ, strefy, q<sub>p</sub>) można zmienić ręcznie.</p>
+  <p><b>Automatyzacja:</b> lokalizacja → strefy i wysokość (pasy przejściowe ±10 km można wyłączyć przełącznikiem na mapie – wtedy strefa wg granicy); kreator tworzy pełne zestawienie budynku; każdą wartość (γ, grubości, współczynniki, ψ, γ, strefy, q<sub>p</sub>) można zmienić ręcznie.</p>
+  <p><b>Śnieg i wiatr:</b> rodzaje dachów, zasp i elementów są podzakładkami. Rodzaj bez przypadku pokazuje wartości domyślne i podgląd wyników – pierwsza zmiana danych (albo „Uwzględnij w projekcie”) dodaje go do zestawienia; „Kolejny przypadek tego rodzaju” lub ⧉ – kilka przypadków jednego rodzaju.</p>
+  <p><b>Układ:</b> na szerokim ekranie dane (lewa kolumna) i wyniki (prawa) przewijają się osobno; podział kolumn zmienisz, przeciągając pionową linię między nimi.</p>
   <p><b>Raport</b> (zakładka Raport obliczeń): <b>pełny</b> (wartości, schematy i tok obliczeń), <b>zestawienie</b> (bez toku obliczeń) albo <b>własny</b> – edytowalny tekst zapisywany w projekcie (formatowanie, wstawianie aktualnych obliczeń i daty). Pozycje do raportu wybierasz w Podsumowaniu; odwołania do punktów i tablic norm są domyślnie pomijane (opcja „odwołania do norm”). Zapis: HTML, .odt (LibreOffice Writer, Word), CSV; druk / PDF bez nagłówków i stopek przeglądarki.</p>
   <p><b>Skróty:</b> ${ART ? 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – pobierz plik .json, Ctrl+O – otwórz plik, Ctrl+P – pobierz raport HTML' : 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – zapisz jako, Ctrl+O – otwórz, Ctrl+N – nowy, Ctrl+P – drukuj raport'}; Ctrl+kółko na mapie – powiększenie; Esc – zamknij okno.</p>
   <p><b>Dane:</b> mapy stref i baza miejscowości – z programu ObciążeniaEC1 (granice wg map ZK do PN-EN 1991-1-3 i 1991-1-4 z pasami przejściowymi, gminy PRG 2025, wysokości Copernicus DEM). Ciężary: PN-EN 1991-1-1 zał. A oraz dane orientacyjne (literatura, producenci).</p>
@@ -456,6 +461,7 @@ document.addEventListener('click', e => {
   const tab = t.closest('nav.tabs button'); if (tab) { showTab(tab.dataset.tab); return; }
   if (t.closest('#status')) { showTab('over'); return; }
   const tg = t.closest('[data-tabgo]'); if (tg) { showTab(tg.dataset.tabgo); return; }
+  const sb = t.closest('[data-sub]'); if (sb) { const [col, v] = sb.dataset.sub.split('|'); S.ui.sub[col] = v; save(); renderTab(TAB_OF[col], true); const b = $(`#p-${TAB_OF[col]} .subtabs button.on`); if (b) b.focus({ preventScroll: true }); return; }
   const ref = t.closest('[data-ref]'); if (ref) { e.preventDefault(); normPopup(ref.dataset.ref, ref); return; }
   const lst = t.closest('[data-lst]');
   if (lst) {
@@ -485,6 +491,7 @@ document.addEventListener('click', e => {
   switch (act) {
     case 'up': case 'down': case 'dup': case 'del': if (ci) itemAction(act, ci.col, ci.id); return;
     case 'add': addItem(a.dataset.col, a.dataset.type); return;
+    case 'draftUse': { const d = draftById(a.dataset.col, a.dataset.id); if (d) { draftAdopt(a.dataset.col, d); changed(true); } return; }
     case 'ladd': case 'laddrib': { const p = itemOf('perm', a.dataset.p); if (!p) return; const nl = act === 'laddrib' ? RIB('C24', 8, 18, 90) : Ly('USRV', 1); p.layers.push(nl); S.ui.lay = S.ui.lay || {}; S.ui.lay[p.id] = nl.id; changed(true); return; }
     case 'lins': case 'ldup': {
       const p = itemOf('perm', a.dataset.p); if (!p) return; const i = p.layers.findIndex(L => L.id === a.dataset.l); if (i < 0) return;
