@@ -389,7 +389,7 @@ function windRefresh(id) {
 /* ---------- schemat śniegu: odświeżenie panelu ---------- */
 function snowRefresh() { if (S.ui.tab !== 'snow') return; const side = $('#p-snow .dside'); if (side) side.innerHTML = snowSide(); }
 
-/* ---------- widoki 3D (wiatr, śnieg): lewy przycisk – obrót, kółko – powiększenie, prawy / środkowy – przesunięcie ---------- */
+/* ---------- widoki 3D (wiatr, śnieg): lewy przycisk – obrót, Ctrl + kółko – powiększenie, prawy / środkowy – przesunięcie ---------- */
 const w3Norm = a => { a = ((a + 180) % 360 + 360) % 360 - 180; return Math.abs(a) < 1e-9 ? 0 : a; };
 const w3Clamp = e => Math.min(Math.max(e, SVG.v3d.EL_MIN), SVG.v3d.EL_MAX);
 function w3Set(col, p) {
@@ -470,8 +470,9 @@ function w3Pt(svg, x, y) {
   /* kliknięcie kończące przeciąganie nie wybiera strefy; prawy przycisk nad rysunkiem – bez menu kontekstowego */
   document.addEventListener('click', e => { if (eat) { eat = false; e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('contextmenu', e => { if (box(e.target)) e.preventDefault(); });
-  /* kółko – powiększenie względem kursora (strona nad rysunkiem się nie przewija) */
+  /* Ctrl + kółko (gest „szczypania” na gładziku) – powiększenie względem kursora; samo kółko przewija stronę */
   document.addEventListener('wheel', e => {
+    if (!e.ctrlKey && !e.metaKey) return;
     const g = box(e.target); if (!g) return;
     const svg = g.querySelector('svg.w3d'); if (!svg) return;
     e.preventDefault();
@@ -546,7 +547,7 @@ function about() {
   <p>Program do kompletnego zestawiania obciążeń konstrukcji budowlanych w Polsce: ciężar własny z bazą ${MATDB.MATS.length - 2} materiałów, obciążenia użytkowe, śnieg, wiatr, oddziaływania termiczne, obciążenia montażowe oraz kombinacje SGN/SGU wg PN-EN 1990 – z Załącznikami krajowymi PL. Każdy wynik ma tok obliczeń z podstawieniem liczb i odwołaniem do punktu normy (kliknij odwołanie, aby zobaczyć objaśnienie).</p>
   <p><b>Automatyzacja:</b> lokalizacja → strefy i wysokość (pasy przejściowe ±10 km można wyłączyć przełącznikiem na mapie – wtedy strefa wg granicy); kreator tworzy pełne zestawienie budynku; każdą wartość (γ, grubości, współczynniki, ψ, γ, strefy, q<sub>p</sub>) można zmienić ręcznie.</p>
   <p><b>Śnieg i wiatr:</b> rodzaje dachów, zasp i elementów są podzakładkami. Rodzaj bez przypadku pokazuje wartości domyślne i podgląd wyników – pierwsza zmiana danych (albo „Uwzględnij w projekcie”) dodaje go do zestawienia; „Kolejny przypadek tego rodzaju” lub ⧉ – kilka przypadków jednego rodzaju.</p>
-  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie. Sterowanie widokiem 3D: <b>lewy przycisk</b> (przeciąganie) – obrót, <b>kółko</b> – powiększenie względem kursora, <b>prawy</b> lub środkowy przycisk (albo Shift + lewy) – przesunięcie; przyciski ⟲ ⟳ ▲ ▼ + − „Z góry” i „Domyślny” nad rysunkiem. Skala nie zmienia się przy obracaniu.</p>
+  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie. Sterowanie widokiem 3D: <b>lewy przycisk</b> (przeciąganie) – obrót, <b>Ctrl + kółko</b> – powiększenie względem kursora (samo kółko przewija stronę), <b>prawy</b> lub środkowy przycisk (albo Shift + lewy) – przesunięcie; przyciski ⟲ ⟳ ▲ ▼ + − „Z góry” i „Domyślny” nad rysunkiem. Skala nie zmienia się przy obracaniu.</p>
   <p><b>Śnieg – schematy 3D:</b> każdy rodzaj dachu ma widok 3D z warstwą śniegu (wysokość i barwa ∝ μ, opisy μ i s) dla wybranego przypadku rozkładu – przełącznik przypadków (i), (ii), (iii) nad rysunkiem; „Widok 3D / Przekroje / Oba”. Sterowanie jak w schematach wiatru. W raporcie – widok 3D wybranego przypadku i przekroje wszystkich przypadków.</p>
   <p><b>Generator przegród</b> (zakładka G – stałe, „⚙ Generator przegród…”): typowe stropy, dachy, stropodachy, ściany, podłogi na gruncie i ścianki z przykładowymi warstwami – dodaj jako nową przegrodę albo zastąp warstwy wybranej; grubości i ciężary zmienisz potem ręcznie. Stropy gęstożebrowe (Teriva 4,0/1, 6,0, 8,0, Fert-45, Ackermana) i płyty kanałowe (PK 24, HC 200–500) – wybór typu z wysokością konstrukcyjną; elementy „na m²” mają grubość (typową z bazy), widoczną na przekroju.</p>
   <p><b>Izolacyjność cieplna U</b> (zakładka G, każda przegroda warstwowa): współczynnik przenikania ciepła wg PN-EN ISO 6946 – opory przejmowania R<sub>si</sub>/R<sub>se</sub> wg kierunku strumienia, R = d/λ, krokwie i belki z wypełnieniem metodą łączoną (R'<sub>T</sub> + R''<sub>T</sub>)/2, warstwy za szczeliną wentylowaną pomijane, poprawka ΔU. Po wyborze rodzaju przegrody i t<sub>i</sub> – sprawdzenie U<sub>c</sub> ≤ U<sub>c(max)</sub> wg WT 2021 (zał. 2). λ z bazy są orientacyjne – w edytorze warstwy wpiszesz λ (lub R) wybranego wyrobu. Podłogi na gruncie i ściany przy gruncie – bez oporu gruntu (po stronie bezpiecznej; dokładnie wg PN-EN ISO 13370).</p>

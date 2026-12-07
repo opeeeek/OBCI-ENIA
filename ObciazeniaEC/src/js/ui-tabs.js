@@ -640,7 +640,7 @@ function w3Rep(col) { const v = w3View(col); return { da: v.da, el: v.el }; }
 function w3Bar(c, col) {
   col = col || 'wind';
   const b = (k, t, tt) => `<button type="button" class="btn sm" data-w3="${k}" data-wid="${c.id}" data-w3c="${col}" title="${tt}">${t}</button>`;
-  return `<div class="w3bar" role="toolbar" aria-label="Widok 3D – obrót i powiększenie">${b('l', '⟲', 'Obróć w lewo o 30°')}${b('r', '⟳', 'Obróć w prawo o 30°')}${b('up', '▲', 'Widok bardziej z góry (+10°)')}${b('dn', '▼', 'Widok bardziej z boku (−10°)')}${b('zin', '+', 'Powiększ')}${b('zout', '−', 'Pomniejsz')}${b('top', 'Z góry', 'Widok z góry')}${b('rst', 'Domyślny', 'Widok domyślny – obrót, powiększenie i położenie')}<span class="hint">lewy przycisk – obrót · kółko – powiększenie · prawy – przesunięcie</span></div>`;
+  return `<div class="w3bar" role="toolbar" aria-label="Widok 3D – obrót i powiększenie">${b('l', '⟲', 'Obróć w lewo o 30°')}${b('r', '⟳', 'Obróć w prawo o 30°')}${b('up', '▲', 'Widok bardziej z góry (+10°)')}${b('dn', '▼', 'Widok bardziej z boku (−10°)')}${b('zin', '+', 'Powiększ')}${b('zout', '−', 'Pomniejsz')}${b('top', 'Z góry', 'Widok z góry')}${b('rst', 'Domyślny', 'Widok domyślny – obrót, powiększenie i położenie')}<span class="hint">lewy przycisk – obrót · Ctrl + kółko – powiększenie · prawy – przesunięcie</span></div>`;
 }
 /* schemat + karta strefy (panel boczny i okno powiększenia) */
 function windInteractive(c, r, big) {

@@ -1,5 +1,5 @@
 <title>ObciążeniaEC</title>
-<meta name="generator" content="ObciazeniaEC 1.4.1">
+<meta name="generator" content="ObciazeniaEC 1.4.2">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22oecg%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%232f6fd0%22/%3E%3Cstop offset=%221%22 stop-color=%22%2315336f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%222%22 y=%222%22 width=%2260%22 height=%2260%22 rx=%2214%22 fill=%22url%28%23oecg%29%22/%3E%3Crect x=%229%22 y=%229%22 width=%2246%22 height=%226%22 rx=%221.5%22 fill=%22%23f6b52e%22/%3E%3Cg fill=%22%23f6b52e%22%3E%3Cpath d=%22M16.5 15h3v12h4.5L18 35l-6-8h4.5z%22/%3E%3Cpath d=%22M30.5 15h3v12h4.5L32 35l-6-8h4.5z%22/%3E%3Cpath d=%22M44.5 15h3v12h4.5L46 35l-6-8h4.5z%22/%3E%3C/g%3E%3Crect x=%226%22 y=%2238%22 width=%2252%22 height=%227%22 rx=%221.5%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M12 45h10l-5 8zM42 45h10l-5 8z%22 fill=%22%23bcd3ff%22/%3E%3Cpath d=%22M9 55.5h16M39 55.5h16%22 stroke=%22%23bcd3ff%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <style id="appcss">/* ObciążeniaEC – układ dwupanelowy jak w BelkaŻB: dane po lewej, wyniki i schematy po prawej. */
 :root {
@@ -7698,7 +7698,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const fin = x => isNum(x) ? String(+x.toFixed(6)).replace('.', ',') : '';
 const pnum = s => { if (s == null) return NaN; s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); if (s === '' || s === '-') return NaN; const v = Number(s); return isFinite(v) ? v : NaN; };
 const today = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
-const APP_VER = '1.4.1';
+const APP_VER = '1.4.2';
 const LS_KEY = 'obciazeniaEC.v1', LS_THEME = 'obciazeniaEC.theme', LS_SCROLL = 'obciazeniaEC.scroll';
 /* przewijanie: 'split' – kolumny danych i wyników osobno (domyślnie), 'page' – cała strona razem (ustawienie widoku tej przeglądarki) */
 let SCROLL = 'split';
@@ -8860,7 +8860,7 @@ function w3Rep(col) { const v = w3View(col); return { da: v.da, el: v.el }; }
 function w3Bar(c, col) {
   col = col || 'wind';
   const b = (k, t, tt) => `<button type="button" class="btn sm" data-w3="${k}" data-wid="${c.id}" data-w3c="${col}" title="${tt}">${t}</button>`;
-  return `<div class="w3bar" role="toolbar" aria-label="Widok 3D – obrót i powiększenie">${b('l', '⟲', 'Obróć w lewo o 30°')}${b('r', '⟳', 'Obróć w prawo o 30°')}${b('up', '▲', 'Widok bardziej z góry (+10°)')}${b('dn', '▼', 'Widok bardziej z boku (−10°)')}${b('zin', '+', 'Powiększ')}${b('zout', '−', 'Pomniejsz')}${b('top', 'Z góry', 'Widok z góry')}${b('rst', 'Domyślny', 'Widok domyślny – obrót, powiększenie i położenie')}<span class="hint">lewy przycisk – obrót · kółko – powiększenie · prawy – przesunięcie</span></div>`;
+  return `<div class="w3bar" role="toolbar" aria-label="Widok 3D – obrót i powiększenie">${b('l', '⟲', 'Obróć w lewo o 30°')}${b('r', '⟳', 'Obróć w prawo o 30°')}${b('up', '▲', 'Widok bardziej z góry (+10°)')}${b('dn', '▼', 'Widok bardziej z boku (−10°)')}${b('zin', '+', 'Powiększ')}${b('zout', '−', 'Pomniejsz')}${b('top', 'Z góry', 'Widok z góry')}${b('rst', 'Domyślny', 'Widok domyślny – obrót, powiększenie i położenie')}<span class="hint">lewy przycisk – obrót · Ctrl + kółko – powiększenie · prawy – przesunięcie</span></div>`;
 }
 /* schemat + karta strefy (panel boczny i okno powiększenia) */
 function windInteractive(c, r, big) {
@@ -9895,7 +9895,7 @@ function windRefresh(id) {
 /* ---------- schemat śniegu: odświeżenie panelu ---------- */
 function snowRefresh() { if (S.ui.tab !== 'snow') return; const side = $('#p-snow .dside'); if (side) side.innerHTML = snowSide(); }
 
-/* ---------- widoki 3D (wiatr, śnieg): lewy przycisk – obrót, kółko – powiększenie, prawy / środkowy – przesunięcie ---------- */
+/* ---------- widoki 3D (wiatr, śnieg): lewy przycisk – obrót, Ctrl + kółko – powiększenie, prawy / środkowy – przesunięcie ---------- */
 const w3Norm = a => { a = ((a + 180) % 360 + 360) % 360 - 180; return Math.abs(a) < 1e-9 ? 0 : a; };
 const w3Clamp = e => Math.min(Math.max(e, SVG.v3d.EL_MIN), SVG.v3d.EL_MAX);
 function w3Set(col, p) {
@@ -9976,8 +9976,9 @@ function w3Pt(svg, x, y) {
   /* kliknięcie kończące przeciąganie nie wybiera strefy; prawy przycisk nad rysunkiem – bez menu kontekstowego */
   document.addEventListener('click', e => { if (eat) { eat = false; e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('contextmenu', e => { if (box(e.target)) e.preventDefault(); });
-  /* kółko – powiększenie względem kursora (strona nad rysunkiem się nie przewija) */
+  /* Ctrl + kółko (gest „szczypania” na gładziku) – powiększenie względem kursora; samo kółko przewija stronę */
   document.addEventListener('wheel', e => {
+    if (!e.ctrlKey && !e.metaKey) return;
     const g = box(e.target); if (!g) return;
     const svg = g.querySelector('svg.w3d'); if (!svg) return;
     e.preventDefault();
@@ -10052,7 +10053,7 @@ function about() {
   <p>Program do kompletnego zestawiania obciążeń konstrukcji budowlanych w Polsce: ciężar własny z bazą ${MATDB.MATS.length - 2} materiałów, obciążenia użytkowe, śnieg, wiatr, oddziaływania termiczne, obciążenia montażowe oraz kombinacje SGN/SGU wg PN-EN 1990 – z Załącznikami krajowymi PL. Każdy wynik ma tok obliczeń z podstawieniem liczb i odwołaniem do punktu normy (kliknij odwołanie, aby zobaczyć objaśnienie).</p>
   <p><b>Automatyzacja:</b> lokalizacja → strefy i wysokość (pasy przejściowe ±10 km można wyłączyć przełącznikiem na mapie – wtedy strefa wg granicy); kreator tworzy pełne zestawienie budynku; każdą wartość (γ, grubości, współczynniki, ψ, γ, strefy, q<sub>p</sub>) można zmienić ręcznie.</p>
   <p><b>Śnieg i wiatr:</b> rodzaje dachów, zasp i elementów są podzakładkami. Rodzaj bez przypadku pokazuje wartości domyślne i podgląd wyników – pierwsza zmiana danych (albo „Uwzględnij w projekcie”) dodaje go do zestawienia; „Kolejny przypadek tego rodzaju” lub ⧉ – kilka przypadków jednego rodzaju.</p>
-  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie. Sterowanie widokiem 3D: <b>lewy przycisk</b> (przeciąganie) – obrót, <b>kółko</b> – powiększenie względem kursora, <b>prawy</b> lub środkowy przycisk (albo Shift + lewy) – przesunięcie; przyciski ⟲ ⟳ ▲ ▼ + − „Z góry” i „Domyślny” nad rysunkiem. Skala nie zmienia się przy obracaniu.</p>
+  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie. Sterowanie widokiem 3D: <b>lewy przycisk</b> (przeciąganie) – obrót, <b>Ctrl + kółko</b> – powiększenie względem kursora (samo kółko przewija stronę), <b>prawy</b> lub środkowy przycisk (albo Shift + lewy) – przesunięcie; przyciski ⟲ ⟳ ▲ ▼ + − „Z góry” i „Domyślny” nad rysunkiem. Skala nie zmienia się przy obracaniu.</p>
   <p><b>Śnieg – schematy 3D:</b> każdy rodzaj dachu ma widok 3D z warstwą śniegu (wysokość i barwa ∝ μ, opisy μ i s) dla wybranego przypadku rozkładu – przełącznik przypadków (i), (ii), (iii) nad rysunkiem; „Widok 3D / Przekroje / Oba”. Sterowanie jak w schematach wiatru. W raporcie – widok 3D wybranego przypadku i przekroje wszystkich przypadków.</p>
   <p><b>Generator przegród</b> (zakładka G – stałe, „⚙ Generator przegród…”): typowe stropy, dachy, stropodachy, ściany, podłogi na gruncie i ścianki z przykładowymi warstwami – dodaj jako nową przegrodę albo zastąp warstwy wybranej; grubości i ciężary zmienisz potem ręcznie. Stropy gęstożebrowe (Teriva 4,0/1, 6,0, 8,0, Fert-45, Ackermana) i płyty kanałowe (PK 24, HC 200–500) – wybór typu z wysokością konstrukcyjną; elementy „na m²” mają grubość (typową z bazy), widoczną na przekroju.</p>
   <p><b>Izolacyjność cieplna U</b> (zakładka G, każda przegroda warstwowa): współczynnik przenikania ciepła wg PN-EN ISO 6946 – opory przejmowania R<sub>si</sub>/R<sub>se</sub> wg kierunku strumienia, R = d/λ, krokwie i belki z wypełnieniem metodą łączoną (R'<sub>T</sub> + R''<sub>T</sub>)/2, warstwy za szczeliną wentylowaną pomijane, poprawka ΔU. Po wyborze rodzaju przegrody i t<sub>i</sub> – sprawdzenie U<sub>c</sub> ≤ U<sub>c(max)</sub> wg WT 2021 (zał. 2). λ z bazy są orientacyjne – w edytorze warstwy wpiszesz λ (lub R) wybranego wyrobu. Podłogi na gruncie i ściany przy gruncie – bez oporu gruntu (po stronie bezpiecznej; dokładnie wg PN-EN ISO 13370).</p>
