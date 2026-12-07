@@ -66,6 +66,11 @@ function layerGk(L, user) {
   if (mode === 'rib') {
     if (!isNum(L.b) || !isNum(L.h) || !isNum(L.a) || L.a <= 0) return { v: NaN };
     const v = L.g * (L.b / 100) * (L.h / 100) / (L.a / 100);
+    const fm = L.fm ? matOf(L.fm, user) : null;
+    if (fm && fm.u !== 'a' && isNum(fm.g)) {
+      const fr = Math.max(1 - L.b / L.a, 0), vf = fm.g * (L.h / 100) * fr;
+      return { v: v + vf, f: 'γ·b·h/a + γ<sub>w</sub>·h·(1 − b/a) = ' + F(L.g, 2) + '·' + F(L.b / 100, 3) + '·' + F(L.h / 100, 3) + '/' + F(L.a / 100, 3) + ' + ' + F(fm.g, 2) + '·' + F(L.h / 100, 3) + '·' + F(fr, 3) + ' = ' + F(v, 3) + ' + ' + F(vf, 3) + ' = ' + F(v + vf, 3) + ' kN/m²' };
+    }
     return { v, f: 'γ·b·h/a = ' + F(L.g, 2) + '·' + F(L.b / 100, 3) + '·' + F(L.h / 100, 3) + '/' + F(L.a / 100, 3) + ' = ' + F(v, 3) + ' kN/m²' };
   }
   if (!isNum(L.t)) return { v: NaN };
@@ -1103,8 +1108,8 @@ function thermSite(ts, A) {
     Tmax -= dMax; Tmin -= dMin;
     steps.push(['poprawka na wysokość A = ' + F(A, 0) + ' m: T<sub>max</sub> − 1,0·A/100 = ' + F(Tmax, 1) + ' °C; T<sub>min</sub> − 0,5·A/100 = ' + F(Tmin, 1) + ' °C', 'PN-EN 1991-1-5, zał. A, A.1(2) uw.', '1-5:A']);
   }
-  const T0 = num(ts.T0, 10);
-  steps.push(['T<sub>0</sub> = ' + F(T0, 1) + ' °C – temperatura początkowa (w chwili scalenia/zamocowania)', 'PN-EN 1991-1-5, zał. A, A.1(3)', '1-5:A']);
+  const T0 = num(ts.T0, 8);
+  steps.push(['T<sub>0</sub> = ' + F(T0, 1) + ' °C – temperatura początkowa (w chwili scalenia/zamocowania)' + (Math.abs(T0 - 8) < 1e-9 ? ' – wartość wg ZK' : ''), 'PN-EN 1991-1-5, zał. A, A.1(3) i ZK', '1-5:A']);
   return { Tmax, Tmin, T0, steps };
 }
 function matAlpha(c) {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ObciążeniaEC</title>
-<meta name="generator" content="ObciazeniaEC 1.3.0">
+<meta name="generator" content="ObciazeniaEC 1.4.0">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22oecg%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%232f6fd0%22/%3E%3Cstop offset=%221%22 stop-color=%22%2315336f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%222%22 y=%222%22 width=%2260%22 height=%2260%22 rx=%2214%22 fill=%22url%28%23oecg%29%22/%3E%3Crect x=%229%22 y=%229%22 width=%2246%22 height=%226%22 rx=%221.5%22 fill=%22%23f6b52e%22/%3E%3Cg fill=%22%23f6b52e%22%3E%3Cpath d=%22M16.5 15h3v12h4.5L18 35l-6-8h4.5z%22/%3E%3Cpath d=%22M30.5 15h3v12h4.5L32 35l-6-8h4.5z%22/%3E%3Cpath d=%22M44.5 15h3v12h4.5L46 35l-6-8h4.5z%22/%3E%3C/g%3E%3Crect x=%226%22 y=%2238%22 width=%2252%22 height=%227%22 rx=%221.5%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M12 45h10l-5 8zM42 45h10l-5 8z%22 fill=%22%23bcd3ff%22/%3E%3Cpath d=%22M9 55.5h16M39 55.5h16%22 stroke=%22%23bcd3ff%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <style id="appcss">/* ObciążeniaEC – układ dwupanelowy jak w BelkaŻB: dane po lewej, wyniki i schematy po prawej. */
 :root {
@@ -348,6 +348,15 @@ svg .w3post { stroke: var(--ink2); stroke-width: 3.2; stroke-linecap: round; }
 svg .w3ax { stroke: var(--ink2); stroke-width: 1.2; stroke-dasharray: 6 4; }
 svg .w3fr { fill: var(--acc); fill-opacity: .32; stroke: var(--acc); stroke-width: 1; }
 svg .w3d .wzg path { stroke-linejoin: round; }
+.ubox .kvs { margin-top: 4px; }
+.ubox .msg { margin: 6px 0 8px; }
+.lay td .ldim { display: flex; gap: 4px; align-items: center; }
+.w3bar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 0 4px; }
+.w3bar .btn.on { background: var(--acc); color: var(--onacc); border-color: var(--acc); }
+.w3bar .hint { margin: 0 0 0 4px; }
+.wdiag.w3[data-w3id] { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.wdiag.w3.drag { cursor: grabbing; }
+.wdiag.w3.drag .wzg { pointer-events: none; }
 svg.wsvg text { font: 14px var(--ui); fill: var(--ink); }
 svg.wsvg .elab { font-size: 11.5px; font-style: italic; fill: var(--ink2); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
 svg.wsvg .t2 { fill: var(--ink3); }
@@ -4290,13 +4299,15 @@ const RAW = [
   // ---------- stropy systemowe [kN/m²] ----------
   ['str', 'TER4', 'Strop gęstożebrowy Teriva 4,0/1 (h = 24 cm, z nadbetonem)', 2.90, 'a', '2,7–3,0', 'o', 'wg producenta'],
   ['str', 'TER6', 'Strop gęstożebrowy Teriva 6,0 (h = 30 cm)', 3.60, 'a', '3,4–3,8', 'o', 'wg producenta'],
+  ['str', 'TER8', 'Strop gęstożebrowy Teriva 8,0 (h = 34 cm)', 4.00, 'a', '3,8–4,2', 'o', 'wg producenta'],
   ['str', 'FERT', 'Strop gęstożebrowy Fert-45 (h = 23 cm)', 2.75, 'a', '2,6–2,9', 'o', 'wg producenta'],
   ['str', 'ACKE', 'Strop Ackermana (h = 19 + 3 cm)', 2.45, 'a', '2,2–2,6', 'o'],
-  ['str', 'HC20', 'Płyta kanałowa HC 200 (SP 20)', 2.70, 'a', '2,6–2,9', 'o', 'z wypełnieniem styków – wg producenta'],
-  ['str', 'HC26', 'Płyta kanałowa HC 265', 3.70, 'a', '3,5–3,9', 'o', 'wg producenta'],
-  ['str', 'HC32', 'Płyta kanałowa HC 320', 4.20, 'a', '4,0–4,4', 'o', 'wg producenta'],
-  ['str', 'HC40', 'Płyta kanałowa HC 400', 5.00, 'a', '4,8–5,3', 'o', 'wg producenta'],
-  ['str', 'HC50', 'Płyta kanałowa HC 500', 6.10, 'a', '5,9–6,4', 'o', 'wg producenta'],
+  ['str', 'PK24', 'Płyta kanałowa PK (h = 24 cm, prefabrykat typowy)', 2.65, 'a', '2,5–2,8', 'o', 'z wypełnieniem styków'],
+  ['str', 'HC20', 'Płyta kanałowa HC 200 (SP 20, h = 20 cm)', 2.70, 'a', '2,6–2,9', 'o', 'z wypełnieniem styków – wg producenta'],
+  ['str', 'HC26', 'Płyta kanałowa HC 265 (h = 26,5 cm)', 3.70, 'a', '3,5–3,9', 'o', 'wg producenta'],
+  ['str', 'HC32', 'Płyta kanałowa HC 320 (h = 32 cm)', 4.20, 'a', '4,0–4,4', 'o', 'wg producenta'],
+  ['str', 'HC40', 'Płyta kanałowa HC 400 (h = 40 cm)', 5.00, 'a', '4,8–5,3', 'o', 'wg producenta'],
+  ['str', 'HC50', 'Płyta kanałowa HC 500 (h = 50 cm)', 6.10, 'a', '5,9–6,4', 'o', 'wg producenta'],
   ['str', 'BKST', 'Płyty stropowe z betonu komórkowego (h = 24 cm)', 1.70, 'a', '1,5–1,9', 'o'],
   ['str', 'BLTR', 'Blacha trapezowa stropowa (szalunek tracony)', 0.12, 'a', '0,09–0,16', 'o'],
   // ---------- ścianki, okna, fasady [kN/m² powierzchni ściany] ----------
@@ -4441,6 +4452,11 @@ function layerGk(L, user) {
   if (mode === 'rib') {
     if (!isNum(L.b) || !isNum(L.h) || !isNum(L.a) || L.a <= 0) return { v: NaN };
     const v = L.g * (L.b / 100) * (L.h / 100) / (L.a / 100);
+    const fm = L.fm ? matOf(L.fm, user) : null;
+    if (fm && fm.u !== 'a' && isNum(fm.g)) {
+      const fr = Math.max(1 - L.b / L.a, 0), vf = fm.g * (L.h / 100) * fr;
+      return { v: v + vf, f: 'γ·b·h/a + γ<sub>w</sub>·h·(1 − b/a) = ' + F(L.g, 2) + '·' + F(L.b / 100, 3) + '·' + F(L.h / 100, 3) + '/' + F(L.a / 100, 3) + ' + ' + F(fm.g, 2) + '·' + F(L.h / 100, 3) + '·' + F(fr, 3) + ' = ' + F(v, 3) + ' + ' + F(vf, 3) + ' = ' + F(v + vf, 3) + ' kN/m²' };
+    }
     return { v, f: 'γ·b·h/a = ' + F(L.g, 2) + '·' + F(L.b / 100, 3) + '·' + F(L.h / 100, 3) + '/' + F(L.a / 100, 3) + ' = ' + F(v, 3) + ' kN/m²' };
   }
   if (!isNum(L.t)) return { v: NaN };
@@ -5478,8 +5494,8 @@ function thermSite(ts, A) {
     Tmax -= dMax; Tmin -= dMin;
     steps.push(['poprawka na wysokość A = ' + F(A, 0) + ' m: T<sub>max</sub> − 1,0·A/100 = ' + F(Tmax, 1) + ' °C; T<sub>min</sub> − 0,5·A/100 = ' + F(Tmin, 1) + ' °C', 'PN-EN 1991-1-5, zał. A, A.1(2) uw.', '1-5:A']);
   }
-  const T0 = num(ts.T0, 10);
-  steps.push(['T<sub>0</sub> = ' + F(T0, 1) + ' °C – temperatura początkowa (w chwili scalenia/zamocowania)', 'PN-EN 1991-1-5, zał. A, A.1(3)', '1-5:A']);
+  const T0 = num(ts.T0, 8);
+  steps.push(['T<sub>0</sub> = ' + F(T0, 1) + ' °C – temperatura początkowa (w chwili scalenia/zamocowania)' + (Math.abs(T0 - 8) < 1e-9 ? ' – wartość wg ZK' : ''), 'PN-EN 1991-1-5, zał. A, A.1(3) i ZK', '1-5:A']);
   return { Tmax, Tmin, T0, steps };
 }
 function matAlpha(c) {
@@ -5709,85 +5725,237 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EC;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>/* js/uval.js */
+/* =====================================================================
+   ObciążeniaEC – IZOLACYJNOŚĆ CIEPLNA PRZEGRÓD (współczynnik U)
+   • U wg PN-EN ISO 6946:2017 – opory przejmowania R_si, R_se (tabl. 7), warstwy
+     jednorodne R = d/λ, warstwy niejednorodne (krokwie, belki z wypełnieniem) –
+     metoda łączona: R_T = (R'_T + R''_T)/2 (p. 6.7.2), warstwy poza szczeliną
+     wentylowaną pomijane, R_se = R_si (p. 6.9.4)
+   • wymagania U_C(max) – rozporządzenie w sprawie warunków technicznych, jakim
+     powinny odpowiadać budynki i ich usytuowanie (WT 2021), zał. 2, tabl. 1
+   λ – wartości obliczeniowe orientacyjne (PN-EN ISO 10456, literatura, karty
+   producentów); w projekcie przyjmij λ obliczeniowe wybranego wyrobu.
+   ===================================================================== */
+(function (root) {
+'use strict';
+const EC = root.EC;
+const { F, isNum, num } = EC;
+
+/* λ [W/(m·K)] – materiały liczone jako warstwa ciągła (γ·t) */
+const LAM = {
+  LC10: 0.35, LC12: 0.44, LC14: 0.53, LC16: 0.65, LC18: 0.80, LC20: 0.95, BET: 1.70, ZB: 2.30, ZBG: 2.50, BSP: 2.30, BCI: 2.50, BETS: 1.70, ZBS: 2.30, FIB: 2.00,
+  ZCEM: 1.00, ZCW: 0.82, ZWAP: 0.70, ZGIP: 0.50, JCEM: 1.00, JANH: 1.20, WYL: 1.00, BKER: 0.40, STYB: 0.20, BPIA: 0.20, BKOM: 0.20,
+  CPEL: 0.77, CKLI: 1.05, CDZI: 0.62, CKRA: 0.56, PCER: 0.30, PCEP: 0.08, SPEL: 0.90, SDRA: 0.56, BBET: 1.30, PSZA: 1.50, PKER: 0.36,
+  BK400: 0.11, BK500: 0.13, BK600: 0.16, BK700: 0.19, BGIP: 0.35, LUKS: 0.80, MKAM: 2.00, MCIO: 2.80,
+  STAL: 50, STNR: 17, ZEL: 50, ZELK: 50, ALU: 160, CU: 380, MOS: 120, BRA: 65, PB: 35, ZN: 110,
+  C14: 0.13, C16: 0.13, C18: 0.13, C22: 0.13, C24: 0.13, C27: 0.13, C30: 0.13, C35: 0.13, C40: 0.13, D30: 0.18, D35: 0.18, D40: 0.18, D50: 0.18, D60: 0.18, D70: 0.18,
+  GL24h: 0.13, GL28h: 0.13, GL32h: 0.13, GL36h: 0.13, GL24c: 0.13, GL28c: 0.13, GL32c: 0.13, GL36c: 0.13, CLT: 0.13, LVL: 0.13, SKLI: 0.13, SKLB: 0.17, PSTO: 0.14,
+  OSB: 0.13, WIOR: 0.14, WIOC: 0.23, HDF: 0.20, MDF: 0.14, PPOR: 0.05, SOSW: 0.16,
+  GRAN: 2.80, BAZ: 3.50, TACH: 3.50, LAWA: 1.60, PIAS: 2.30, WAPZ: 2.30, WAPI: 1.40, MARM: 3.50, TRAW: 1.70, DOLO: 2.30, LUPK: 2.20, GNEJ: 3.50, TUF: 1.10,
+  TCEM: 1.00, TCW: 0.82, TWAP: 0.70, TGIP: 0.40, TCIE: 0.70, TLEK: 0.13, TGLI: 0.70, KLEJ: 0.80,
+  GRES: 1.30, TERA: 1.30, KLIN: 1.05, KAMP: 2.80, LAST: 1.30, PARK: 0.18, DESK: 0.13, PANL: 0.17, PANW: 0.25, WPC: 0.30, PCV: 0.25, LINO: 0.17, GUMA: 0.17, DYWA: 0.06, ZYWI: 0.20, PODK: 0.04, KORK: 0.065,
+  EPS: 0.038, EPSG: 0.045, XPS: 0.035, PIR: 0.023, PURN: 0.035, WMD: 0.040, WMF: 0.036, WML: 0.041, WMM: 0.037, WSZ: 0.035, SZPI: 0.045, KERA: 0.10, PERL: 0.055, VERM: 0.07, CELU: 0.040, WLDR: 0.045, KORI: 0.045,
+  PAPA: 0.20, LEPI: 0.17, BITU: 0.17, EPDM: 0.25, MPVC: 0.16, FPE: 0.35, MPOL: 0.20,
+  GK: 0.25, GKF: 0.25, GW: 0.32, CW: 0.35, MGO: 0.40, HPL: 0.30, SZK: 1.00, PMMA: 0.20, PC: 0.20,
+  PSU: 2.0, PWI: 2.0, PNA: 2.0, ZWIR: 2.0, ZWNA: 2.0, TLUC: 2.0, MKLS: 2.0, ZUZ: 0.70, RUM: 2.0, GLIN: 1.5, GLWI: 1.5, TORF: 0.80, SUBS: 1.0, ZIEM: 1.5, PCP: 1.0,
+  ASF: 0.70, ASFL: 0.70, ASFW: 0.70, KOST: 1.70, KGRA: 2.80, WODA: 0.60, LOD: 2.20
+};
+/* elementy „na m²”: [R [m²K/W] (null – brak danych), typowa grubość h [cm], pominięcie w U:
+   1 – warstwa poza szczeliną wentylowaną (pomijana, R_se = R_si), 2 – pomijana (instalacje, świetliki, balast) */
+const AR = {
+  KUBE: [0, 0], GEOW: [0, 0], PCKO: [0.33, 1.6],
+  BLDA: [0, 0, 1], BRAB: [0, 0, 1], T35: [0, 0, 1], T135: [0, 0], DCER: [0, 0, 1], DBET: [0, 0, 1], DKAR: [0, 0, 1], DKAL: [0, 0, 1], GONT: [0, 0, 1], GOND: [0, 0, 1],
+  LUPP: [0, 0, 1], FALI: [0, 0, 1], STRZ: [null, 30], LATY: [0, 0, 1], MEMB: [0, 0], PWPI: [4.35, 10], PWMW: [2.38, 10],
+  SWPC: [0, 0, 2], SWSZ: [0, 0, 2], PV: [0, 0, 2], PVB: [0, 0, 2], DZE: [0, 0, 2], DZI: [0, 0, 2], BALZ: [0, 0, 2],
+  TER4: [0.23, 24], TER6: [0.26, 30], TER8: [0.29, 34], FERT: [0.21, 23], ACKE: [0.22, 22], PK24: [0.18, 24],
+  HC20: [0.17, 20], HC26: [0.20, 26.5], HC32: [0.22, 32], HC40: [0.25, 40], HC50: [0.28, 50], BKST: [1.20, 24], BLTR: [0, 0],
+  SGK1: [1.30, 10], SGK2: [1.45, 12.5], SGIP: [0.23, 8], SSZK: [null, 0], OKN3: [null, 0], OKN2: [null, 0], FSLR: [null, 0], DRZW: [null, 0],
+  SGK: [0.05, 0], SGKE: [0.10, 0], SKAS: [0.20, 0], INST: [0, 0, 2], INSU: [0, 0, 2], SPRK: [0, 0, 2], ETIC: [null, 0], ELEW: [0, 0, 1], ELKA: [0, 0, 1], USRA: [null, 0]
+};
+const thOf = k => { const a = AR[k]; return { lam: LAM[k], R: a ? (a[0] === null ? undefined : a[0]) : undefined, h: a ? a[1] : 0, vent: a ? (a[2] || 0) : 0 }; };
+
+/* rodzaje przegród: opory przejmowania (PN-EN ISO 6946, tabl. 7) i U_C(max) [W/(m²K)] dla t_i ≥ 16 / 8–16 / < 8 °C */
+const UK = {
+  scz: { n: 'Ściana zewnętrzna', dir: 'poziomy', rsi: 0.13, rse: 0.04, u: [0.20, 0.45, 0.90], poz: '1' },
+  scg: { n: 'Ściana przy gruncie (ogrzewana kondygnacja podziemna)', dir: 'poziomy', rsi: 0.13, rse: 0, u: [0.20, 0.45, 0.90], poz: '1', note: 'U przegrody bez gruntu (R<sub>se</sub> = 0) – po stronie bezpiecznej; dokładnie wg PN-EN ISO 13370.' },
+  scw: { n: 'Ściana wewnętrzna – Δt<sub>i</sub> ≥ 8 °C lub oddzielająca pomieszczenie ogrzewane od nieogrzewanego, klatki schodowej, korytarza', dir: 'poziomy', rsi: 0.13, rse: 0.13, u: [1.00, 1.00, 1.00], poz: '2' },
+  dach: { n: 'Dach, stropodach', dir: 'w górę', rsi: 0.10, rse: 0.04, u: [0.15, 0.30, 0.70], poz: '5' },
+  pdd: { n: 'Strop pod nieogrzewanym poddaszem', dir: 'w górę', rsi: 0.10, rse: 0.10, u: [0.15, 0.30, 0.70], poz: '5' },
+  prz: { n: 'Strop nad przejazdem (nad powietrzem zewnętrznym)', dir: 'w dół', rsi: 0.17, rse: 0.04, u: [0.15, 0.30, 0.70], poz: '5' },
+  pg: { n: 'Podłoga na gruncie', dir: 'w dół', rsi: 0.17, rse: 0, u: [0.30, 1.20, 1.50], poz: '6', note: 'U warstw podłogi bez gruntu (R<sub>se</sub> = 0) – po stronie bezpiecznej; dokładnie wg PN-EN ISO 13370.' },
+  snp: { n: 'Strop nad pomieszczeniem nieogrzewanym lub zamkniętą przestrzenią podpodłogową', dir: 'w dół', rsi: 0.17, rse: 0.17, u: [0.25, 0.30, 1.00], poz: '7' },
+  smk: { n: 'Strop międzykondygnacyjny lub nad ogrzewaną kondygnacją podziemną – Δt<sub>i</sub> ≥ 8 °C', dir: 'w górę', rsi: 0.10, rse: 0.10, u: [1.00, 1.00, 1.00], poz: '8' },
+  bw: { n: 'Bez wymagań (przegroda wewnętrzna przy Δt<sub>i</sub> < 8 °C, nieogrzewana kondygnacja podziemna, element nieoddzielający stref)', dir: 'poziomy', rsi: 0.13, rse: 0.13, u: null, poz: '' }
+};
+const UK_LIST = [['', '— wybierz rodzaj przegrody —']].concat(Object.entries(UK).map(([k, v]) => [k, v.n.replace(/<[^>]+>/g, '')]));
+const tiCls = ti => (ti >= 16 ? 0 : ti >= 8 ? 1 : 2);
+const TI_TXT = ['t<sub>i</sub> ≥ 16 °C', '8 °C ≤ t<sub>i</sub> < 16 °C', 't<sub>i</sub> < 8 °C'];
+/* U zaokrąglone do 2 cyfr znaczących (PN-EN ISO 6946, p. 6.7.1 / 9) */
+const sig2 = v => Number(v.toPrecision(2));
+
+/* obliczenie U przegrody warstwowej p (uk – rodzaj, uti – t_i, udU – poprawka ΔU) */
+function uCalc(p, user) {
+  const K = UK[p.uk] || null, ti = isNum(p.uti) ? p.uti : 20;
+  const r = { kind: p.uk || '', K, ti, rows: [], steps: [], warn: [], miss: [], ok: null, U: NaN, Umax: null };
+  const rsi = K ? K.rsi : 0.13;
+  let rse = K ? K.rse : 0.13, vented = false;
+  (p.layers || []).forEach((L, i) => {
+    const m = EC.matOf(L.m, user), th = thOf(L.m), mode = EC.layerMode(L, user);
+    const vx = L.vx === '1' ? 2 : L.vx === '0' ? 0 : th.vent;
+    const row = { i, L, n: L.nm || m.n, mode };
+    if (vx) {
+      if (vx === 1) vented = true;
+      row.skip = vx === 1 ? 'poza szczeliną wentylowaną – pomijana' : 'pomijana w obliczeniu U';
+      r.rows.push(row); return;
+    }
+    if (mode === 'v') {
+      const lam = isNum(L.lam) && L.lam > 0 ? L.lam : th.lam, d = num(L.t, 0) / 100;
+      Object.assign(row, { d, lam });
+      if (!isNum(lam)) r.miss.push(i + 1); else row.R = d / lam;
+    } else if (mode === 'a') {
+      const R = isNum(L.Ru) && L.Ru >= 0 ? L.Ru : th.R;
+      Object.assign(row, { d: num(L.t, 0) / 100, R });
+      if (!isNum(R)) r.miss.push(i + 1);
+    } else {
+      const d = num(L.h, 0) / 100, f = Math.min(Math.max(num(L.b, 0) / Math.max(num(L.a, 0), 1e-9), 0), 1);
+      const la = isNum(L.lam) && L.lam > 0 ? L.lam : th.lam;
+      let lb, fill;
+      if (L.fm) { const tf = thOf(L.fm); lb = isNum(L.lamf) && L.lamf > 0 ? L.lamf : tf.lam; fill = EC.matOf(L.fm, user).n; }
+      else { lb = d > 0 ? d / 0.16 : NaN; fill = 'pustka powietrzna niewentylowana (R ≈ 0,16)'; }
+      Object.assign(row, { d, f, lam: la, lamb: lb, fill, inh: true });
+      if (!isNum(la) || !isNum(lb) || lb <= 0) r.miss.push(i + 1);
+      else { row.Ra = d / la; row.Rb = d / lb; row.lamEq = f * la + (1 - f) * lb; row.R = d / row.lamEq; }
+    }
+    r.rows.push(row);
+  });
+  if (vented) rse = rsi;
+  r.rsi = rsi; r.rse = rse;
+  if (r.miss.length) { r.warn.push('Brak współczynnika λ (lub oporu R) dla warstw nr ' + r.miss.join(', ') + ' – uzupełnij w edytorze warstwy, aby obliczyć U.'); return r; }
+  const use = r.rows.filter(x => !x.skip);
+  const Rlow = rsi + rse + use.reduce((s, x) => s + x.R, 0);
+  const inh = use.filter(x => x.inh);
+  let Rup = Rlow;
+  if (inh.length) {
+    const hom = use.filter(x => !x.inh).reduce((s, x) => s + x.R, 0);
+    let paths = [{ f: 1, R: rsi + rse + hom }];
+    inh.forEach(x => { paths = paths.flatMap(q => [{ f: q.f * x.f, R: q.R + x.Ra }, { f: q.f * (1 - x.f), R: q.R + x.Rb }]).filter(q => q.f > 1e-12); });
+    Rup = 1 / paths.reduce((s, q) => s + q.f / q.R, 0);
+  }
+  const RT = inh.length ? (Rup + Rlow) / 2 : Rlow;
+  const dU = num(p.udU, 0), U0 = 1 / RT, U = U0 + dU;
+  Object.assign(r, { Rup, Rlow, RT, U0, dU, U, Ur: sig2(U) });
+  /* tok obliczeń */
+  r.steps.push(['R<sub>si</sub> = ' + F(rsi, 2) + ' m²K/W, R<sub>se</sub> = ' + F(rse, 2) + ' m²K/W' + (K ? ' – strumień ciepła ' + K.dir : '') + (vented ? ' (szczelina wentylowana: warstwy zewnętrzne pominięte, R<sub>se</sub> = R<sub>si</sub>)' : ''), 'PN-EN ISO 6946, tabl. 7, p. 6.9.4', 'ISO6946']);
+  use.forEach(x => {
+    if (x.inh) r.steps.push([`${x.i + 1}. ${x.n}: warstwa niejednorodna d = ${F(x.d, 3)} m – elementy f = b/a = ${F(x.f, 3)}, λ<sub>a</sub> = ${F(x.lam, 3)}; wypełnienie (${x.fill}) λ<sub>b</sub> = ${F(x.lamb, 3)}; λ'' = f·λ<sub>a</sub> + (1 − f)·λ<sub>b</sub> = ${F(x.lamEq, 4)} → R'' = ${F(x.R, 3)} m²K/W`, 'PN-EN ISO 6946, 6.7.2.3', 'ISO6946']);
+    else if (x.mode === 'v') r.steps.push([`${x.i + 1}. ${x.n}: R = d/λ = ${F(x.d, 3)}/${F(x.lam, 3)} = ${F(x.R, 3)} m²K/W`, '', '']);
+    else r.steps.push([`${x.i + 1}. ${x.n}: R = ${F(x.R, 3)} m²K/W (opór elementu)`, '', '']);
+  });
+  if (inh.length) {
+    r.steps.push(["R'<sub>T</sub> (górna granica – równoległe ścieżki przepływu) = " + F(Rup, 3) + " m²K/W; R''<sub>T</sub> (dolna granica – płaszczyzny izotermiczne) = " + F(Rlow, 3) + ' m²K/W', 'PN-EN ISO 6946, 6.7.2.2–6.7.2.3', 'ISO6946']);
+    r.steps.push(["R<sub>T</sub> = (R'<sub>T</sub> + R''<sub>T</sub>)/2 = " + F(RT, 3) + ' m²K/W; maks. błąd względny e = ' + F((Rup - Rlow) / (2 * RT) * 100, 1) + ' %', 'PN-EN ISO 6946, 6.7.2.1, 6.7.2.5', 'ISO6946']);
+  } else r.steps.push(['R<sub>T</sub> = R<sub>si</sub> + ΣR<sub>i</sub> + R<sub>se</sub> = ' + F(RT, 3) + ' m²K/W', 'PN-EN ISO 6946, 6.7.1', 'ISO6946']);
+  r.steps.push(['U = 1/R<sub>T</sub>' + (dU ? ' + ΔU' : '') + ' = 1/' + F(RT, 3) + (dU ? ' + ' + F(dU, 3) : '') + ' = ' + F(U, 3) + ' ≈ ' + F(r.Ur, 2) + ' W/(m²K)', 'PN-EN ISO 6946, 6.7, zał. F', 'ISO6946']);
+  if (K && K.u) {
+    r.Umax = K.u[tiCls(ti)];
+    r.ok = r.Ur <= r.Umax + 1e-9;
+    r.steps.push(['U<sub>c</sub> = ' + F(r.Ur, 2) + (r.ok ? ' ≤ ' : ' > ') + 'U<sub>c(max)</sub> = ' + F(r.Umax, 2) + ' W/(m²K) – ' + K.n + ', ' + TI_TXT[tiCls(ti)] + (r.ok ? ' – warunek spełniony' : ' – warunek NIESPEŁNIONY'), 'WT 2021, zał. 2, tabl. 1, poz. ' + K.poz, 'WT:U']);
+  }
+  if (K && K.note) r.warn.push(K.note.replace(/<[^>]+>/g, ''));
+  if (inh.length && (Rup - Rlow) / (2 * RT) > 0.2) r.warn.push('Maksymalny błąd względny metody łączonej przekracza 20 % – zalecane obliczenie numeryczne (PN-EN ISO 10211).');
+  return r;
+}
+Object.assign(EC, { uCalc, UK, UK_LIST, thOf, U_LAM: LAM });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>/* js/przegrody.js */
 /* =====================================================================
    ObciążeniaEC – GENERATOR PRZEGRÓD
    Katalog typowych przegród z przykładowymi (klasycznymi) układami warstw – od góry (strona zewnętrzna / wierzch)
    do dołu (strona wewnętrzna / spód). Materiały z bazy programu; grubości typowe, do zmiany po wstawieniu.
-   Warstwa: [klucz materiału, grubość t [cm] albo '@param', opis] – dla materiałów „na m²” grubość pomijana;
-   elementy w rozstawie (krokwie, legary, belki): ['@rib', materiał, b, h, a [cm], opis].
+   Warstwa: [klucz materiału lub '@param', grubość t [cm] albo '@param', opis, {dodatkowe pola}] – dla materiałów
+   „na m²” grubość 0 = typowa z bazy (np. strop Teriva 24 cm);
+   elementy w rozstawie (krokwie, legary, belki): ['@rib', materiał, b, h, a [cm], opis, materiał wypełnienia].
+   Parametr wyboru: [etykieta, wartość domyślna, 'sel', [[wartość, opis], …]].
+   u – rodzaj przegrody do sprawdzenia U (EC.UK), tin – temperatura wewnętrzna t_i [°C] (domyślnie 20).
    ===================================================================== */
 (function (root) {
 'use strict';
 const PG_GROUPS = { strop: 'Stropy', dach: 'Dachy skośne', plaski: 'Stropodachy i dachy płaskie', sciana: 'Ściany', inne: 'Balkony, schody, podłogi' };
 const P_T = (n, v) => ['grubość płyty ' + n, v, 'cm'], P_I = (n, v) => ['grubość ' + n, v, 'cm'], P_A = v => ['kąt nachylenia', v, '°'];
+const SYS_GZ = [['TER4', 'Teriva 4,0/1 – h = 24 cm'], ['TER6', 'Teriva 6,0 – h = 30 cm'], ['TER8', 'Teriva 8,0 – h = 34 cm'], ['FERT', 'Fert-45 – h = 23 cm'], ['ACKE', 'Ackermana – h = 22 cm']];
+const SYS_HC = [['PK24', 'płyta kanałowa PK – h = 24 cm'], ['HC20', 'HC 200 – h = 20 cm'], ['HC26', 'HC 265 – h = 26,5 cm'], ['HC32', 'HC 320 – h = 32 cm'], ['HC40', 'HC 400 – h = 40 cm'], ['HC50', 'HC 500 – h = 50 cm']];
+/* ETICS rozpisany na warstwy (do obliczenia U): tynk, izolacja, klej */
+const ETICS = (mat, nm) => [['TCIE', 0.5, 'tynk cienkowarstwowy na siatce z klejem'], [mat, '@ti', nm], ['KLEJ', 0.5, 'zaprawa klejowa']];
 const PG = [
   /* ---------------- stropy ---------------- */
-  { k: 'zbPanel', g: 'strop', n: 'Strop żelbetowy – mieszkanie, panele', d: 'płyta monolityczna, podłoga pływająca z panelami, tynk gipsowy', P: { t: P_T('żelbetowej', 20), ti: P_I('styropianu akustycznego', 4) },
+  { k: 'zbPanel', u: 'bw', g: 'strop', n: 'Strop żelbetowy – mieszkanie, panele', d: 'płyta monolityczna, podłoga pływająca z panelami, tynk gipsowy', P: { t: P_T('żelbetowej', 20), ti: P_I('styropianu akustycznego', 4) },
     L: [['PANL', 0.8, 'panele podłogowe'], ['PODK', 0.3, 'podkład pod panele'], ['JCEM', 5, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', '@ti', 'styropian akustyczny'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'zbPlytki', g: 'strop', n: 'Strop żelbetowy – łazienka / korytarz, płytki', d: 'płytki gresowe na kleju, hydroizolacja podpłytkowa, podłoga pływająca', P: { t: P_T('żelbetowej', 20), ti: P_I('styropianu akustycznego', 4) },
+  { k: 'zbPlytki', u: 'bw', g: 'strop', n: 'Strop żelbetowy – łazienka / korytarz, płytki', d: 'płytki gresowe na kleju, hydroizolacja podpłytkowa, podłoga pływająca', P: { t: P_T('żelbetowej', 20), ti: P_I('styropianu akustycznego', 4) },
     L: [['GRES', 1, 'płytki gresowe'], ['KLEJ', 0.5, 'klej do płytek'], ['MPOL', 0.3, 'hydroizolacja podpłytkowa'], ['JCEM', 5, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', '@ti', 'styropian akustyczny'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'teriva', g: 'strop', n: 'Strop gęstożebrowy Teriva 4,0/1', d: 'strop prefabrykowany z nadbetonem, podłoga pływająca, tynk cementowo-wapienny', P: { ti: P_I('styropianu', 5) },
-    L: [['PANL', 0.8, 'panele podłogowe'], ['PODK', 0.3, 'podkład'], ['JCEM', 5, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', '@ti', 'styropian'], ['TER4', 0, 'strop Teriva 4,0/1 z nadbetonem'], ['TCW', 1.5, 'tynk cementowo-wapienny']] },
-  { k: 'hc', g: 'strop', n: 'Strop z płyt kanałowych HC 265 – biuro', d: 'płyty sprężone, wylewka, sufit podwieszany z instalacjami', P: { ti: P_I('styropianu', 3) },
-    L: [['PCV', 0.3, 'wykładzina'], ['WYL', 0.5, 'wylewka samopoziomująca'], ['JCEM', 5, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', '@ti', 'styropian akustyczny'], ['HC26', 0, 'płyty kanałowe HC 265 z zalaniem styków'], ['INSU', 0, 'instalacje + sufit podwieszany']] },
-  { k: 'drewn', g: 'strop', n: 'Strop drewniany belkowy', d: 'belki C24 co 60 cm, deski na OSB, wełna między belkami, sufit g-k', P: { h: ['wysokość belek', 22, 'cm'], ti: P_I('wełny między belkami', 15) },
-    L: [['DESK', 2.8, 'deski podłogowe'], ['OSB', 2.2, 'płyta OSB'], ['@rib', 'C24', 8, '@h', 60, 'belki stropowe C24'], ['WMM', '@ti', 'wełna mineralna (między belkami)'], ['SGK', 0, 'sufit g-k na ruszcie']] },
-  { k: 'garaz', g: 'strop', n: 'Strop nad garażem / piwnicą nieogrzewaną', d: 'ocieplenie od spodu wełną, tynk cienkowarstwowy', P: { t: P_T('żelbetowej', 22), ti: P_I('wełny od spodu', 15) },
+  { k: 'teriva', u: 'bw', g: 'strop', n: 'Strop gęstożebrowy (Teriva, Fert, Ackermana)', d: 'strop prefabrykowany z nadbetonem – wysokość konstrukcyjna wg systemu, podłoga pływająca, tynk cementowo-wapienny', P: { sys: ['rodzaj stropu', 'TER4', 'sel', SYS_GZ], ti: P_I('styropianu', 5) },
+    L: [['PANL', 0.8, 'panele podłogowe'], ['PODK', 0.3, 'podkład'], ['JCEM', 5, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', '@ti', 'styropian'], ['@sys', 0, 'strop gęstożebrowy z nadbetonem'], ['TCW', 1.5, 'tynk cementowo-wapienny']] },
+  { k: 'hc', u: 'bw', g: 'strop', n: 'Strop z płyt kanałowych (PK, HC) – biuro', d: 'płyty kanałowe z zalaniem styków – grubość wg typu, wylewka, sufit podwieszany z instalacjami', P: { sys: ['rodzaj płyt', 'HC26', 'sel', SYS_HC], ti: P_I('styropianu', 3) },
+    L: [['PCV', 0.3, 'wykładzina'], ['WYL', 0.5, 'wylewka samopoziomująca'], ['JCEM', 5, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', '@ti', 'styropian akustyczny'], ['@sys', 0, 'płyty kanałowe z zalaniem styków'], ['INSU', 0, 'instalacje + sufit podwieszany']] },
+  { k: 'drewn', u: 'bw', g: 'strop', n: 'Strop drewniany belkowy', d: 'belki C24 co 60 cm wypełnione wełną, deski na OSB, sufit g-k', P: { h: ['wysokość belek', 22, 'cm'] },
+    L: [['DESK', 2.8, 'deski podłogowe'], ['OSB', 2.2, 'płyta OSB'], ['@rib', 'C24', 8, '@h', 60, 'belki stropowe C24 z wełną między', 'WMM'], ['SGK', 0, 'sufit g-k na ruszcie']] },
+  { k: 'garaz', u: 'snp', g: 'strop', n: 'Strop nad garażem / piwnicą nieogrzewaną', d: 'ocieplenie od spodu wełną, tynk cienkowarstwowy', P: { t: P_T('żelbetowej', 22), ti: P_I('wełny od spodu', 15) },
     L: [['GRES', 1, 'płytki'], ['KLEJ', 0.5, 'klej'], ['JCEM', 6, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', 5, 'styropian'], ['ZB', '@t', 'płyta żelbetowa'], ['WMF', '@ti', 'wełna mineralna od spodu'], ['TCIE', 0.5, 'tynk cienkowarstwowy']] },
-  { k: 'poddasze', g: 'strop', n: 'Strop pod nieużytkowym poddaszem', d: 'wełna ułożona na stropie, paroizolacja', P: { t: P_T('żelbetowej', 15), ti: P_I('wełny', 25) },
+  { k: 'poddasze', u: 'pdd', g: 'strop', n: 'Strop pod nieużytkowym poddaszem', d: 'wełna ułożona na stropie, paroizolacja', P: { t: P_T('żelbetowej', 15), ti: P_I('wełny', 25) },
     L: [['WMM', '@ti', 'wełna mineralna'], ['FPE', 0.02, 'paroizolacja'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'stalBlacha', g: 'strop', n: 'Strop zespolony na belkach stalowych', d: 'blacha trapezowa jako szalunek tracony, nadbeton (średnio), posadzka', P: { t: ['nadbeton – grubość średnia', 10, 'cm'] },
+  { k: 'stalBlacha', u: 'bw', g: 'strop', n: 'Strop zespolony na belkach stalowych', d: 'blacha trapezowa jako szalunek tracony, nadbeton (średnio), posadzka', P: { t: ['nadbeton – grubość średnia', 10, 'cm'] },
     L: [['ZYWI', 0.3, 'posadzka żywiczna'], ['JCEM', 5, 'jastrych'], ['ZB', '@t', 'nadbeton na blasze'], ['BLTR', 0, 'blacha trapezowa stropowa'], ['INST', 0, 'instalacje podwieszone']] },
   /* ---------------- dachy skośne ---------------- */
-  { k: 'dachowka', g: 'dach', n: 'Dach – dachówka ceramiczna, poddasze użytkowe', d: 'krokwie C24 8×18 co 90 cm, wełna między i pod krokwiami, sufit g-k', P: { a: P_A(35), h: ['wysokość krokwi', 18, 'cm'], ti: P_I('wełny', 25) },
-    L: [['DCER', 0, 'dachówka ceramiczna'], ['LATY', 0, 'łaty i kontrłaty'], ['MEMB', 0, 'membrana wstępnego krycia'], ['@rib', 'C24', 8, '@h', 90, 'krokwie C24'], ['WMM', '@ti', 'wełna mineralna'], ['FPE', 0.02, 'paroizolacja'], ['SGK', 0, 'płyty g-k na ruszcie']] },
-  { k: 'blachodach', g: 'dach', n: 'Dach – blachodachówka, poddasze użytkowe', d: 'pokrycie lekkie, krokwie C24, wełna, sufit g-k', P: { a: P_A(35), h: ['wysokość krokwi', 18, 'cm'], ti: P_I('wełny', 25) },
-    L: [['BLDA', 0, 'blachodachówka'], ['LATY', 0, 'łaty i kontrłaty'], ['MEMB', 0, 'membrana wstępnego krycia'], ['@rib', 'C24', 8, '@h', 90, 'krokwie C24'], ['WMM', '@ti', 'wełna mineralna'], ['FPE', 0.02, 'paroizolacja'], ['SGK', 0, 'płyty g-k na ruszcie']] },
-  { k: 'karpiowka', g: 'dach', n: 'Dach – karpiówka w koronkę', d: 'pokrycie ciężkie, strome, krokwie 10×20', P: { a: P_A(45), h: ['wysokość krokwi', 20, 'cm'], ti: P_I('wełny', 25) },
-    L: [['DKAR', 0, 'dachówka karpiówka (koronka)'], ['LATY', 0, 'łaty i kontrłaty'], ['MEMB', 0, 'membrana'], ['@rib', 'C24', 10, '@h', 90, 'krokwie C24'], ['WMM', '@ti', 'wełna mineralna'], ['FPE', 0.02, 'paroizolacja'], ['SGK', 0, 'płyty g-k na ruszcie']] },
-  { k: 'gont', g: 'dach', n: 'Dach – gont bitumiczny na deskowaniu OSB', d: 'pełne deskowanie OSB 22 mm, krokwie C24', P: { a: P_A(30), h: ['wysokość krokwi', 18, 'cm'], ti: P_I('wełny', 25) },
-    L: [['GONT', 0, 'gont bitumiczny z podkładem'], ['OSB', 2.2, 'płyta OSB'], ['@rib', 'C24', 8, '@h', 90, 'krokwie C24'], ['WMM', '@ti', 'wełna mineralna'], ['FPE', 0.02, 'paroizolacja'], ['SGK', 0, 'płyty g-k na ruszcie']] },
-  { k: 'dachNieocieplony', g: 'dach', n: 'Dach – dachówka cementowa, poddasze nieużytkowe', d: 'bez ocieplenia połaci (ocieplony strop poddasza)', P: { a: P_A(40), h: ['wysokość krokwi', 16, 'cm'] },
+  { k: 'dachowka', u: 'dach', g: 'dach', n: 'Dach – dachówka ceramiczna, poddasze użytkowe', d: 'krokwie C24 8×18 co 90 cm, wełna między i pod krokwiami, sufit g-k', P: { a: P_A(35), h: ['wysokość krokwi', 18, 'cm'], ti: P_I('wełny pod krokwiami', 10) },
+    L: [['DCER', 0, 'dachówka ceramiczna'], ['LATY', 0, 'łaty i kontrłaty (szczelina wentylowana)'], ['MEMB', 0, 'membrana wstępnego krycia'], ['@rib', 'C24', 8, '@h', 90, 'krokwie C24 z wełną między', 'WMM'], ['WMM', '@ti', 'wełna mineralna pod krokwiami'], ['FPE', 0.02, 'paroizolacja'], ['SGK', 0, 'płyty g-k na ruszcie']] },
+  { k: 'blachodach', u: 'dach', g: 'dach', n: 'Dach – blachodachówka, poddasze użytkowe', d: 'pokrycie lekkie, krokwie C24 z wełną między, wełna pod krokwiami, sufit g-k', P: { a: P_A(35), h: ['wysokość krokwi', 18, 'cm'], ti: P_I('wełny pod krokwiami', 10) },
+    L: [['BLDA', 0, 'blachodachówka'], ['LATY', 0, 'łaty i kontrłaty (szczelina wentylowana)'], ['MEMB', 0, 'membrana wstępnego krycia'], ['@rib', 'C24', 8, '@h', 90, 'krokwie C24 z wełną między', 'WMM'], ['WMM', '@ti', 'wełna mineralna pod krokwiami'], ['FPE', 0.02, 'paroizolacja'], ['SGK', 0, 'płyty g-k na ruszcie']] },
+  { k: 'karpiowka', u: 'dach', g: 'dach', n: 'Dach – karpiówka w koronkę', d: 'pokrycie ciężkie, strome, krokwie 10×20 z wełną między i pod', P: { a: P_A(45), h: ['wysokość krokwi', 20, 'cm'], ti: P_I('wełny pod krokwiami', 10) },
+    L: [['DKAR', 0, 'dachówka karpiówka (koronka)'], ['LATY', 0, 'łaty i kontrłaty (szczelina wentylowana)'], ['MEMB', 0, 'membrana'], ['@rib', 'C24', 10, '@h', 90, 'krokwie C24 z wełną między', 'WMM'], ['WMM', '@ti', 'wełna mineralna pod krokwiami'], ['FPE', 0.02, 'paroizolacja'], ['SGK', 0, 'płyty g-k na ruszcie']] },
+  { k: 'gont', u: 'dach', g: 'dach', n: 'Dach – gont bitumiczny na deskowaniu OSB', d: 'pełne deskowanie OSB 22 mm na kontrłatach (szczelina wentylowana), krokwie C24 z wełną między', P: { a: P_A(30), h: ['wysokość krokwi', 18, 'cm'], ti: P_I('wełny pod krokwiami', 10) },
+    L: [['GONT', 0, 'gont bitumiczny z podkładem'], ['OSB', 2.2, 'płyta OSB (nad szczeliną wentylowaną)', { vx: '1' }], ['LATY', 0, 'kontrłaty (szczelina wentylowana)'], ['MEMB', 0, 'membrana wstępnego krycia'], ['@rib', 'C24', 8, '@h', 90, 'krokwie C24 z wełną między', 'WMM'], ['WMM', '@ti', 'wełna mineralna pod krokwiami'], ['FPE', 0.02, 'paroizolacja'], ['SGK', 0, 'płyty g-k na ruszcie']] },
+  { k: 'dachNieocieplony', u: 'bw', g: 'dach', n: 'Dach – dachówka cementowa, poddasze nieużytkowe', d: 'bez ocieplenia połaci (ocieplony strop poddasza)', P: { a: P_A(40), h: ['wysokość krokwi', 16, 'cm'] },
     L: [['DBET', 0, 'dachówka cementowa'], ['LATY', 0, 'łaty i kontrłaty'], ['MEMB', 0, 'membrana'], ['@rib', 'C24', 8, '@h', 90, 'krokwie C24']] },
   /* ---------------- stropodachy, dachy płaskie ---------------- */
-  { k: 'stropodach', g: 'plaski', n: 'Stropodach pełny – papa termozgrzewalna', d: 'układ tradycyjny: papa 2×, styropian dachowy, warstwa spadkowa, paroizolacja', P: { t: P_T('żelbetowej', 20), ti: P_I('styropianu dachowego', 20) },
+  { k: 'stropodach', u: 'dach', g: 'plaski', n: 'Stropodach pełny – papa termozgrzewalna', d: 'układ tradycyjny: papa 2×, styropian dachowy, warstwa spadkowa, paroizolacja', P: { t: P_T('żelbetowej', 20), ti: P_I('styropianu dachowego', 25) },
     L: [['PAPA', 1, 'papa termozgrzewalna 2×'], ['EPS', '@ti', 'styropian dachowy EPS 100'], ['FPE', 0.02, 'paroizolacja'], ['BKER', 6, 'keramzytobeton spadkowy (średnio)'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'odwrocony', g: 'plaski', n: 'Stropodach odwrócony z balastem żwirowym', d: 'XPS na hydroizolacji, geowłóknina, żwir 5 cm', P: { t: P_T('żelbetowej', 20), ti: P_I('XPS', 20) },
+  { k: 'odwrocony', u: 'dach', g: 'plaski', n: 'Stropodach odwrócony z balastem żwirowym', d: 'XPS na hydroizolacji, geowłóknina, żwir 5 cm (poprawka ΔU<sub>r</sub> na opady – wpisz ΔU)', P: { t: P_T('żelbetowej', 20), ti: P_I('XPS', 25) },
     L: [['BALZ', 0, 'balast żwirowy 5 cm'], ['GEOW', 0, 'geowłóknina'], ['XPS', '@ti', 'polistyren ekstrudowany XPS'], ['PAPA', 1, 'hydroizolacja – papa 2×'], ['BKER', 6, 'warstwa spadkowa (średnio)'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'zielony', g: 'plaski', n: 'Dach zielony ekstensywny', d: 'substrat 8–12 cm (nasycony), drenaż, papa antykorzenna', P: { t: P_T('żelbetowej', 22), ti: P_I('XPS', 20) },
+  { k: 'zielony', u: 'dach', g: 'plaski', n: 'Dach zielony ekstensywny', d: 'substrat 8–12 cm (nasycony), drenaż, papa antykorzenna', P: { t: P_T('żelbetowej', 22), ti: P_I('XPS', 25) },
     L: [['DZE', 0, 'dach zielony ekstensywny – substrat z roślinnością'], ['KUBE', 0, 'mata drenażowa'], ['GEOW', 0, 'geowłóknina'], ['XPS', '@ti', 'XPS'], ['PAPA', 1, 'papa antykorzenna 2×'], ['BKER', 6, 'warstwa spadkowa (średnio)'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'taras', g: 'plaski', n: 'Taras nad pomieszczeniem – płytki', d: 'płytki mrozoodporne, jastrych spadkowy, XPS, hydroizolacja', P: { t: P_T('żelbetowej', 20), ti: P_I('XPS', 15) },
+  { k: 'taras', u: 'dach', g: 'plaski', n: 'Taras nad pomieszczeniem – płytki', d: 'płytki mrozoodporne, jastrych spadkowy, XPS, hydroizolacja', P: { t: P_T('żelbetowej', 20), ti: P_I('XPS', 25) },
     L: [['GRES', 1, 'płytki mrozoodporne'], ['KLEJ', 0.5, 'klej elastyczny'], ['MPOL', 0.3, 'hydroizolacja podpłytkowa'], ['JCEM', 6, 'jastrych dociskowy (spadek)'], ['FPE', 0.02, 'folia poślizgowa'], ['XPS', '@ti', 'XPS'], ['PAPA', 1, 'papa 2×'], ['ZB', '@t', 'płyta żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'halaBlacha', g: 'plaski', n: 'Dach hali – blacha trapezowa ocieplona', d: 'membrana PVC, wełna dachowa twarda, paroizolacja, blacha nośna', P: { a: P_A(3), ti: P_I('wełny dachowej', 20) },
+  { k: 'halaBlacha', u: 'dach', tin: 12, g: 'plaski', n: 'Dach hali – blacha trapezowa ocieplona', d: 'membrana PVC, wełna dachowa twarda, paroizolacja, blacha nośna', P: { a: P_A(3), ti: P_I('wełny dachowej', 20) },
     L: [['MPVC', 0.15, 'membrana PVC'], ['WMD', '@ti', 'wełna mineralna dachowa'], ['FPE', 0.02, 'paroizolacja'], ['T135', 0, 'blacha trapezowa nośna'], ['INST', 0, 'instalacje podwieszone']] },
-  { k: 'halaPW', g: 'plaski', n: 'Dach hali – płyta warstwowa PIR', d: 'płyta warstwowa 100 mm na płatwiach (ciężar płatwi osobno)', P: { a: P_A(6) },
+  { k: 'halaPW', u: 'dach', tin: 12, g: 'plaski', n: 'Dach hali – płyta warstwowa PIR', d: 'płyta warstwowa 100 mm na płatwiach (ciężar płatwi osobno)', P: { a: P_A(6) },
     L: [['PWPI', 0, 'płyta warstwowa PIR 100 mm'], ['SWPC', 0, 'pasma świetlne – udział uśredniony']] },
   /* ---------------- ściany ---------------- */
-  { k: 'scPustak', g: 'sciana', n: 'Ściana zewnętrzna – pustak ceramiczny + ETICS', d: 'pustak szlifowany, ocieplenie styropianem w systemie ETICS, tynk gipsowy', P: { t: ['grubość muru', 25, 'cm'] },
-    L: [['ETIC', 0, 'ETICS (styropian + klej + siatka + tynk)'], ['PCER', '@t', 'pustak ceramiczny'], ['TGIP', 1.5, 'tynk gipsowy']] },
-  { k: 'scSilikat', g: 'sciana', n: 'Ściana zewnętrzna – silikat + ETICS', d: 'bloczki silikatowe pełne, ocieplenie wełną w systemie ETICS', P: { t: ['grubość muru', 18, 'cm'] },
-    L: [['ETIC', 0, 'ETICS (wełna + klej + siatka + tynk)'], ['SPEL', '@t', 'bloczki silikatowe pełne'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'scBK', g: 'sciana', n: 'Ściana zewnętrzna – beton komórkowy + ETICS', d: 'bloczki BK 600 na cienką spoinę', P: { t: ['grubość muru', 24, 'cm'] },
-    L: [['ETIC', 0, 'ETICS'], ['BK600', '@t', 'beton komórkowy 600'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'scTroj', g: 'sciana', n: 'Ściana trójwarstwowa z licem klinkierowym', d: 'klinkier 12, wełna, silikat 18 (warstwa nośna)', P: { t: ['grubość warstwy nośnej', 18, 'cm'], ti: P_I('wełny', 15) },
+  { k: 'scPustak', u: 'scz', g: 'sciana', n: 'Ściana zewnętrzna – pustak ceramiczny + ETICS', d: 'pustak szlifowany, ocieplenie styropianem w systemie ETICS, tynk gipsowy', P: { t: ['grubość muru', 25, 'cm'], ti: P_I('styropianu', 18) },
+    L: [...ETICS('EPS', 'styropian fasadowy (ETICS)'), ['PCER', '@t', 'pustak ceramiczny'], ['TGIP', 1.5, 'tynk gipsowy']] },
+  { k: 'scSilikat', u: 'scz', g: 'sciana', n: 'Ściana zewnętrzna – silikat + ETICS', d: 'bloczki silikatowe pełne, ocieplenie wełną w systemie ETICS', P: { t: ['grubość muru', 18, 'cm'], ti: P_I('wełny', 20) },
+    L: [...ETICS('WMF', 'wełna fasadowa (ETICS)'), ['SPEL', '@t', 'bloczki silikatowe pełne'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'scBK', u: 'scz', g: 'sciana', n: 'Ściana zewnętrzna – beton komórkowy + ETICS', d: 'bloczki BK 600 na cienką spoinę, ocieplenie styropianem', P: { t: ['grubość muru', 24, 'cm'], ti: P_I('styropianu', 15) },
+    L: [...ETICS('EPS', 'styropian fasadowy (ETICS)'), ['BK600', '@t', 'beton komórkowy 600'], ['TGIP', 1, 'tynk gipsowy']] },
+  { k: 'scTroj', u: 'scz', g: 'sciana', n: 'Ściana trójwarstwowa z licem klinkierowym', d: 'klinkier 12, wełna, silikat 18 (warstwa nośna)', P: { t: ['grubość warstwy nośnej', 18, 'cm'], ti: P_I('wełny', 18) },
     L: [['CKLI', 12, 'cegła klinkierowa (lico)'], ['WMF', '@ti', 'wełna mineralna'], ['SPEL', '@t', 'silikat (warstwa nośna)'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'scWent', g: 'sciana', n: 'Ściana żelbetowa z elewacją wentylowaną', d: 'płyty elewacyjne na ruszcie, wełna fasadowa', P: { t: ['grubość ściany', 20, 'cm'], ti: P_I('wełny', 15) },
+  { k: 'scWent', u: 'scz', g: 'sciana', n: 'Ściana żelbetowa z elewacją wentylowaną', d: 'płyty elewacyjne na ruszcie, wełna fasadowa (poprawka ΔU<sub>f</sub> na łączniki/wsporniki – wpisz ΔU)', P: { t: ['grubość ściany', 20, 'cm'], ti: P_I('wełny', 20) },
     L: [['ELEW', 0, 'elewacja wentylowana (płyty na ruszcie)'], ['WMF', '@ti', 'wełna fasadowa'], ['ZB', '@t', 'ściana żelbetowa'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'scWew', g: 'sciana', n: 'Ściana wewnętrzna nośna – silikat', d: 'tynk obustronny', P: { t: ['grubość muru', 18, 'cm'] },
+  { k: 'scWew', u: 'bw', g: 'sciana', n: 'Ściana wewnętrzna nośna – silikat', d: 'tynk obustronny', P: { t: ['grubość muru', 18, 'cm'] },
     L: [['TGIP', 1, 'tynk gipsowy'], ['SPEL', '@t', 'bloczki silikatowe'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'scDzBK', g: 'sciana', n: 'Ściana działowa – beton komórkowy', d: 'bloczki BK 600, tynk obustronny', P: { t: ['grubość ścianki', 12, 'cm'] },
+  { k: 'scDzBK', u: 'bw', g: 'sciana', n: 'Ściana działowa – beton komórkowy', d: 'bloczki BK 600, tynk obustronny', P: { t: ['grubość ścianki', 12, 'cm'] },
     L: [['TGIP', 1, 'tynk gipsowy'], ['BK600', '@t', 'beton komórkowy 600'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'scDzGK', g: 'sciana', n: 'Ścianka działowa g-k na profilach', d: 'jednowarstwowe opłytowanie, wełna', P: {},
+  { k: 'scDzGK', u: 'bw', g: 'sciana', n: 'Ścianka działowa g-k na profilach', d: 'jednowarstwowe opłytowanie, wełna', P: {},
     L: [['SGK1', 0, 'ścianka g-k 1×12,5 mm z wełną']] },
-  { k: 'scPiwnica', g: 'sciana', n: 'Ściana piwnicy żelbetowa z izolacją', d: 'folia kubełkowa, XPS, izolacja przeciwwodna', P: { t: ['grubość ściany', 25, 'cm'], ti: P_I('XPS', 10) },
+  { k: 'scPiwnica', u: 'scg', g: 'sciana', n: 'Ściana piwnicy żelbetowa z izolacją', d: 'folia kubełkowa, XPS, izolacja przeciwwodna', P: { t: ['grubość ściany', 25, 'cm'], ti: P_I('XPS', 18) },
     L: [['KUBE', 0, 'folia kubełkowa'], ['XPS', '@ti', 'XPS'], ['MPOL', 0.4, 'izolacja przeciwwodna (masa)'], ['ZB', '@t', 'ściana żelbetowa'], ['TCW', 1.5, 'tynk cementowo-wapienny']] },
   /* ---------------- inne ---------------- */
-  { k: 'balkon', g: 'inne', n: 'Płyta balkonowa żelbetowa – płytki', d: 'płytki mrozoodporne, jastrych spadkowy, tynk od spodu', P: { t: P_T('żelbetowej', 18) },
+  { k: 'balkon', u: 'bw', g: 'inne', n: 'Płyta balkonowa żelbetowa – płytki', d: 'płytki mrozoodporne, jastrych spadkowy, tynk od spodu', P: { t: P_T('żelbetowej', 18) },
     L: [['GRES', 1, 'płytki mrozoodporne'], ['KLEJ', 0.5, 'klej elastyczny'], ['MPOL', 0.3, 'hydroizolacja podpłytkowa'], ['JCEM', 5, 'jastrych spadkowy (średnio)'], ['ZB', '@t', 'płyta żelbetowa'], ['TCIE', 0.5, 'tynk cienkowarstwowy']] },
-  { k: 'schody', g: 'inne', n: 'Bieg schodowy żelbetowy', d: 'płyta biegu + stopnie 17,5/28 cm (średnio h/2), okładzina gres; ciężar na m² biegu', P: { a: P_A(32), t: P_T('biegu', 15), s: ['wysokość stopnia', 17.5, 'cm'] },
+  { k: 'schody', u: 'bw', g: 'inne', n: 'Bieg schodowy żelbetowy', d: 'płyta biegu + stopnie 17,5/28 cm (średnio h/2), okładzina gres; ciężar na m² biegu', P: { a: P_A(32), t: P_T('biegu', 15), s: ['wysokość stopnia', 17.5, 'cm'] },
     L: [['GRES', 2, 'okładzina stopni (średnio)'], ['KLEJ', 0.5, 'klej'], ['BET', '@s/2', 'stopnie betonowe (średnio h/2)'], ['ZB', '@t', 'płyta biegu'], ['TGIP', 1, 'tynk gipsowy']] },
-  { k: 'podlGrunt', g: 'inne', n: 'Podłoga na gruncie', d: 'na chudym betonie – ciężar na grunt / płytę fundamentową', P: { ti: P_I('styropianu podłogowego', 15) },
+  { k: 'podlGrunt', u: 'pg', g: 'inne', n: 'Podłoga na gruncie', d: 'na chudym betonie – ciężar na grunt / płytę fundamentową', P: { ti: P_I('styropianu podłogowego', 15) },
     L: [['GRES', 1, 'płytki'], ['KLEJ', 0.5, 'klej'], ['JCEM', 6, 'jastrych cementowy'], ['FPE', 0.02, 'folia PE'], ['EPS', '@ti', 'styropian podłogowy'], ['PAPA', 0.5, 'izolacja przeciwwilgociowa'], ['BET', 10, 'chudy beton']] }
 ];
 function pval(v, par) {
@@ -5799,11 +5967,11 @@ function pval(v, par) {
 function build(t, par, mk) {
   par = Object.assign({}, ...Object.entries(t.P || {}).map(([k, d]) => ({ [k]: d[1] })), par || {});
   const layers = t.L.map(L => {
-    if (L[0] === '@rib') return mk.rib(L[1], pval(L[2], par), pval(L[3], par), pval(L[4], par), L[5]);
-    return mk.ly(L[0], pval(L[1], par), L[2]);
+    if (L[0] === '@rib') return mk.rib(L[1], pval(L[2], par), pval(L[3], par), pval(L[4], par), L[5], L[6]);
+    return mk.ly(pval(L[0], par), pval(L[1], par), L[2], L[3]);
   });
   const alpha = isFinite(+par.a) ? +par.a : 0;
-  return { type: 'layers', name: t.n, alpha, basis: 'pow', layers };
+  return { type: 'layers', name: t.n, alpha, basis: 'pow', layers, uk: t.u || '', uti: t.tin || 20, udU: null };
 }
 root.PRZEGRODY = { PG, PG_GROUPS, build };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -5864,7 +6032,9 @@ const N = {
   '1-4:7.5': { t: 'PN-EN 1991-1-4, 7.5 – tarcie wiatru', s: 'Dla długich budynków uwzględnia się siły styczne na powierzchniach równoległych do wiatru, poza odcinkiem min(2b; 4h) od krawędzi nawietrznej. Można je pominąć, gdy pole powierzchni równoległych ≤ 4 × pole powierzchni prostopadłych.', f: 'F<sub>fr</sub> = c<sub>fr</sub>·q<sub>p</sub>(z<sub>e</sub>)·A<sub>fr</sub>; c<sub>fr</sub> = 0,01 (gładkie), 0,02 (szorstkie), 0,04 (bardzo szorstkie)' },
   /* ---------- PN-EN 1991-1-5 ---------- */
   '1-5:NA': { t: 'PN-EN 1991-1-5, ZK – temperatury powietrza w cieniu', s: 'Charakterystyczne maksymalne i minimalne temperatury powietrza w cieniu T<sub>max</sub>, T<sub>min</sub> (okres powrotu 50 lat) odczytuje się z map Załącznika krajowego dla miejsca budowy.', h: 'Wpisz wartości z map ZK. Program nie zawiera map izoterm – wartości domyślne są przykładowe.' },
-  '1-5:A': { t: 'PN-EN 1991-1-5, zał. A – temperatury i T<sub>0</sub>', s: 'Wartości T<sub>max</sub> i T<sub>min</sub> można korygować ze względu na wysokość nad poziomem morza. Temperatura początkowa T<sub>0</sub> to temperatura elementu w chwili jego zamocowania (scalenia); gdy jej nie można przewidzieć, przyjmuje się wartość średnią w okresie budowy.', f: 'poprawka wysokościowa (uwaga do A.1(2)): T<sub>min</sub> − 0,5 °C/100 m; T<sub>max</sub> − 1,0 °C/100 m<br>T<sub>0</sub> = 10 °C (wartość zalecana, A.1(3))', h: 'Sprawdź w ZK, czy mapy podają temperatury dla poziomu morza (wtedy stosuj poprawkę) czy dla rzeczywistej wysokości terenu.' },
+  'ISO6946': { t: 'PN-EN ISO 6946:2017 – opór cieplny i współczynnik przenikania ciepła', s: 'Opór warstwy jednorodnej R = d/λ. Opory przejmowania (tabl. 7): R<sub>si</sub> = 0,13 (strumień poziomy), 0,10 (w górę), 0,17 (w dół); R<sub>se</sub> = 0,04 m²K/W. Warstwy na zewnątrz dobrze wentylowanej szczeliny pomija się, a R<sub>se</sub> przyjmuje jak R<sub>si</sub> (6.9.4). Dla komponentów z warstwami niejednorodnymi (krokwie, belki z wypełnieniem) – metoda łączona: górna granica R\'<sub>T</sub> z równoległych ścieżek przepływu, dolna R\'\'<sub>T</sub> z płaszczyzn izotermicznych (λ\'\' = Σ f·λ), R<sub>T</sub> = (R\'<sub>T</sub> + R\'\'<sub>T</sub>)/2 (6.7.2). Poprawki ΔU (zał. F): nieszczelności, łączniki mechaniczne, dach odwrócony.', f: 'U = 1/R<sub>T</sub> + ΔU; R<sub>T</sub> = R<sub>si</sub> + ΣR<sub>i</sub> + R<sub>se</sub>', h: 'Wynik U podaje się z dwiema cyframi znaczącymi.' },
+  'WT:U': { t: 'WT 2021 – zał. 2, tabl. 1: maksymalne U<sub>c(max)</sub>', s: 'Rozporządzenie w sprawie warunków technicznych, jakim powinny odpowiadać budynki i ich usytuowanie – wymagania od 31.12.2020 [W/(m²K)] dla t<sub>i</sub> ≥ 16 °C / 8–16 °C / < 8 °C: ściany zewnętrzne 0,20 / 0,45 / 0,90; ściany wewnętrzne przy Δt<sub>i</sub> ≥ 8 °C oraz oddzielające pomieszczenie ogrzewane od nieogrzewanego, klatki schodowej lub korytarza 1,00; dachy, stropodachy i stropy pod nieogrzewanymi poddaszami lub nad przejazdami 0,15 / 0,30 / 0,70; podłogi na gruncie 0,30 / 1,20 / 1,50; stropy nad pomieszczeniami nieogrzewanymi i zamkniętymi przestrzeniami podpodłogowymi 0,25 / 0,30 / 1,00; stropy międzykondygnacyjne przy Δt<sub>i</sub> ≥ 8 °C 1,00 (przy Δt<sub>i</sub> < 8 °C – bez wymagań).', f: 'U<sub>c</sub> ≤ U<sub>c(max)</sub>', h: 'U<sub>c</sub> – z uwzględnieniem poprawek ΔU; dla podłóg na gruncie i ścian przy gruncie – wg PN-EN ISO 13370.' },
+  '1-5:A': { t: 'PN-EN 1991-1-5, zał. A – temperatury i T<sub>0</sub>', s: 'Wartości T<sub>max</sub> i T<sub>min</sub> można korygować ze względu na wysokość nad poziomem morza. Temperatura początkowa T<sub>0</sub> to temperatura elementu w chwili jego zamocowania (scalenia); gdy jej nie można przewidzieć, przyjmuje się wartość średnią w okresie budowy.', f: 'poprawka wysokościowa (uwaga do A.1(2)): T<sub>min</sub> − 0,5 °C/100 m; T<sub>max</sub> − 1,0 °C/100 m<br>T<sub>0</sub> = 8 °C wg ZK (A.1(3); wartość zalecana CEN – 10 °C)', h: 'Sprawdź w ZK, czy mapy podają temperatury dla poziomu morza (wtedy stosuj poprawkę) czy dla rzeczywistej wysokości terenu.' },
   '1-5:5.2': { t: 'PN-EN 1991-1-5, 5.2 – składowe temperatury w budynkach', s: 'Rozkład temperatury w przekroju zastępuje się składową równomierną ΔT<sub>u</sub> (zmiana długości) i składową liniową ΔT<sub>M</sub> (zginanie, krzywizna).', f: 'ΔT<sub>u</sub> = T − T<sub>0</sub>; T – średnia temperatura elementu' },
   '1-5:5.3': { t: 'PN-EN 1991-1-5, 5.3, tabl. 5.1–5.3 – temperatury w budynkach', s: 'Temperatura wewnętrzna wg tabl. 5.1, zewnętrzna wg tabl. 5.2 (nad terenem: zależna od orientacji i absorpcyjności powierzchni) lub 5.3 (części podziemne).', f: 'tabl. 5.1: T<sub>in</sub> lato T<sub>1</sub> = 20 °C, zima T<sub>2</sub> = 25 °C (wartości zalecane)<br>tabl. 5.2 (lato): T<sub>max</sub> + T<sub>3</sub>/T<sub>4</sub>/T<sub>5</sub>: płn.-wsch. 0/2/4, płd.-zach. i poziome 18/30/42 °C<br>tabl. 5.3: < 1 m p.p.t.: lato 8, zima −5 °C; ≥ 1 m: 5 / −3 °C', h: 'Wartości T<sub>in</sub> w tabl. 5.1 są w normie podane jako lato 20 °C / zima 25 °C – możesz je zmienić wg ZK lub warunków eksploatacji.' },
   '1-5:6.1': { t: 'PN-EN 1991-1-5, 6.1 – pomosty (mosty)', s: 'Pomosty dzieli się na typy: 1 – stalowe, 2 – zespolone, 3 – betonowe. Składową równomierną wyznacza się z T<sub>e,max</sub>, T<sub>e,min</sub> (rys. 6.1), a składową pionowo liniową – z tabl. 6.1 z poprawką na nawierzchnię k<sub>sur</sub> (tabl. 6.2). Jednoczesność obu składowych ujmują współczynniki ω<sub>N</sub>, ω<sub>M</sub>.', f: 'rys. 6.1: typ 1: T<sub>e,max</sub> = T<sub>max</sub> + 16, T<sub>e,min</sub> = T<sub>min</sub> − 3; typ 2: +4 / +4; typ 3: +2 / +8 [°C]<br>ΔT<sub>N,con</sub> = T<sub>0</sub> − T<sub>e,min</sub>; ΔT<sub>N,exp</sub> = T<sub>e,max</sub> − T<sub>0</sub><br>ω<sub>N</sub> = 0,35; ω<sub>M</sub> = 0,75', h: 'Do łożysk i dylatacji zwiększ zakres o 20 K (lub 10 K przy znanej T<sub>0</sub>).' },
@@ -6002,7 +6172,7 @@ function layers(p, R, user, sel, opt) {
   opt = opt || {};
   const rows = R.rows || [];
   if (!rows.length) return '';
-  const tv = rows.map(x => x.mode === 'v' ? Math.max(num0(x.L.t), 0) : x.mode === 'rib' ? Math.max(num0(x.L.h), 0) : 0);
+  const tv = rows.map(x => x.mode === 'rib' ? Math.max(num0(x.L.h), 0) : Math.max(num0(x.L.t), 0));
   const tot = tv.reduce((a, b) => a + b, 0) || 1;
   const sc = Math.min(260 / tot, 14);
   const X0 = 70, X1 = 300, LX = 336;
@@ -6023,7 +6193,8 @@ function layers(p, R, user, sel, opt) {
     const on = sel && sel === x.L.id ? ' lysel' : '';
     let g = '';
     if (x.mode === 'rib') {
-      g += `<rect x="${X0}" y="${o.y.toFixed(1)}" width="${X1 - X0}" height="${o.h.toFixed(1)}" class="lyb" style="fill:none" stroke-dasharray="4 3"/>`;
+      const fm = x.L.fm ? EC.matOf(x.L.fm, user) : null;
+      g += fm ? `<rect x="${X0}" y="${o.y.toFixed(1)}" width="${X1 - X0}" height="${o.h.toFixed(1)}" fill="${LCOL[fm.grp] || '#cccccc'}" class="lyb"/>` : `<rect x="${X0}" y="${o.y.toFixed(1)}" width="${X1 - X0}" height="${o.h.toFixed(1)}" class="lyb" style="fill:none" stroke-dasharray="4 3"/>`;
       const n = 4, step = (X1 - X0) / n;
       for (let k = 0; k < n; k++) g += `<rect x="${(X0 + 14 + k * step).toFixed(1)}" y="${o.y.toFixed(1)}" width="${Math.max(8, num0(x.L.b) / Math.max(num0(x.L.a), 1) * step).toFixed(1)}" height="${o.h.toFixed(1)}" fill="${col}" class="lyb"/>`;
     } else g += `<rect x="${X0}" y="${o.y.toFixed(1)}" width="${X1 - X0}" height="${o.h.toFixed(1)}" fill="${col}" class="lyb"${x.mode === 'a' ? ' stroke-dasharray="3 2"' : ''}/>`;
@@ -6031,9 +6202,9 @@ function layers(p, R, user, sel, opt) {
     if (on) g += `<rect x="${LX - 6}" y="${(ly[i] - 17).toFixed(1)}" width="${636 - LX}" height="34" rx="4" class="lybg"/>`;
     g += `<path d="M${X1} ${c.toFixed(1)}L${X1 + 14} ${c.toFixed(1)}L${LX - 12} ${ly[i].toFixed(1)}L${LX - 4} ${ly[i].toFixed(1)}" class="lyl"/>`;
     const nm = m.n.length > 40 ? m.n.slice(0, 39) + '…' : m.n;
-    const dimt = x.mode === 'v' ? 't = ' + fT(x.L.t) + ' cm · γ = ' + F(x.L.g, x.L.g < 1 ? 3 : 2) + ' kN/m³' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm · γ = ' + F(x.L.g, 2) : 'g = ' + F(x.L.g, 3) + ' kN/m²';
+    const dimt = x.mode === 'v' ? 't = ' + fT(x.L.t) + ' cm · γ = ' + F(x.L.g, x.L.g < 1 ? 3 : 2) + ' kN/m³' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm' + (x.L.fm ? ' + wypełnienie' : ' · γ = ' + F(x.L.g, 2)) : (num0(x.L.t) > 0 ? 't = ' + fT(x.L.t) + ' cm · ' : '') + 'g = ' + F(x.L.g, 3) + ' kN/m²';
     g += `<text x="${LX}" y="${(ly[i] - 2).toFixed(1)}" class="lyn">${i + 1}. ${esc(nm)}</text><text x="${LX}" y="${(ly[i] + 13).toFixed(1)}" class="lyv">${dimt} → <tspan class="lygv">${F(x.gk, 3)}</tspan> kN/m²</text>`;
-    if (o.h >= 13) g += `<text x="${X0 - 8}" y="${(c + 4).toFixed(1)}" text-anchor="end" class="lyt">${x.mode === 'v' ? fT(x.L.t) : x.mode === 'rib' ? F(x.L.h, 0) : 'g'}</text>`;
+    if (o.h >= 13) g += `<text x="${X0 - 8}" y="${(c + 4).toFixed(1)}" text-anchor="end" class="lyt">${x.mode === 'v' ? fT(x.L.t) : x.mode === 'rib' ? F(x.L.h, 0) : num0(x.L.t) > 0 ? fT(x.L.t) : 'g'}</text>`;
     /* obszar kliknięcia – pas warstwy + etykieta */
     g += `<rect x="${X0 - 40}" y="${o.y.toFixed(1)}" width="${X1 - X0 + 40}" height="${o.h.toFixed(1)}" class="lyhit"/><rect x="${LX - 4}" y="${(ly[i] - 16).toFixed(1)}" width="${640 - LX}" height="32" class="lyhit"/>`;
     lab += `<g class="lyg0${on}"${opt.click ? ` data-lay="${esc(p.id)}|${esc(x.L.id)}"` : ''}><title>${esc(m.n)} – kliknij, aby edytować</title>${g}</g>`;
@@ -6551,13 +6722,16 @@ const esc = SVG.esc, strip = SVG.strip, HW = SVG.wind._h;
 const W = 720;
 const fx = v => v.toFixed(1);
 
-/* ---------- rzutowanie: widok z lewego przedniego narożnika, z góry ---------- */
-const AZ = rad(32), EL = rad(26);
-const ca = Math.cos(AZ), sa = Math.sin(AZ), ce = Math.cos(EL), se = Math.sin(EL);
-const VIEW = [sa * ce, ca * ce, -se];                         // kierunek patrzenia (świat)
+/* ---------- rzutowanie: widok obracany – azymut az (od osi Y ku X) i wysokość el [°] ----------
+   domyślnie z lewego przedniego narożnika, z góry (az = 32°, el = 26°) */
+const AZ0 = 32, EL0 = 26, EL_MIN = 3, EL_MAX = 90;
 const LIGHT = (() => { const l = [-0.35, -0.6, 1]; const n = Math.hypot(...l); return l.map(v => v / n); })();
-const pr = p => [p[0] * ca - p[1] * sa, -((p[0] * sa + p[1] * ca) * se + p[2] * ce)];
-const depth = p => p[0] * VIEW[0] + p[1] * VIEW[1] + p[2] * VIEW[2];
+function mkView(az, el) {
+  const A = rad(az), E = rad(el), ca = Math.cos(A), sa = Math.sin(A), ce = Math.cos(E), se = Math.sin(E);
+  const VIEW = [sa * ce, ca * ce, -se];                       // kierunek patrzenia (świat)
+  return { az, el, VIEW, pr: p => [p[0] * ca - p[1] * sa, -((p[0] * sa + p[1] * ca) * se + p[2] * ce)], depth: p => p[0] * VIEW[0] + p[1] * VIEW[1] + p[2] * VIEW[2] };
+}
+const mk = (sc, o) => ({ sc, o });
 
 /* ---------- wektory i wielokąty ---------- */
 const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -6599,8 +6773,8 @@ function inPoly(p, P) {
 }
 
 /* ---------- scena: elementy sortowane od najdalszych (malarz) ---------- */
-function scene(id, rows, maxAbs, sel) {
-  const items = [];
+function scene(id, rows, maxAbs, sel, V) {
+  const items = [], VIEW = V.VIEW, depth = V.depth;
   const zoneTitle = (key, row) => `<title>${esc(key)}${row ? ': ' + Fs(row.max.w, 3) + ' / ' + Fs(row.min.w, 3) + ' kN/m²' : ''}</title>`;
   function label(Q, row, name) {
     const a = Math.abs(area2(Q)); if (a < 120) return '';
@@ -6626,7 +6800,7 @@ function scene(id, rows, maxAbs, sel) {
     return `<g data-wz="${esc(id)}|${esc(key)}" class="wzg${on}"><rect x="${fx(p[0] - 15)}" y="${fx(p[1] - 11)}" width="30" height="22" rx="5" ${HW.zoneFill(row, maxAbs)}/><text x="${fx(p[0])}" y="${fx(p[1] + 5)}" text-anchor="middle" class="zl" style="font-size:12.5px">${HW.sub(row ? row.base : key)}</text>${zoneTitle(key, row)}</g>`;
   }
   const api = {
-    items,
+    items, V,
     /* ściana / połać: P – wielokąt 3D; zs – strefy [{key, P, row?, name?}]; o: {inner, two, cls, badges, plain} */
     face(P, zs, o) {
       o = o || {};
@@ -6661,7 +6835,27 @@ function scene(id, rows, maxAbs, sel) {
         return `<line x1="${fx(p[0])}" y1="${fx(p[1])}" x2="${fx(q[0] - 6 * Math.cos(an))}" y2="${fx(q[1] - 6 * Math.sin(an))}" class="${k}"/><path d="M${fx(q[0])} ${fx(q[1])}L${fx(h1[0])} ${fx(h1[1])}L${fx(h2[0])} ${fx(h2[1])}Z" class="${k}h"/>`;
       } });
     },
-    text(p, txt, cls, anchor, dx, dy) { items.push({ d: -1e12, pts: [p], tx: true, draw: T => { const s = T(p); return `<text x="${fx(s[0] + (dx || 0))}" y="${fx(s[1] + (dy || 0))}" text-anchor="${anchor || 'middle'}" class="${cls || 'elab'}">${txt}</text>`; } }); },
+    text(p, txt, cls, anchor, dx, dy, dd) { items.push({ d: isNum(dd) ? dd : -1e12, pts: [p], tx: true, draw: T => { const s = T(p); return `<text x="${fx(s[0] + (dx || 0))}" y="${fx(s[1] + (dy || 0))}" text-anchor="${anchor || 'middle'}" class="${cls || 'elab'}">${txt}</text>`; } }); },
+    /* opis krawędzi a–b (wymiar): po stronie zewnętrznej out, prostopadle do krawędzi na rysunku */
+    etext(a, b, out, txt) {
+      items.push({ d: -1e12, pts: [a, b], tx: true, draw: T => {
+        const A = T(a), Bq = T(b), m3 = cen([a, b]), Mq = [(A[0] + Bq[0]) / 2, (A[1] + Bq[1]) / 2], O = T([m3[0] + out[0], m3[1] + out[1], m3[2] + out[2]]);
+        let ex = Bq[0] - A[0], ey = Bq[1] - A[1], el = Math.hypot(ex, ey);
+        let pp = el > 1e-6 ? [-ey / el, ex / el] : [0, 1];
+        if (pp[0] * (O[0] - Mq[0]) + pp[1] * (O[1] - Mq[1]) < 0) pp = [-pp[0], -pp[1]];
+        const an = pp[0] > 0.5 ? 'start' : pp[0] < -0.5 ? 'end' : 'middle';
+        const x = Mq[0] + pp[0] * 14, y = Mq[1] + pp[1] * 14 + 4 + (an === 'middle' && pp[1] > 0 ? 4 : 0);
+        return `<text x="${fx(x)}" y="${fx(y)}" text-anchor="${an}" class="elab">${txt}</text>`;
+      } });
+    },
+    /* wymiar pionowy przy narożniku najbardziej po prawej stronie rysunku */
+    dimC(corners, off, z0, z1, txt) {
+      const c0 = cen(corners.map(q => [q[0], q[1], 0]));
+      let best = corners[0], bx = -Infinity;
+      corners.forEach(q => { const x = V.pr([q[0], q[1], 0])[0]; if (x > bx + 1e-9) { bx = x; best = q; } });
+      const dx = best[0] - c0[0], dy = best[1] - c0[1], dl = Math.hypot(dx, dy) || 1;
+      api.dimZ([best[0] + dx / dl * off, best[1] + dy / dl * off, 0], z0, z1, txt, 'r');
+    },
     ground(P) { items.push({ d: 1e12, pts: P, draw: T => `<path d="M${P.map(p => { const s = T(p); return fx(s[0]) + ' ' + fx(s[1]); }).join('L')}Z" class="w3g"/>` }); },
     /* pionowy wymiar 3D (np. wysokość h) */
     dimZ(p, z0, z1, txt, side) {
@@ -6675,21 +6869,29 @@ function scene(id, rows, maxAbs, sel) {
   return api;
 }
 /* złożenie sceny w SVG: dopasowanie skali, nagłówek i legenda */
-function render(sc, o) {
-  const P = [];
-  sc.items.forEach(it => it.pts.forEach(p => P.push(pr(p))));
-  if (!P.length) return '';
-  const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const bw = Math.max(x1 - x0, 1e-6), bh = Math.max(y1 - y0, 1e-6);
-  const mx = o.mx || 84, top = 40, hmax = o.hmax || 360;
-  const k = Math.min((W - 2 * mx) / bw, hmax / bh);
-  const ox = (W - bw * k) / 2, oy = top;
-  const T = p => { const q = pr(p); return [(q[0] - x0) * k + ox, (q[1] - y0) * k + oy]; };
-  const its = sc.items.slice().sort((a, b) => b.d - a.d);
-  let s = `<text x="8" y="18" class="sec">${o.title}</text>`;
-  its.forEach(it => { s += it.draw(T); });
-  let H = top + bh * k + (o.gap || 34);
+function render(parts, o) {
+  const dual = parts.length > 1;
+  const boxes = parts.map(pt => {
+    const P = [];
+    pt.sc.items.forEach(it => it.pts.forEach(p => P.push(pt.sc.V.pr(p))));
+    if (!P.length) return null;
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    return { x0, y0, bw: Math.max(x1 - x0, 1e-6), bh: Math.max(y1 - y0, 1e-6) };
+  });
+  if (boxes.some(b => !b)) return '';
+  const mx = o.mx || 84, hmax = (o.hmax || 360) * (dual ? 0.72 : 1);
+  const k = Math.min(...boxes.map(b => Math.min((W - 2 * mx) / b.bw, hmax / b.bh)));   // wspólna skala obu widoków
+  let s = `<text x="8" y="18" class="sec">${o.title}</text>`, y = 40;
+  parts.forEach((pt, i) => {
+    const b = boxes[i];
+    if (pt.sub) { s += `<text x="8" y="${fx(y + 2)}" class="t2" style="font-size:12px;font-weight:600">${pt.sub}</text>`; y += 22; }
+    const ox = (W - b.bw * k) / 2, oy = y;
+    const T = p => { const q = pt.sc.V.pr(p); return [(q[0] - b.x0) * k + ox, (q[1] - b.y0) * k + oy]; };
+    pt.sc.items.slice().sort((a, c) => c.d - a.d).forEach(it => { s += it.draw(T); });
+    y += b.bh * k + (i < parts.length - 1 ? 40 : 0);
+  });
+  let H = y + (o.gap || 34);
   if (o.legend !== false) { s += HW.legend(H, o.maxAbs, o.caption || ''); H += 22; }
   else if (o.caption) { s += `<text x="8" y="${fx(H + 10)}" class="t2" style="font-size:11.5px">${o.caption}</text>`; H += 22; }
   if (o.note) { s += `<text x="8" y="${fx(H + 8)}" class="t2" style="font-size:11px">${o.note}</text>`; H += 18; }
@@ -6701,14 +6903,15 @@ function windArrows(sc, starts, w, len, lbl) {
   starts.forEach((p, i) => {
     const a = [p[0] - w[0] * len, p[1] - w[1] * len, p[2]];
     sc.arrow(a, p);
-    if (i === 1 && lbl) sc.text(a, lbl, 'wlab', 'middle', 0, 18);
+    /* opis tylko, gdy patrzący stoi po stronie nawietrznej (strzałki przed budynkiem) */
+    if (i === 1 && lbl && sc.V.VIEW[0] * w[0] + sc.V.VIEW[1] * w[1] > -0.15) sc.text(a, lbl, 'wlab', 'middle', 0, 18, sc.V.depth(a));
   });
 }
 
 /* =====================================================================
    BUDYNKI
    ===================================================================== */
-function bld(c, r, D, sel) {
+function bld(c, r, D, sel, V) {
   const sh = c.type, th = D.th;
   const L = Math.max(r.L || 0, 0.01), B = Math.max(r.B || 0, 0.01), h = Math.max(r.h || 0, 0.01);
   const rows = HW.rowsMap(D.rows), maxAbs = HW.maxAbsOf(D.rows);
@@ -6771,7 +6974,7 @@ function bld(c, r, D, sel) {
   /* oznaczenia K, L, M – na najbliższej połaci bocznej */
   badges.forEach(bq => { let bd = Infinity; roofs.forEach(f => { if (!bq.only.includes(f.n)) return; const cf = cen(f.P); const dd = Math.hypot(bq.q[0] - cf[0], bq.q[1] - cf[1]); if (dd < bd) { bd = dd; bq.f = f.n; } }); });
   const inner = [L / 2, B / 2, 0.15 * h];
-  const sc = scene(c.id, rows, maxAbs, sel);
+  const sc = scene(c.id, rows, maxAbs, sel, V);
   sc.ground([[-0.12 * span, -0.12 * span, 0], [L + 0.12 * span, -0.12 * span, 0], [L + 0.12 * span, B + 0.12 * span, 0], [-0.12 * span, B + 0.12 * span, 0]]);
   /* połacie dachu */
   roofs.forEach(f => {
@@ -6818,10 +7021,12 @@ function bld(c, r, D, sel) {
     if (hp > 0) { const out = [(A[0] + Bp[0]) / 2 + ey / len * span, (A[1] + Bp[1]) / 2 - ex / len * span, h]; sc.face([[A[0], A[1], h], [Bp[0], Bp[1], h], [Bp[0], Bp[1], h + hp], [A[0], A[1], h + hp]], [], { inner: out }); }
   }
   /* wymiary i strzałki */
-  sc.text([L / 2, 0, 0], 'L = ' + F(L, 2) + ' m', 'elab', 'middle', 0, 20);
-  sc.text([0, B / 2, 0], 'B = ' + F(B, 2) + ' m', 'elab', 'end', -8, 16);
-  sc.dimZ([L + 0.05 * span, 0, 0], 0, h + hp, 'h = ' + F(h, 2) + ' m' + (hp > 0 ? ' + h<tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> ' + F(hp, 2) + '</tspan>' : ''), 'r');
-  const hz = th === '180' ? h * 1.12 + 0.06 * span : 0.4 * Math.min(h, zAt(0, 0));
+  /* opisy wymiarów na krawędziach zwróconych do patrzącego */
+  const eY = V.VIEW[1] > 0 ? 0 : B, eX = V.VIEW[0] > 0 ? 0 : L;
+  sc.etext([0, eY, 0], [L, eY, 0], [0, eY ? 1 : -1, 0], 'L = ' + F(L, 2) + ' m');
+  sc.etext([eX, 0, 0], [eX, B, 0], [eX ? 1 : -1, 0, 0], 'B = ' + F(B, 2) + ' m');
+  sc.dimC(corners, 0.05 * span, 0, h + hp, 'h = ' + F(h, 2) + ' m' + (hp > 0 ? ' + h<tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> ' + F(hp, 2) + '</tspan>' : ''));
+  const hz = 0.4 * Math.min(h, th === '180' ? zAt(0, B) : zAt(0, 0));
   const gap = 0.06 * span, aL = 0.4 * span;
   let st;
   if (th === '0') st = [0.2, 0.5, 0.8].map(f => [f * L, -gap, hz]);
@@ -6829,13 +7034,13 @@ function bld(c, r, D, sel) {
   else st = [0.2, 0.5, 0.8].map(f => [-gap, f * B, hz]);
   windArrows(sc, st, wv, aL, 'wiatr θ = ' + th + '°');
   const capt = `b = ${F(b, 2)} m · d = ${F(d, 2)} m · e = ${F(e, 2)} m`;
-  return render(sc, { title: 'Widok 3D – ' + esc(strip(D.head)), maxAbs, caption: capt, note: sh === 'hip' ? 'strefy K, L, M na połaciach bocznych – oznaczenia poglądowe (rys. 7.9)' : '' });
+  return mk(sc, { title: 'Widok 3D – ' + esc(strip(D.head)), maxAbs, caption: capt, note: sh === 'hip' ? 'strefy K, L, M na połaciach bocznych – oznaczenia poglądowe (rys. 7.9)' : '' });
 }
 
 /* =====================================================================
    WIATY – połać (połacie) na słupach, strefy A–C (D)
    ===================================================================== */
-function canopy(c, r, sel) {
+function canopy(c, r, sel, V) {
   const duo = c.type === 'canopy2';
   const rows0 = r.zones || [], rows = HW.rowsMap(rows0), maxAbs = HW.maxAbsOf(rows0);
   const b = Math.max(r.b || 0, 0.01), d = Math.max(r.d || 0, 0.01), h = Math.max(r.h || 0, 0.01), a = r.alpha || 0;
@@ -6853,7 +7058,7 @@ function canopy(c, r, sel) {
   const d10 = d / 10, b10 = b / 10;
   const zr = duo ? [R('A', d10, d / 2 - d10 / 2, b10, b - b10), R('A', d / 2 + d10 / 2, d - d10, b10, b - b10), R('D', d / 2 - d10 / 2, d / 2 + d10 / 2, b10, b - b10)] : [R('A', d10, d - d10, b10, b - b10)];
   zr.push(R('B', 0, d10, 0, b), R('B', d - d10, d, 0, b), R('C', d10, d - d10, 0, b10), R('C', d10, d - d10, b - b10, b));
-  const sc = scene(c.id, rows, maxAbs, sel);
+  const sc = scene(c.id, rows, maxAbs, sel, V);
   sc.ground([[-0.1 * span, -0.1 * span, 0], [b + 0.1 * span, -0.1 * span, 0], [b + 0.1 * span, d + 0.1 * span, 0], [-0.1 * span, d + 0.1 * span, 0]]);
   roofs.forEach(f => {
     const zs = [];
@@ -6862,17 +7067,18 @@ function canopy(c, r, sel) {
   });
   const zAt = (X, Y) => (roofs.length > 1 && Y > d / 2 ? roofs[1] : roofs[0]).z(X, Y);
   [[0.05, 0.08], [0.95, 0.08], [0.05, 0.92], [0.95, 0.92]].forEach(([fxp, fyp]) => { const X = fxp * b, Y = fyp * d; sc.line([X, Y, 0], [X, Y, zAt(X, Y)], 'w3post'); });
-  sc.text([b / 2, 0, 0], 'b = ' + F(b, 2) + ' m', 'elab', 'middle', 0, 20);
-  sc.text([0, d / 2, 0], 'd = ' + F(d, 2) + ' m', 'elab', 'end', -8, 16);
-  sc.dimZ([b + 0.05 * span, 0, 0], 0, h, 'h = ' + F(h, 2) + ' m', 'r');
+  const eY = V.VIEW[1] > 0 ? 0 : d, eX = V.VIEW[0] > 0 ? 0 : b;
+  sc.etext([0, eY, 0], [b, eY, 0], [0, eY ? 1 : -1, 0], 'b = ' + F(b, 2) + ' m');
+  sc.etext([eX, 0, 0], [eX, d, 0], [eX ? 1 : -1, 0, 0], 'd = ' + F(d, 2) + ' m');
+  sc.dimC([[0, 0], [b, 0], [b, d], [0, d]], 0.05 * span, 0, h, 'h = ' + F(h, 2) + ' m');
   windArrows(sc, [0.2, 0.5, 0.8].map(f => [f * b, -0.07 * span, 0.55 * h]), [0, 1], 0.3 * span, 'wiatr');
-  return render(sc, { title: 'Widok 3D – ' + (duo ? 'wiata dwuspadowa' : 'wiata jednospadowa') + ', α = ' + F(a, 1) + '°', maxAbs, caption: 'c<tspan dy="3" font-size="8">p,net</tspan><tspan dy="-3"> – wartości dodatnie w dół (na połać)</tspan>' });
+  return mk(sc, { title: 'Widok 3D – ' + (duo ? 'wiata dwuspadowa' : 'wiata jednospadowa') + ', α = ' + F(a, 1) + '°', maxAbs, caption: 'c<tspan dy="3" font-size="8">p,net</tspan><tspan dy="-3"> – wartości dodatnie w dół (na połać)</tspan>' });
 }
 
 /* =====================================================================
    ŚCIANA WOLNOSTOJĄCA / ATTYKA – strefy A–D od swobodnego końca
    ===================================================================== */
-function fwall(c, r, sel) {
+function fwall(c, r, sel, V) {
   const rows0 = r.zones || [], rows = HW.rowsMap(rows0), maxAbs = HW.maxAbsOf(rows0);
   const par = c.mode === 'par';
   const h = Math.max(num(c.h, 1), 0.01), l = Math.max(num(c.l, 10), 0.01);
@@ -6880,7 +7086,7 @@ function fwall(c, r, sel) {
   const tw = Math.max(0.08 * h, 0.12);
   const hbR = par ? Math.max(num(c.hb, 0), 0) : 0, hb = par ? Math.min(hbR, 1.1 * Lv) : 0, Bb = par ? Math.max(0.55 * Lv, 3 * h) : 0;
   const span = Math.max(Lv, h + hb);
-  const sc = scene(c.id, rows, maxAbs, sel);
+  const sc = scene(c.id, rows, maxAbs, sel, V);
   sc.ground([[-0.1 * span, -0.25 * span, 0], [Lv + 0.1 * span, -0.25 * span, 0], [Lv + 0.1 * span, Math.max(Bb, tw) + 0.15 * span, 0], [-0.1 * span, Math.max(Bb, tw) + 0.15 * span, 0]]);
   if (par) {
     const box = [[0, 0], [Lv, 0], [Lv, Bb], [0, Bb]], inner = [Lv / 2, Bb / 2, hb / 2];
@@ -6897,7 +7103,7 @@ function fwall(c, r, sel) {
   });
   const inner = [Lv / 2, tw / 2, (z0 + z1) / 2];
   sc.face([[0, 0, z0], [Lv, 0, z0], [Lv, 0, z1], [0, 0, z1]], zs, { inner });
-  sc.face([[0, tw, z0], [Lv, tw, z0], [Lv, tw, z1], [0, tw, z1]], [], { inner });
+  sc.face([[0, tw, z0], [Lv, tw, z0], [Lv, tw, z1], [0, tw, z1]], zs.map(z => ({ key: z.key, P: z.P.map(p => [p[0], tw, p[2]]) })), { inner });
   sc.face([[0, 0, z1], [Lv, 0, z1], [Lv, tw, z1], [0, tw, z1]], [], { inner });
   sc.face([[0, 0, z0], [0, tw, z0], [0, tw, z1], [0, 0, z1]], [], { inner });
   sc.face([[Lv, 0, z0], [Lv, tw, z0], [Lv, tw, z1], [Lv, 0, z1]], [], { inner });
@@ -6906,7 +7112,7 @@ function fwall(c, r, sel) {
   sc.dimZ([-0.04 * span, 0, 0], z0, z1, (par ? 'h<tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = </tspan>' : 'h = ') + F(h, 2) + ' m', 'l');
   if (par) sc.dimZ([Lv + 0.04 * span, 0, 0], 0, hb, 'h<tspan dy="3" font-size="8">bud</tspan><tspan dy="-3"> = ' + F(hbR, 2) + ' m</tspan>' + (hbR > hb + 1e-6 ? ' (skrót)' : ''), 'r');
   windArrows(sc, [0.25, 0.5, 0.75].map(f => [f * Lv, -0.05 * span, z0 + 0.5 * h]), [0, 1], 0.2 * span, 'wiatr');
-  return render(sc, { title: 'Widok 3D – ' + (par ? 'attyka' : 'ściana wolnostojąca') + ', strefy A–D od swobodnego końca', maxAbs, caption: 'w<tspan dy="3" font-size="8">net</tspan><tspan dy="-3"> działa w obu kierunkach (±)</tspan>', hmax: 300 });
+  return mk(sc, { title: 'Widok 3D – ' + (par ? 'attyka' : 'ściana wolnostojąca') + ', strefy A–D od swobodnego końca', maxAbs, caption: 'w<tspan dy="3" font-size="8">net</tspan><tspan dy="-3"> działa w obu kierunkach (±)</tspan>', hmax: 300 });
 }
 
 /* =====================================================================
@@ -6921,12 +7127,12 @@ function solidBox(sc, X0, X1, Y0, Y1, Z0, Z1, front, o) {
   sc.face(F4([X1, Y0, Z0], [X1, Y1, Z0], [X1, Y1, Z1], [X1, Y0, Z1]), [], { inner });
   sc.face(F4([X0, Y0, Z1], [X1, Y0, Z1], [X1, Y1, Z1], [X0, Y1, Z1]), [], { inner });
 }
-function sign(c, r) {
+function sign(c, r, V) {
   const b = Math.max(num(c.b, 1), 0.01), h = Math.max(num(c.h, 1), 0.01), zg = Math.max(num(c.zg, 0), 0);
   const sg = r.sign || { w: 0, Fw: 0, ecc: 0.25 * b };
   const row = { base: 'w', max: { w: sg.w }, min: { w: sg.w } };
   const span = Math.max(b, h + zg), tb = Math.max(0.04 * b, 0.06);
-  const sc = scene(c.id, {}, Math.abs(sg.w) || 1, '');
+  const sc = scene(c.id, {}, Math.abs(sg.w) || 1, '', V);
   sc.ground([[-0.15 * span, -0.3 * span, 0], [b + 0.15 * span, -0.3 * span, 0], [b + 0.15 * span, 0.25 * span, 0], [-0.15 * span, 0.25 * span, 0]]);
   if (zg > 0) [0.22, 0.78].forEach(f => sc.line([f * b, tb * 2, 0], [f * b, tb * 2, zg + 0.1 * h], 'w3post'));
   solidBox(sc, 0, b, 0, tb, zg, zg + h, [{ key: 'w', P: [[0, 0, zg], [b, 0, zg], [b, 0, zg + h], [0, 0, zg + h]], row, name: 'w', lbl: false, nosel: true }]);
@@ -6940,14 +7146,14 @@ function sign(c, r) {
   sc.text([b / 2, 0, zg + h], 'b = ' + F(b, 2) + ' m', 'elab', 'middle', 0, -8);
   windArrows(sc, [[-0.14 * b, 0, zg + 0.8 * h], [-0.14 * b, 0, zg + 0.25 * h]], [0, 1], 0.45 * span, '');
   sc.text([-0.14 * b, -0.45 * span, zg + 0.8 * h], 'wiatr', 'wlab', 'end', -6, 4);
-  return render(sc, { title: 'Widok 3D – tablica, c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = 1,80, siła F</tspan><tspan dy="3" font-size="9">w</tspan><tspan dy="-3"> z mimośrodem e</tspan>', maxAbs: 1, caption: 'w = ' + F(sg.w, 3) + ' kN/m² (±) · z<tspan dy="3" font-size="8">e</tspan><tspan dy="-3"> = z</tspan><tspan dy="3" font-size="8">g</tspan><tspan dy="-3"> + h/2 = ' + F(r.ze, 2) + ' m · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(r.qp, 3) + ' kN/m²</tspan>', hmax: 300 });
+  return mk(sc, { title: 'Widok 3D – tablica, c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = 1,80, siła F</tspan><tspan dy="3" font-size="9">w</tspan><tspan dy="-3"> z mimośrodem e</tspan>', maxAbs: 1, caption: 'w = ' + F(sg.w, 3) + ' kN/m² (±) · z<tspan dy="3" font-size="8">e</tspan><tspan dy="-3"> = z</tspan><tspan dy="3" font-size="8">g</tspan><tspan dy="-3"> + h/2 = ' + F(r.ze, 2) + ' m · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(r.qp, 3) + ' kN/m²</tspan>', hmax: 300 });
 }
-function force(c, r) {
+function force(c, r, V) {
   const ze = Math.max(num(c.zeF, 10), 0), Aref = Math.max(num(c.Aref, 1), 1e-4);
   const vW = r.vals.find(v => v.key === 'w'), vF = r.vals.find(v => v.key === 'F');
   const w = vW ? vW.v : 0, Fw = vF ? vF.v : 0;
   const a = Math.max(Math.sqrt(Aref), 0.3 * ze), span = Math.max(a, ze + a / 2);
-  const sc = scene(c.id, {}, Math.abs(w) || 1, '');
+  const sc = scene(c.id, {}, Math.abs(w) || 1, '', V);
   const za = Math.max(ze - a / 2, 0);
   sc.ground([[-0.3 * span, -0.4 * span, 0], [a + 0.3 * span, -0.4 * span, 0], [a + 0.3 * span, a + 0.3 * span, 0], [-0.3 * span, a + 0.3 * span, 0]]);
   if (za > 0) sc.line([a / 2, a / 2, 0], [a / 2, a / 2, za], 'w3post');
@@ -6957,23 +7163,23 @@ function force(c, r) {
   sc.arrow([a / 2, -0.6 * span, za + a / 2], [a / 2, -0.01, za + a / 2], 'w3f2', -2e9);
   sc.text([a / 2, -0.6 * span, za + a / 2], 'F<tspan dy="3" font-size="8">w</tspan><tspan dy="-3"> = c</tspan><tspan dy="3" font-size="8">s</tspan><tspan dy="-3">c</tspan><tspan dy="3" font-size="8">d</tspan><tspan dy="-3">·c</tspan><tspan dy="3" font-size="8">f</tspan><tspan dy="-3">·q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3">·A</tspan><tspan dy="3" font-size="8">ref</tspan><tspan dy="-3"> = ' + F(Fw, 2) + ' kN</tspan>', 'wlab', 'start', 6, 16);
   sc.dimZ([a + 0.08 * span, 0, 0], 0, ze, 'z<tspan dy="3" font-size="8">e</tspan><tspan dy="-3"> = ' + F(ze, 2) + ' m</tspan>', 'r');
-  return render(sc, { title: 'Widok 3D – siła na element (c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = ' + F(num(c.cf, 2), 2) + ', kształt i skala poglądowe)</tspan>', maxAbs: 1, caption: 'c<tspan dy="3" font-size="8">f</tspan><tspan dy="-3">·q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(w, 3) + ' kN/m² · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3">(z</tspan><tspan dy="3" font-size="8">e</tspan><tspan dy="-3">) = ' + F(r.qp, 3) + ' kN/m²</tspan>', hmax: 300 });
+  return mk(sc, { title: 'Widok 3D – siła na element (c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = ' + F(num(c.cf, 2), 2) + ', kształt i skala poglądowe)</tspan>', maxAbs: 1, caption: 'c<tspan dy="3" font-size="8">f</tspan><tspan dy="-3">·q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(w, 3) + ' kN/m² · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3">(z</tspan><tspan dy="3" font-size="8">e</tspan><tspan dy="-3">) = ' + F(r.qp, 3) + ' kN/m²</tspan>', hmax: 300 });
 }
-function fric(c, r) {
+function fric(c, r, V) {
   const h = Math.max(num(c.h, 10), 0.01), b = Math.max(num(c.b, 20), 0.01), d = Math.max(num(c.d, 60), 0.01);
   const lf = Math.min(2 * b, 4 * h), y0 = Math.min(lf, d);
   const vF = r.vals.find(v => v.key === 'F'), Ffr = vF ? vF.v : 0;
   const span = Math.max(b, d, h);
-  const sc = scene(c.id, {}, 1, '');
+  const sc = scene(c.id, {}, 1, '', V);
   sc.ground([[-0.1 * span, -0.12 * span, 0], [b + 0.1 * span, -0.12 * span, 0], [b + 0.1 * span, d + 0.1 * span, 0], [-0.1 * span, d + 0.1 * span, 0]]);
   const fr = d > y0 + 1e-6;
   const zRoof = fr ? [{ key: 'fr', P: [[0, y0, h], [b, y0, h], [b, d, h], [0, d, h]], fill: 'class="w3fr"', lbl: false, nosel: true }] : [];
-  const zSide = fr ? [{ key: 'fr', P: [[0, y0, 0], [0, d, 0], [0, d, h], [0, y0, h]], fill: 'class="w3fr"', lbl: false, nosel: true }] : [];
+  const zSide = X => (fr ? [{ key: 'fr', P: [[X, y0, 0], [X, d, 0], [X, d, h], [X, y0, h]], fill: 'class="w3fr"', lbl: false, nosel: true }] : []);
   const inner = [b / 2, d / 2, h / 2];
   sc.face([[0, 0, 0], [b, 0, 0], [b, 0, h], [0, 0, h]], [], { inner });
-  sc.face([[0, 0, 0], [0, d, 0], [0, d, h], [0, 0, h]], zSide, { inner });
+  sc.face([[0, 0, 0], [0, d, 0], [0, d, h], [0, 0, h]], zSide(0), { inner });
   sc.face([[0, 0, h], [b, 0, h], [b, d, h], [0, d, h]], zRoof, { inner });
-  sc.face([[b, 0, 0], [b, d, 0], [b, d, h], [b, 0, h]], [], { inner });
+  sc.face([[b, 0, 0], [b, d, 0], [b, d, h], [b, 0, h]], zSide(b), { inner });
   sc.face([[0, d, 0], [b, d, 0], [b, d, h], [0, d, h]], [], { inner });
   if (fr) {
     const yy = [y0 + (d - y0) * 0.3, y0 + (d - y0) * 0.75];
@@ -6983,28 +7189,51 @@ function fric(c, r) {
   }
   sc.line([0, y0, h], [b, y0, h], 'w3ax', -1e9);
   sc.text([b, y0 / 2, h], 'min(2b; 4h) = ' + F(lf, 2) + ' m', 'elab', 'start', 8, 0);
-  sc.text([b / 2, 0, 0], 'b = ' + F(b, 2) + ' m', 'elab', 'middle', 0, 20);
-  sc.text([0, d / 2, 0], 'd = ' + F(d, 2) + ' m', 'elab', 'end', -8, 16);
-  sc.dimZ([b + 0.04 * span, 0, 0], 0, h, 'h = ' + F(h, 2) + ' m', 'r');
+  const eY = V.VIEW[1] > 0 ? 0 : d, eX = V.VIEW[0] > 0 ? 0 : b;
+  sc.etext([0, eY, 0], [b, eY, 0], [0, eY ? 1 : -1, 0], 'b = ' + F(b, 2) + ' m');
+  sc.etext([eX, 0, 0], [eX, d, 0], [eX ? 1 : -1, 0, 0], 'd = ' + F(d, 2) + ' m');
+  sc.dimC([[0, 0], [b, 0], [b, d], [0, d]], 0.04 * span, 0, h, 'h = ' + F(h, 2) + ' m');
   windArrows(sc, [0.2, 0.5, 0.8].map(f => [f * b, -0.06 * span, 0.55 * h]), [0, 1], 0.25 * span, 'wiatr');
-  return render(sc, { title: 'Widok 3D – tarcie na powierzchniach równoległych do wiatru', legend: false, caption: fr ? 'A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> – dach i ściany boczne za odcinkiem min(2b; 4h) od krawędzi nawietrznej · F</tspan><tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = ' + F(Ffr, 2) + ' kN</tspan>' : 'd ≤ min(2b; 4h) – brak powierzchni tarcia (A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = 0)</tspan>' });
+  return mk(sc, { title: 'Widok 3D – tarcie na powierzchniach równoległych do wiatru', legend: false, caption: fr ? 'A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> – dach i ściany boczne za odcinkiem min(2b; 4h) od krawędzi nawietrznej · F</tspan><tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = ' + F(Ffr, 2) + ' kN</tspan>' : 'd ≤ min(2b; 4h) – brak powierzchni tarcia (A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = 0)</tspan>' });
 }
 
-/* wspólne wejście: c – pozycja, r – wyniki, D – kierunek (budynki), sel – wybrana strefa */
-function wind3d(c, r, D, sel) {
+/* nazwa widoku względem kierunku wiatru w (rzut) */
+function sideName(V, w) {
+  if (V.el > 80) return 'z góry';
+  const l = Math.hypot(V.VIEW[0], V.VIEW[1]) || 1, cs = (V.VIEW[0] * w[0] + V.VIEW[1] * w[1]) / l;
+  return cs > 0.5 ? 'od strony nawietrznej' : cs < -0.5 ? 'od strony zawietrznej' : 'z boku';
+}
+const BLD = ['walls', 'flat', 'mono', 'duo', 'hip'];
+/* wspólne wejście: c – pozycja, r – wyniki, D – kierunek (budynki), sel – wybrana strefa,
+   view – {da: obrót względem widoku domyślnego [°], el: wysokość [°], dual: dwa widoki z przeciwnych stron (budynki)} */
+function wind3d(c, r, D, sel, view) {
   if (!c || !r) return '';
+  const isB = BLD.includes(c.type);
+  if (isB && !D) return '';
+  view = view || {};
   try {
-    if (['walls', 'flat', 'mono', 'duo', 'hip'].includes(c.type)) return D ? bld(c, r, D, sel) : '';
-    if (c.type === 'canopy1' || c.type === 'canopy2') return canopy(c, r, sel);
-    if (c.type === 'fwall') return fwall(c, r, sel);
-    if (c.type === 'sign') return sign(c, r);
-    if (c.type === 'force') return force(c, r);
-    if (c.type === 'fric') return fric(c, r);
+    const az = (isB && D.th === '180' ? AZ0 + 180 : AZ0) + (isNum(view.da) ? view.da : 0);
+    const el = Math.min(Math.max(isNum(view.el) ? view.el : EL0, EL_MIN), EL_MAX);
+    const make = V => isB ? bld(c, r, D, sel, V) : c.type === 'canopy1' || c.type === 'canopy2' ? canopy(c, r, sel, V) : c.type === 'fwall' ? fwall(c, r, sel, V)
+      : c.type === 'sign' ? sign(c, r, V) : c.type === 'force' ? force(c, r, V) : c.type === 'fric' ? fric(c, r, V) : null;
+    const views = [mkView(az, el)];
+    if (isB && view.dual && el < 89.5) views.push(mkView(az + 180, el));
+    const parts = views.map(make);
+    if (!parts[0]) return '';
+    if (parts.length > 1) {
+      const w = D.th === '0' ? [0, 1] : D.th === '180' ? [0, -1] : [1, 0];
+      parts.forEach((pt, i) => { pt.sub = 'Widok ' + (i + 1) + ' – ' + sideName(pt.sc.V, w); });
+    }
+    return render(parts, parts[0].o);
   } catch (e) { if (root.console) console.error(e); }
   return '';
 }
 SVG.wind3d = wind3d;
 SVG.wind3d.clip = clip;
+SVG.wind3d.EL0 = EL0;
+SVG.wind3d.AZ0 = AZ0;
+SVG.wind3d.EL_MIN = EL_MIN;
+SVG.wind3d.EL_MAX = EL_MAX;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -7013,10 +7242,10 @@ SVG.wind3d.clip = clip;
    ObciążeniaEC – mapy klimatyczne (warstwy mapy Polski)
    • strefy przemarzania gruntu h_z = 0,8 / 1,0 / 1,2 / 1,4 m (PN-81/B-03020, rys. 1)
    • izotermy T_max i T_min powietrza w cieniu (ZK do PN-EN 1991-1-5)
-   UWAGA: obie mapy są REKONSTRUKCJĄ ORIENTACYJNĄ (granice stref przemarzania
-   wyznaczone z opisów i przypisań miast; izotermy – wygładzone pole z punktów
-   kontrolnych). Nie zastępują rysunków normowych – wartości dla działki należy
-   sprawdzić na mapie z normy i w razie potrzeby wpisać ręcznie.
+   Strefy przemarzania – granice wg mapy PN-81/B-03020 w opracowaniu StruSoft
+   (strusoft.com/pl/obciazenia). Izotermy – REKONSTRUKCJA ORIENTACYJNA (wygładzone
+   pole z punktów kontrolnych), nie zastępuje rysunków ZK – wartości dla działki
+   należy sprawdzić na mapie z normy i w razie potrzeby wpisać ręcznie.
    ===================================================================== */
 (function (root) {
 'use strict';
@@ -7025,7 +7254,6 @@ const { mx, my, ilon, ilat, MAP_W, MAP_H } = SVG;
 const K = GEO.K;
 const f1 = v => v.toFixed(1);
 const rp = r => r.map((p, i) => (i ? 'L' : 'M') + f1(mx(p[0])) + ' ' + f1(my(p[1]))).join('') + 'Z';
-const pl = r => r.map((p, i) => (i ? 'L' : 'M') + f1(mx(p[0])) + ' ' + f1(my(p[1]))).join('');
 function inRing(x, y, r) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
 const inPL = (lon, lat) => GEO.snow().some(f => inRing(lon, lat, f.rings[0]));
 /* obrys kraju jako maska (suma stref śniegowych; obrys maski usuwa jasne szwy na styku kształtów) */
@@ -7034,29 +7262,35 @@ const clipPaths = () => CLIP || (CLIP = GEO.snow().map(f => `<path fill="#fff" s
 const masked = inner => `<mask id="@ID@" maskUnits="userSpaceOnUse" x="-60" y="-60" width="${MAP_W + 120}" height="${MAP_H + 120}">${clipPaths()}</mask><g mask="url(#@ID@)">${inner}</g>`;
 
 /* ---------------- strefy przemarzania gruntu ----------------
-   granice (lon, lat) z północy na południe; strefa IV (1,4 m) – na wschód od Kętrzyna przez Ełk do granicy państwa */
-const B1 = [[17.3, 55.6], [17.2, 54.6], [16.95, 54.0], [16.7, 53.45], [16.55, 53.0], [16.6, 52.55], [16.75, 52.15], [16.95, 51.8], [17.35, 51.45], [17.65, 51.05], [18.05, 50.6], [18.15, 50.2], [18.3, 49.6], [18.4, 48.4]];
-const B2 = [[19.5, 55.6], [19.6, 54.45], [19.75, 54.0], [20.05, 53.6], [20.5, 53.15], [21.1, 52.75], [21.6, 52.35], [22.0, 51.95], [22.25, 51.5], [22.3, 51.1], [22.25, 50.6], [22.15, 50.1], [21.95, 49.6], [21.8, 48.4]];
-const Z14 = [[21.37, 55.6], [21.37, 54.08], [22.36, 53.83], [23.0, 53.72], [25.2, 53.6], [25.2, 55.6]];
+   granice stref wg mapy PN-81/B-03020 w opracowaniu StruSoft (strusoft.com/pl/obciazenia, warstwa „Przemarzanie”),
+   uproszczone (tolerancja ok. 0,0025°, ~250 m); [kod, [pierścień zewnętrzny, otwory…]] (lon, lat) */
+const FZD = [["F12",[[[18.833,49.574],[18.838,49.562],[18.859,49.551],[18.858,49.538],[18.844,49.534],[18.845,49.528],[18.837,49.524],[18.843,49.519],[18.897,49.514],[18.942,49.519],[18.972,49.504],[18.973,49.497],[18.96,49.483],[18.97,49.477],[18.961,49.455],[18.974,49.452],[18.988,49.432],[18.986,49.422],[18.969,49.413],[18.971,49.402],[18.98,49.395],[18.99,49.398],[19.027,49.394],[19.045,49.4],[19.054,49.415],[19.07,49.412],[19.073,49.418],[19.091,49.416],[19.107,49.404],[19.122,49.403],[19.137,49.41],[19.153,49.404],[19.177,49.414],[19.188,49.41],[19.197,49.415],[19.186,49.435],[19.197,49.447],[19.208,49.452],[19.219,49.449],[19.225,49.454],[19.228,49.464],[19.22,49.469],[19.232,49.488],[19.228,49.492],[19.235,49.495],[19.234,49.511],[19.261,49.527],[19.261,49.531],[19.282,49.535],[19.293,49.533],[19.316,49.537],[19.319,49.531],[19.362,49.536],[19.367,49.554],[19.374,49.559],[19.371,49.567],[19.4,49.574],[19.41,49.592],[19.441,49.598],[19.448,49.614],[19.455,49.611],[19.467,49.614],[19.475,49.605],[19.468,49.596],[19.478,49.588],[19.51,49.581],[19.522,49.572],[19.529,49.573],[19.53,49.536],[19.552,49.507],[19.554,49.49],[19.581,49.455],[19.597,49.459],[19.611,49.447],[19.641,49.458],[19.638,49.441],[19.649,49.435],[19.635,49.413],[19.639,49.409],[19.644,49.411],[19.686,49.403],[19.719,49.387],[19.746,49.408],[19.768,49.413],[19.791,49.411],[19.791,49.383],[19.804,49.364],[19.795,49.345],[19.805,49.323],[19.793,49.303],[19.794,49.296],[19.81,49.295],[19.823,49.277],[19.793,49.268],[19.785,49.247],[19.766,49.235],[19.767,49.223],[19.758,49.216],[19.763,49.208],[19.779,49.205],[19.784,49.199],[19.795,49.198],[19.808,49.206],[19.82,49.2],[19.829,49.202],[19.841,49.194],[19.869,49.196],[19.902,49.213],[19.903,49.231],[19.932,49.236],[19.971,49.23],[19.982,49.232],[20.009,49.22],[20.006,49.213],[20.02,49.202],[20.04,49.197],[20.076,49.179],[20.088,49.18],[20.084,49.196],[20.087,49.208],[20.102,49.223],[20.101,49.25],[20.129,49.277],[20.13,49.296],[20.146,49.318],[20.15,49.319],[20.157,49.311],[20.158,49.303],[20.176,49.314],[20.169,49.321],[20.171,49.328],[20.184,49.328],[20.195,49.342],[20.213,49.345],[20.222,49.352],[20.232,49.346],[20.242,49.35],[20.266,49.347],[20.273,49.351],[20.293,49.352],[20.314,49.343],[20.326,49.366],[20.321,49.377],[20.329,49.391],[20.318,49.393],[20.325,49.403],[20.362,49.398],[20.376,49.408],[20.382,49.391],[20.393,49.391],[20.412,49.395],[20.417,49.406],[20.433,49.397],[20.437,49.407],[20.429,49.408],[20.43,49.416],[20.435,49.418],[20.446,49.412],[20.45,49.415],[20.472,49.416],[20.503,49.404],[20.51,49.393],[20.547,49.386],[20.558,49.378],[20.576,49.376],[20.58,49.383],[20.6,49.388],[20.606,49.401],[20.614,49.402],[20.615,49.418],[20.643,49.401],[20.651,49.401],[20.665,49.404],[20.693,49.42],[20.723,49.42],[20.728,49.415],[20.744,49.415],[20.742,49.404],[20.758,49.4],[20.747,49.392],[20.762,49.383],[20.758,49.374],[20.764,49.371],[20.785,49.374],[20.782,49.362],[20.8,49.363],[20.809,49.359],[20.81,49.355],[20.804,49.36],[20.798,49.358],[20.802,49.355],[20.799,49.343],[20.81,49.348],[20.826,49.334],[20.84,49.335],[20.853,49.346],[20.865,49.348],[20.882,49.333],[20.878,49.32],[20.884,49.319],[20.897,49.325],[20.906,49.322],[20.903,49.316],[20.926,49.296],[20.97,49.31],[20.987,49.307],[20.994,49.313],[20.988,49.327],[21.004,49.333],[21.011,49.348],[21.016,49.347],[21.044,49.365],[21.054,49.362],[21.066,49.365],[21.075,49.359],[21.079,49.364],[21.094,49.365],[21.104,49.376],[21.067,49.396],[21.066,49.402],[21.054,49.404],[21.047,49.417],[21.096,49.429],[21.114,49.424],[21.124,49.437],[21.152,49.427],[21.155,49.421],[21.192,49.401],[21.201,49.405],[21.208,49.403],[21.227,49.417],[21.224,49.427],[21.234,49.438],[21.241,49.434],[21.265,49.447],[21.267,49.457],[21.277,49.461],[21.307,49.448],[21.345,49.45],[21.369,49.439],[21.373,49.433],[21.401,49.434],[21.434,49.412],[21.456,49.416],[21.474,49.414],[21.489,49.429],[21.496,49.43],[21.517,49.418],[21.523,49.42],[21.518,49.424],[21.53,49.435],[21.551,49.433],[21.565,49.441],[21.584,49.434],[21.602,49.435],[21.615,49.445],[21.631,49.447],[21.657,49.424],[21.659,49.417],[21.681,49.411],[21.701,49.418],[21.724,49.411],[21.726,49.399],[21.735,49.399],[21.739,49.393],[21.763,49.383],[21.766,49.367],[21.778,49.356],[21.791,49.359],[21.789,49.37],[21.803,49.382],[21.817,49.384],[21.826,49.391],[21.84,49.392],[21.859,49.369],[21.875,49.374],[21.887,49.369],[21.904,49.35],[21.918,49.354],[21.932,49.346],[21.961,49.349],[21.983,49.31],[22.011,49.289],[22.034,49.279],[22.03,49.263],[22.041,49.255],[22.03,49.225],[22.062,49.212],[22.144,49.2],[22.145,49.192],[22.176,49.183],[22.188,49.174],[22.211,49.186],[22.223,49.184],[22.231,49.181],[22.236,49.169],[22.228,49.163],[22.225,49.153],[22.246,49.153],[22.282,49.142],[22.32,49.136],[22.335,49.147],[22.366,49.147],[22.377,49.134],[22.39,49.127],[22.392,49.118],[22.423,49.099],[22.455,49.104],[22.497,49.086],[22.511,49.092],[22.539,49.095],[22.56,49.087],[22.582,49.097],[22.6,49.093],[22.605,49.084],[22.631,49.076],[22.638,49.061],[22.652,49.051],[22.669,49.048],[22.683,49.039],[22.699,49.05],[22.718,49.053],[22.752,49.043],[22.762,49.052],[22.773,49.052],[22.809,49.035],[22.813,49.025],[22.823,49.023],[22.834,49.026],[22.844,49.005],[22.86,49.002],[22.892,49.008],[22.894,49.018],[22.879,49.025],[22.874,49.033],[22.878,49.04],[22.866,49.041],[22.876,49.051],[22.866,49.06],[22.866,49.069],[22.872,49.072],[22.868,49.077],[22.884,49.082],[22.893,49.095],[22.856,49.104],[22.858,49.109],[22.85,49.115],[22.842,49.11],[22.829,49.112],[22.831,49.118],[22.816,49.128],[22.793,49.138],[22.789,49.157],[22.76,49.153],[22.741,49.157],[22.752,49.181],[22.747,49.184],[22.733,49.182],[22.721,49.166],[22.707,49.175],[22.723,49.196],[22.729,49.197],[22.735,49.212],[22.747,49.217],[22.72,49.221],[22.715,49.227],[22.721,49.241],[22.74,49.247],[22.751,49.317],[22.743,49.336],[22.747,49.36],[22.713,49.436],[22.697,49.495],[22.67,49.498],[22.651,49.508],[22.641,49.53],[22.663,49.539],[22.675,49.549],[22.685,49.572],[22.783,49.657],[22.787,49.676],[22.806,49.693],[22.822,49.694],[22.848,49.71],[22.873,49.741],[22.897,49.752],[22.902,49.768],[22.933,49.793],[22.962,49.805],[22.957,49.811],[22.971,49.839],[22.995,49.842],[23.031,49.88],[23.108,49.942],[23.112,49.952],[23.084,49.949],[23.013,49.933],[22.851,49.88],[22.649,49.847],[22.443,49.797],[22.39,49.788],[22.271,49.785],[22.057,49.796],[21.865,49.787],[21.743,49.799],[21.643,49.799],[21.59,49.792],[21.436,49.746],[21.397,49.739],[21.352,49.744],[21.306,49.76],[21.25,49.793],[21.203,49.813],[21.103,49.828],[21.041,49.826],[21.013,49.821],[20.965,49.809],[20.884,49.779],[20.828,49.769],[20.795,49.767],[20.725,49.771],[20.617,49.788],[20.347,49.816],[20.283,49.819],[20.238,49.816],[20.135,49.798],[20.109,49.789],[20.016,49.74],[19.959,49.723],[19.897,49.714],[19.853,49.718],[19.778,49.737],[19.706,49.765],[19.643,49.781],[19.561,49.798],[19.511,49.803],[19.485,49.796],[19.425,49.768],[19.382,49.754],[19.306,49.743],[19.181,49.733],[19.111,49.717],[19.057,49.684],[18.999,49.611],[18.974,49.592],[18.941,49.581],[18.894,49.575]]]],["F08",[[[16.827,54.583],[16.765,54.57],[16.689,54.57],[16.614,54.56],[16.53,54.541],[16.437,54.491],[16.395,54.448],[16.374,54.438],[16.33,54.396],[16.262,54.349],[16.185,54.305],[16.102,54.274],[16.004,54.255],[15.848,54.241],[15.676,54.201],[15.588,54.188],[15.553,54.188],[15.524,54.175],[15.491,54.167],[15.429,54.165],[15.286,54.147],[15.247,54.135],[15.06,54.095],[14.929,54.062],[14.728,54.023],[14.668,54.003],[14.499,53.963],[14.441,53.93],[14.392,53.916],[14.345,53.912],[14.316,53.916],[14.303,53.92],[14.302,53.93],[14.28,53.938],[14.271,53.935],[14.273,53.924],[14.25,53.924],[14.227,53.93],[14.208,53.916],[14.185,53.914],[14.206,53.911],[14.215,53.881],[14.212,53.868],[14.284,53.772],[14.267,53.754],[14.274,53.744],[14.267,53.699],[14.284,53.683],[14.282,53.674],[14.271,53.667],[14.285,53.659],[14.284,53.634],[14.317,53.618],[14.314,53.565],[14.303,53.553],[14.319,53.53],[14.316,53.525],[14.327,53.504],[14.351,53.496],[14.358,53.457],[14.371,53.456],[14.373,53.409],[14.395,53.376],[14.39,53.354],[14.405,53.347],[14.415,53.324],[14.407,53.309],[14.415,53.302],[14.421,53.276],[14.445,53.274],[14.451,53.262],[14.431,53.239],[14.409,53.223],[14.406,53.211],[14.377,53.202],[14.366,53.172],[14.374,53.154],[14.387,53.142],[14.378,53.112],[14.37,53.105],[14.366,53.079],[14.345,53.052],[14.259,53.003],[14.175,52.976],[14.161,52.965],[14.144,52.961],[14.139,52.952],[14.143,52.933],[14.162,52.888],[14.155,52.871],[14.124,52.845],[14.13,52.828],[14.145,52.824],[14.217,52.817],[14.28,52.774],[14.352,52.751],[14.424,52.696],[14.431,52.683],[14.458,52.674],[14.463,52.663],[14.596,52.611],[14.614,52.587],[14.64,52.57],[14.618,52.557],[14.604,52.531],[14.616,52.508],[14.632,52.502],[14.633,52.49],[14.614,52.478],[14.61,52.465],[14.579,52.442],[14.562,52.44],[14.548,52.432],[14.547,52.414],[14.535,52.394],[14.552,52.374],[14.552,52.354],[14.563,52.338],[14.562,52.328],[14.573,52.324],[14.585,52.306],[14.576,52.289],[14.602,52.272],[14.693,52.256],[14.715,52.237],[14.708,52.212],[14.686,52.196],[14.705,52.17],[14.679,52.144],[14.682,52.117],[14.7,52.098],[14.724,52.093],[14.741,52.085],[14.758,52.067],[14.757,52.061],[14.745,52.054],[14.748,52.032],[14.725,52.008],[14.714,52.004],[14.722,51.995],[14.716,51.982],[14.705,51.976],[14.707,51.966],[14.721,51.953],[14.719,51.941],[14.704,51.931],[14.706,51.924],[14.691,51.908],[14.694,51.901],[14.675,51.895],[14.673,51.889],[14.663,51.891],[14.644,51.867],[14.623,51.858],[14.612,51.858],[14.607,51.852],[14.612,51.846],[14.603,51.847],[14.606,51.841],[14.596,51.842],[14.591,51.839],[14.591,51.82],[14.605,51.805],[14.631,51.802],[14.646,51.794],[14.655,51.774],[14.65,51.763],[14.663,51.758],[14.657,51.74],[14.668,51.726],[14.676,51.724],[14.689,51.709],[14.725,51.691],[14.736,51.689],[14.737,51.679],[14.747,51.676],[14.758,51.66],[14.751,51.652],[14.756,51.646],[14.754,51.627],[14.764,51.617],[14.765,51.608],[14.73,51.584],[14.727,51.575],[14.711,51.563],[14.729,51.55],[14.729,51.531],[14.751,51.522],[14.797,51.518],[14.813,51.506],[14.833,51.503],[14.853,51.489],[14.866,51.49],[14.87,51.485],[14.887,51.488],[14.898,51.482],[14.916,51.484],[14.922,51.482],[14.927,51.473],[14.947,51.472],[14.953,51.468],[14.956,51.459],[14.974,51.442],[14.97,51.432],[14.959,51.431],[14.966,51.427],[14.967,51.416],[14.959,51.411],[14.969,51.398],[14.958,51.396],[14.966,51.391],[14.969,51.379],[14.984,51.374],[14.977,51.365],[14.965,51.362],[14.974,51.359],[14.987,51.329],[15.009,51.317],[15.013,51.301],[15.033,51.294],[15.034,51.278],[15.042,51.274],[15.037,51.258],[15.023,51.25],[15.038,51.244],[15.016,51.228],[15.016,51.214],[15.011,51.214],[15.008,51.205],[15.014,51.196],[15.005,51.191],[15.005,51.169],[14.993,51.162],[15.001,51.15],[14.991,51.142],[14.998,51.123],[14.988,51.116],[14.982,51.117],[14.984,51.09],[14.976,51.084],[14.979,51.077],[14.968,51.071],[14.965,51.05],[14.954,51.047],[14.948,51.039],[14.948,51.028],[14.935,51.021],[14.938,51.012],[14.929,50.998],[14.917,50.995],[14.919,50.975],[14.903,50.972],[14.893,50.95],[14.897,50.941],[14.875,50.931],[14.866,50.917],[14.822,50.888],[14.819,50.874],[14.823,50.871],[14.832,50.873],[14.853,50.869],[14.864,50.871],[14.867,50.877],[14.876,50.877],[14.897,50.867],[14.9,50.876],[14.959,50.862],[14.986,50.869],[15.002,50.869],[14.995,50.891],[14.996,50.901],[15.006,50.906],[14.998,50.908],[14.989,50.922],[15.014,50.94],[15.011,50.962],[15.017,50.967],[15.006,50.986],[14.989,50.978],[14.968,50.99],[14.985,51.011],[14.997,51.009],[15.024,51.023],[15.039,51.012],[15.056,51.012],[15.061,51.023],[15.077,51.014],[15.102,51.012],[15.107,51.01],[15.097,51.002],[15.101,50.994],[15.128,50.99],[15.14,50.992],[15.133,50.994],[15.144,51.013],[15.172,51.02],[15.177,50.993],[15.171,50.987],[15.189,50.98],[15.2,50.984],[15.197,50.988],[15.204,50.992],[15.242,50.997],[15.237,50.995],[15.243,50.988],[15.239,50.986],[15.248,50.98],[15.274,50.98],[15.274,50.963],[15.288,50.958],[15.29,50.949],[15.391,50.944],[15.529,50.922],[15.699,50.912],[15.749,50.905],[15.805,50.891],[15.897,50.846],[15.981,50.771],[16.035,50.735],[16.07,50.719],[16.13,50.704],[16.337,50.682],[16.379,50.67],[16.426,50.645],[16.47,50.613],[16.51,50.574],[16.534,50.539],[16.545,50.432],[16.568,50.346],[16.58,50.326],[16.604,50.31],[16.643,50.294],[16.669,50.291],[16.723,50.294],[16.757,50.304],[16.882,50.363],[16.917,50.375],[16.908,50.391],[16.899,50.39],[16.86,50.411],[16.887,50.444],[16.908,50.449],[16.974,50.418],[16.998,50.428],[17.014,50.419],[17.024,50.421],[17.03,50.415],[17.059,50.407],[17.153,50.43],[17.298,50.445],[17.376,50.471],[17.432,50.498],[17.449,50.514],[17.459,50.533],[17.468,50.625],[17.48,50.658],[17.501,50.684],[17.53,50.7],[17.618,50.733],[17.661,50.756],[17.717,50.832],[17.749,50.91],[17.774,50.941],[17.801,50.959],[17.856,50.982],[17.897,51.006],[17.915,51.026],[17.933,51.062],[17.957,51.084],[18.042,51.135],[18.123,51.175],[18.133,51.206],[18.119,51.28],[18.135,51.358],[18.15,51.376],[18.176,51.393],[18.264,51.427],[18.297,51.445],[18.334,51.49],[18.362,51.651],[18.424,51.813],[18.424,51.845],[18.391,51.954],[18.393,51.982],[18.413,52.019],[18.466,52.081],[18.478,52.107],[18.472,52.14],[18.447,52.187],[18.433,52.231],[18.42,52.249],[18.383,52.28],[18.374,52.3],[18.372,52.456],[18.359,52.536],[18.337,52.565],[18.241,52.642],[18.193,52.714],[18.103,52.783],[18.021,52.828],[17.808,52.904],[17.696,52.929],[17.626,52.951],[17.582,52.976],[17.57,52.995],[17.565,53.022],[17.568,53.066],[17.602,53.143],[17.634,53.199],[17.666,53.235],[17.754,53.296],[18.04,53.451],[18.081,53.482],[18.149,53.542],[18.162,53.578],[18.153,53.618],[18.154,53.647],[18.172,53.673],[18.215,53.706],[18.221,53.719],[18.216,53.734],[18.203,53.748],[18.184,53.758],[18.116,53.777],[18.084,53.79],[18.072,53.803],[18.065,53.832],[18.048,53.862],[18.023,53.881],[17.929,53.925],[17.913,53.942],[17.872,54.011],[17.85,54.028],[17.737,54.066],[17.67,54.115],[17.647,54.126],[17.6,54.136],[17.469,54.148],[17.436,54.156],[17.381,54.175],[17.324,54.204],[17.289,54.227],[17.278,54.239],[17.257,54.292],[17.2,54.337],[17.16,54.352],[17.071,54.368],[17.022,54.383],[16.996,54.41],[16.976,54.479],[16.956,54.506]]]],["F12",[[[20.687,50.916],[20.813,50.901],[20.865,50.899],[20.953,50.905],[21.012,50.917],[21.05,50.937],[21.115,51.006],[21.132,51.039],[21.128,51.088],[21.106,51.118],[21.072,51.132],[21.017,51.144],[20.742,51.183],[20.697,51.183],[20.619,51.173],[20.562,51.161],[20.519,51.144],[20.487,51.124],[20.455,51.086],[20.451,51.029],[20.468,50.985],[20.503,50.957],[20.527,50.948],[20.58,50.934]]]],["F10",[[[19.728,54.448],[19.647,54.453],[19.638,54.459],[19.546,54.419],[19.407,54.381],[19.307,54.363],[19.166,54.35],[18.989,54.345],[18.969,54.35],[18.954,54.359],[18.946,54.358],[18.946,54.362],[18.924,54.347],[18.898,54.347],[18.851,54.352],[18.781,54.371],[18.727,54.376],[18.718,54.38],[18.725,54.387],[18.715,54.385],[18.708,54.39],[18.732,54.394],[18.724,54.398],[18.731,54.403],[18.718,54.409],[18.698,54.401],[18.662,54.413],[18.655,54.408],[18.636,54.41],[18.593,54.429],[18.57,54.448],[18.562,54.462],[18.569,54.485],[18.551,54.513],[18.556,54.518],[18.562,54.517],[18.563,54.534],[18.549,54.572],[18.516,54.607],[18.512,54.634],[18.487,54.63],[18.469,54.634],[18.468,54.638],[18.475,54.64],[18.471,54.643],[18.474,54.65],[18.464,54.66],[18.466,54.686],[18.473,54.695],[18.447,54.704],[18.418,54.723],[18.394,54.73],[18.396,54.746],[18.417,54.769],[18.42,54.785],[18.427,54.788],[18.523,54.755],[18.529,54.749],[18.618,54.722],[18.654,54.7],[18.668,54.699],[18.677,54.692],[18.686,54.695],[18.704,54.687],[18.764,54.638],[18.779,54.613],[18.801,54.605],[18.799,54.601],[18.808,54.594],[18.824,54.6],[18.829,54.608],[18.826,54.623],[18.794,54.648],[18.733,54.682],[18.662,54.711],[18.434,54.789],[18.421,54.798],[18.37,54.814],[18.329,54.835],[17.968,54.832],[17.915,54.827],[17.915,54.824],[17.756,54.802],[17.627,54.777],[17.551,54.77],[17.47,54.757],[17.343,54.748],[17.242,54.73],[17.152,54.699],[17.051,54.67],[16.952,54.613],[16.89,54.592],[16.827,54.583],[16.956,54.506],[16.976,54.479],[16.996,54.41],[17.022,54.383],[17.071,54.368],[17.16,54.352],[17.2,54.337],[17.257,54.292],[17.278,54.239],[17.289,54.227],[17.324,54.204],[17.381,54.175],[17.436,54.156],[17.469,54.148],[17.6,54.136],[17.647,54.126],[17.67,54.115],[17.737,54.066],[17.85,54.028],[17.872,54.011],[17.913,53.942],[17.929,53.925],[18.023,53.881],[18.048,53.862],[18.065,53.832],[18.072,53.803],[18.084,53.79],[18.116,53.777],[18.184,53.758],[18.203,53.748],[18.216,53.734],[18.221,53.719],[18.215,53.706],[18.172,53.673],[18.154,53.647],[18.153,53.618],[18.162,53.578],[18.149,53.542],[18.081,53.482],[18.04,53.451],[17.754,53.296],[17.666,53.235],[17.634,53.199],[17.602,53.143],[17.568,53.066],[17.565,53.022],[17.57,52.995],[17.582,52.976],[17.626,52.951],[17.696,52.929],[17.808,52.904],[18.021,52.828],[18.103,52.783],[18.193,52.714],[18.241,52.642],[18.337,52.565],[18.359,52.536],[18.372,52.456],[18.374,52.3],[18.383,52.28],[18.42,52.249],[18.433,52.231],[18.478,52.117],[18.466,52.081],[18.413,52.019],[18.393,51.982],[18.391,51.954],[18.424,51.845],[18.424,51.813],[18.362,51.651],[18.334,51.49],[18.297,51.445],[18.264,51.427],[18.176,51.393],[18.15,51.376],[18.135,51.358],[18.119,51.28],[18.133,51.206],[18.123,51.175],[18.042,51.135],[17.957,51.084],[17.933,51.062],[17.915,51.026],[17.897,51.006],[17.856,50.982],[17.801,50.959],[17.774,50.941],[17.749,50.91],[17.717,50.832],[17.661,50.756],[17.618,50.733],[17.53,50.7],[17.501,50.684],[17.48,50.658],[17.468,50.625],[17.459,50.533],[17.449,50.514],[17.432,50.498],[17.376,50.471],[17.298,50.445],[17.153,50.43],[17.059,50.407],[17.081,50.402],[17.085,50.406],[17.111,50.405],[17.111,50.394],[17.122,50.394],[17.143,50.38],[17.157,50.38],[17.184,50.39],[17.204,50.386],[17.201,50.364],[17.248,50.332],[17.282,50.319],[17.311,50.32],[17.328,50.327],[17.349,50.328],[17.338,50.313],[17.354,50.308],[17.346,50.298],[17.348,50.287],[17.338,50.283],[17.35,50.264],[17.363,50.265],[17.366,50.282],[17.389,50.283],[17.407,50.274],[17.421,50.277],[17.431,50.263],[17.43,50.254],[17.438,50.252],[17.454,50.257],[17.458,50.27],[17.465,50.267],[17.496,50.275],[17.563,50.27],[17.591,50.279],[17.604,50.268],[17.617,50.267],[17.651,50.278],[17.686,50.299],[17.687,50.328],[17.723,50.318],[17.729,50.303],[17.752,50.3],[17.727,50.274],[17.725,50.257],[17.765,50.236],[17.757,50.221],[17.759,50.207],[17.744,50.203],[17.717,50.205],[17.705,50.185],[17.642,50.176],[17.626,50.169],[17.607,50.171],[17.593,50.16],[17.611,50.14],[17.639,50.131],[17.65,50.111],[17.677,50.103],[17.683,50.117],[17.697,50.117],[17.718,50.106],[17.731,50.097],[17.731,50.088],[17.75,50.077],[17.759,50.066],[17.757,50.06],[17.772,50.046],[17.77,50.036],[17.777,50.031],[17.772,50.025],[17.778,50.02],[17.795,50.018],[17.795,50.014],[17.828,50.011],[17.837,50.004],[17.827,49.994],[17.85,49.987],[17.869,49.972],[17.885,49.979],[17.923,49.979],[17.954,50.005],[17.973,50.009],[17.984,50.005],[17.992,50.015],[18.005,50.018],[18.007,50.011],[18.046,50.008],[18.041,50.013],[18.049,50.028],[18.044,50.037],[18.025,50.039],[18.013,50.03],[18.004,50.038],[18.005,50.053],[18.034,50.066],[18.05,50.058],[18.062,50.059],[18.066,50.048],[18.089,50.044],[18.086,50.032],[18.103,50.023],[18.093,50.015],[18.117,49.994],[18.134,49.997],[18.154,49.982],[18.169,49.986],[18.168,49.998],[18.173,50.0],[18.19,49.999],[18.193,49.995],[18.206,49.998],[18.214,49.972],[18.278,49.964],[18.279,49.94],[18.29,49.929],[18.299,49.929],[18.299,49.924],[18.318,49.916],[18.333,49.928],[18.341,49.926],[18.346,49.931],[18.343,49.935],[18.35,49.934],[18.347,49.94],[18.335,49.94],[18.338,49.946],[18.392,49.934],[18.431,49.938],[18.433,49.928],[18.464,49.922],[18.485,49.906],[18.531,49.9],[18.547,49.909],[18.54,49.912],[18.54,49.926],[18.559,49.918],[18.572,49.922],[18.58,49.906],[18.566,49.881],[18.58,49.867],[18.59,49.868],[18.606,49.862],[18.604,49.857],[18.584,49.852],[18.589,49.846],[18.569,49.834],[18.569,49.83],[18.582,49.818],[18.586,49.805],[18.593,49.802],[18.615,49.753],[18.629,49.747],[18.625,49.722],[18.653,49.708],[18.667,49.709],[18.668,49.703],[18.694,49.707],[18.706,49.704],[18.719,49.684],[18.735,49.682],[18.739,49.677],[18.751,49.677],[18.764,49.685],[18.781,49.685],[18.805,49.679],[18.81,49.671],[18.806,49.651],[18.824,49.614],[18.823,49.604],[18.829,49.595],[18.839,49.595],[18.833,49.574],[18.894,49.575],[18.941,49.581],[18.974,49.592],[18.999,49.611],[19.057,49.684],[19.111,49.717],[19.181,49.733],[19.306,49.743],[19.382,49.754],[19.425,49.768],[19.485,49.796],[19.511,49.803],[19.561,49.798],[19.643,49.781],[19.706,49.765],[19.778,49.737],[19.853,49.718],[19.897,49.714],[19.959,49.723],[20.016,49.74],[20.109,49.789],[20.135,49.798],[20.181,49.808],[20.283,49.819],[20.347,49.816],[20.617,49.788],[20.725,49.771],[20.795,49.767],[20.828,49.769],[20.884,49.779],[20.965,49.809],[21.013,49.821],[21.041,49.826],[21.103,49.828],[21.203,49.813],[21.25,49.793],[21.306,49.76],[21.352,49.744],[21.397,49.739],[21.436,49.746],[21.59,49.792],[21.643,49.799],[21.743,49.799],[21.865,49.787],[22.057,49.796],[22.271,49.785],[22.39,49.788],[22.443,49.797],[22.649,49.847],[22.851,49.88],[23.013,49.933],[23.084,49.949],[23.112,49.952],[23.143,49.971],[23.213,50.031],[23.216,50.047],[23.239,50.054],[23.265,50.079],[23.279,50.086],[23.279,50.1],[23.297,50.103],[23.314,50.112],[23.38,50.159],[23.429,50.184],[23.47,50.218],[23.506,50.23],[23.581,50.266],[23.612,50.299],[23.631,50.305],[23.639,50.321],[23.686,50.332],[23.697,50.366],[23.709,50.379],[23.727,50.388],[23.803,50.405],[23.941,50.414],[23.997,50.412],[24.006,50.435],[24.035,50.445],[24.07,50.503],[24.091,50.562],[24.09,50.578],[24.099,50.599],[24.092,50.623],[24.098,50.637],[24.094,50.635],[24.08,50.645],[24.089,50.651],[24.087,50.669],[24.071,50.678],[24.062,50.678],[24.075,50.711],[24.072,50.721],[24.046,50.717],[24.018,50.725],[24.02,50.747],[24.015,50.747],[24.013,50.758],[24.025,50.76],[24.024,50.766],[24.01,50.772],[23.977,50.77],[23.957,50.794],[23.965,50.802],[23.964,50.814],[23.99,50.837],[24.007,50.841],[24.019,50.839],[24.019,50.841],[24.034,50.836],[24.035,50.84],[24.046,50.839],[24.04,50.836],[24.045,50.834],[24.097,50.837],[24.132,50.849],[24.143,50.858],[24.145,50.87],[24.117,50.87],[24.113,50.875],[24.099,50.877],[24.087,50.889],[24.052,50.891],[24.047,50.901],[23.999,50.927],[23.987,50.945],[23.97,50.951],[23.967,50.979],[23.957,50.991],[23.939,51.003],[23.916,51.008],[23.916,51.012],[23.935,51.015],[23.918,51.025],[23.917,51.03],[23.931,51.038],[23.914,51.041],[23.92,51.046],[23.909,51.067],[23.911,51.074],[23.905,51.078],[23.904,51.075],[23.892,51.075],[23.885,51.082],[23.876,51.079],[23.871,51.095],[23.857,51.099],[23.862,51.103],[23.85,51.125],[23.86,51.131],[23.863,51.128],[23.869,51.129],[23.871,51.145],[23.862,51.157],[23.85,51.155],[23.849,51.161],[23.824,51.162],[23.826,51.167],[23.814,51.171],[23.809,51.185],[23.787,51.189],[23.782,51.199],[23.768,51.2],[23.754,51.211],[23.739,51.215],[23.736,51.219],[23.743,51.224],[23.739,51.232],[23.727,51.236],[23.726,51.262],[23.717,51.264],[23.72,51.268],[23.704,51.282],[23.686,51.29],[23.663,51.292],[23.656,51.287],[23.646,51.292],[23.652,51.3],[23.64,51.31],[23.643,51.314],[23.636,51.319],[23.636,51.329],[23.648,51.34],[23.656,51.339],[23.656,51.359],[23.669,51.362],[23.667,51.368],[23.687,51.369],[23.681,51.38],[23.687,51.389],[23.677,51.394],[23.697,51.403],[23.701,51.41],[23.693,51.414],[23.701,51.421],[23.689,51.419],[23.677,51.431],[23.686,51.435],[23.683,51.445],[23.675,51.441],[23.667,51.445],[23.651,51.446],[23.647,51.459],[23.653,51.459],[23.669,51.471],[23.674,51.47],[23.67,51.483],[23.658,51.491],[23.653,51.487],[23.638,51.486],[23.621,51.496],[23.617,51.51],[23.625,51.514],[23.613,51.529],[23.605,51.528],[23.593,51.535],[23.587,51.529],[23.565,51.534],[23.566,51.551],[23.578,51.558],[23.568,51.562],[23.567,51.579],[23.553,51.584],[23.549,51.598],[23.543,51.6],[23.546,51.622],[23.54,51.633],[23.549,51.641],[23.537,51.645],[23.544,51.661],[23.558,51.665],[23.552,51.676],[23.556,51.681],[23.549,51.687],[23.56,51.698],[23.549,51.703],[23.555,51.709],[23.547,51.71],[23.553,51.715],[23.547,51.724],[23.535,51.723],[23.535,51.728],[23.527,51.73],[23.53,51.742],[23.561,51.761],[23.574,51.757],[23.588,51.76],[23.597,51.772],[23.612,51.772],[23.616,51.778],[23.631,51.782],[23.63,51.792],[23.635,51.791],[23.641,51.8],[23.628,51.819],[23.622,51.821],[23.62,51.831],[23.603,51.83],[23.609,51.837],[23.601,51.842],[23.611,51.845],[23.617,51.857],[23.61,51.861],[23.607,51.876],[23.62,51.878],[23.63,51.873],[23.622,51.884],[23.638,51.895],[23.618,51.904],[23.62,51.911],[23.612,51.917],[23.621,51.925],[23.631,51.923],[23.631,51.929],[23.646,51.934],[23.642,51.948],[23.627,51.95],[23.64,51.953],[23.651,51.963],[23.669,51.965],[23.665,51.979],[23.686,51.987],[23.689,51.992],[23.658,52.021],[23.663,52.024],[23.663,52.04],[23.653,52.055],[23.643,52.058],[23.645,52.061],[23.655,52.06],[23.644,52.065],[23.654,52.071],[23.643,52.077],[23.64,52.086],[23.62,52.091],[23.612,52.098],[23.613,52.104],[23.619,52.105],[23.617,52.109],[23.608,52.11],[23.599,52.117],[23.58,52.12],[23.57,52.116],[23.556,52.118],[23.557,52.111],[23.549,52.11],[23.542,52.129],[23.521,52.133],[23.51,52.15],[23.502,52.147],[23.488,52.152],[23.486,52.164],[23.496,52.17],[23.492,52.174],[23.507,52.174],[23.501,52.179],[23.486,52.181],[23.467,52.174],[23.458,52.185],[23.445,52.183],[23.428,52.172],[23.414,52.183],[23.399,52.179],[23.396,52.201],[23.38,52.195],[23.371,52.197],[23.366,52.208],[23.355,52.205],[23.352,52.211],[23.338,52.206],[23.326,52.211],[23.309,52.209],[23.299,52.212],[23.307,52.217],[23.305,52.221],[23.273,52.215],[23.204,52.227],[23.194,52.239],[23.206,52.257],[23.201,52.264],[23.204,52.276],[23.178,52.283],[23.238,52.354],[23.278,52.393],[23.3,52.404],[23.31,52.414],[23.312,52.425],[23.362,52.473],[23.304,52.51],[23.271,52.525],[23.05,52.579],[23.037,52.598],[23.025,52.65],[22.991,52.69],[22.936,52.714],[22.793,52.756],[22.741,52.79],[22.687,52.812],[22.674,52.826],[22.668,52.85],[22.678,52.92],[22.676,52.946],[22.665,52.971],[22.644,52.986],[22.568,53.01],[22.444,53.04],[22.39,53.06],[22.322,53.105],[22.268,53.164],[22.227,53.2],[22.184,53.228],[22.133,53.251],[22.094,53.262],[21.877,53.296],[21.84,53.306],[21.82,53.316],[21.777,53.35],[21.761,53.374],[21.773,53.456],[21.768,53.493],[21.756,53.512],[21.731,53.53],[21.704,53.541],[21.591,53.56],[21.537,53.579],[21.493,53.61],[21.402,53.696],[21.37,53.718],[21.231,53.753],[21.18,53.775],[21.047,53.818],[21.011,53.825],[20.934,53.832],[20.892,53.843],[20.86,53.864],[20.823,53.91],[20.801,53.922],[20.779,53.927],[20.696,53.932],[20.624,53.943],[20.56,53.942],[20.496,53.932],[20.29,53.873],[20.247,53.869],[20.21,53.879],[20.181,53.905],[20.147,53.999],[20.125,54.033],[20.097,54.052],[20.032,54.078],[19.977,54.108],[19.949,54.134],[19.904,54.194],[19.853,54.232],[19.787,54.369]],[[20.687,50.916],[20.58,50.934],[20.527,50.948],[20.503,50.957],[20.468,50.985],[20.451,51.029],[20.455,51.086],[20.487,51.124],[20.519,51.144],[20.562,51.161],[20.619,51.173],[20.697,51.183],[20.742,51.183],[21.017,51.144],[21.072,51.132],[21.106,51.118],[21.128,51.088],[21.132,51.039],[21.115,51.006],[21.05,50.937],[21.012,50.917],[20.953,50.905],[20.865,50.899],[20.813,50.901]]]],["F12",[[[21.458,54.319],[21.446,54.318],[21.434,54.327],[21.38,54.331],[21.324,54.329],[21.303,54.334],[21.274,54.328],[21.197,54.338],[21.164,54.337],[21.099,54.347],[20.951,54.357],[20.818,54.36],[20.689,54.372],[20.648,54.371],[20.631,54.366],[20.617,54.373],[20.584,54.378],[20.515,54.381],[20.332,54.401],[19.728,54.448],[19.787,54.369],[19.853,54.232],[19.904,54.194],[19.949,54.134],[19.977,54.108],[20.032,54.078],[20.097,54.052],[20.125,54.033],[20.147,53.999],[20.175,53.918],[20.199,53.886],[20.234,53.871],[20.26,53.869],[20.29,53.873],[20.496,53.932],[20.56,53.942],[20.624,53.943],[20.696,53.932],[20.779,53.927],[20.801,53.922],[20.823,53.91],[20.86,53.864],[20.892,53.843],[20.934,53.832],[21.011,53.825],[21.047,53.818],[21.18,53.775],[21.231,53.753],[21.37,53.718],[21.402,53.696],[21.493,53.61],[21.537,53.579],[21.591,53.56],[21.704,53.541],[21.731,53.53],[21.756,53.512],[21.768,53.493],[21.773,53.456],[21.761,53.374],[21.777,53.35],[21.82,53.316],[21.84,53.306],[21.877,53.296],[22.094,53.262],[22.133,53.251],[22.184,53.228],[22.227,53.2],[22.268,53.164],[22.322,53.105],[22.39,53.06],[22.444,53.04],[22.568,53.01],[22.644,52.986],[22.665,52.971],[22.676,52.946],[22.678,52.92],[22.668,52.85],[22.674,52.826],[22.687,52.812],[22.741,52.79],[22.793,52.756],[22.936,52.714],[22.991,52.69],[23.025,52.65],[23.037,52.598],[23.05,52.579],[23.271,52.525],[23.304,52.51],[23.362,52.473],[23.436,52.53],[23.505,52.566],[23.54,52.58],[23.641,52.608],[23.719,52.615],[23.732,52.609],[23.756,52.614],[23.879,52.68],[23.892,52.68],[23.9,52.691],[23.939,52.713],[23.94,52.813],[23.925,52.831],[23.926,52.899],[23.916,52.905],[23.916,52.939],[23.946,52.959],[23.931,52.976],[23.925,53.025],[23.91,53.033],[23.917,53.039],[23.899,53.05],[23.903,53.058],[23.882,53.066],[23.878,53.079],[23.872,53.082],[23.889,53.105],[23.887,53.117],[23.897,53.131],[23.916,53.143],[23.912,53.15],[23.917,53.157],[23.908,53.172],[23.865,53.197],[23.855,53.232],[23.819,53.244],[23.66,53.521],[23.641,53.568],[23.398,53.571],[23.334,53.57],[23.169,53.555],[23.089,53.56],[23.044,53.572],[22.993,53.599],[22.964,53.622],[22.923,53.67],[22.784,53.768],[22.752,53.782],[22.632,53.806],[22.467,53.815],[22.387,53.825],[22.306,53.845],[22.104,53.905],[22.066,53.911],[21.997,53.911],[21.918,53.926],[21.799,53.943],[21.751,53.954],[21.568,54.027],[21.532,54.052],[21.518,54.089],[21.528,54.229],[21.511,54.266]]]],["F14",[[[23.641,53.568],[23.585,53.706],[23.582,53.744],[23.549,53.768],[23.547,53.827],[23.553,53.832],[23.548,53.836],[23.552,53.841],[23.545,53.845],[23.552,53.851],[23.548,53.856],[23.524,53.863],[23.512,53.916],[23.515,53.96],[23.49,53.974],[23.483,53.991],[23.481,53.999],[23.509,54.012],[23.516,54.029],[23.525,54.031],[23.529,54.066],[23.518,54.079],[23.518,54.09],[23.507,54.099],[23.502,54.113],[23.493,54.117],[23.495,54.133],[23.486,54.153],[23.473,54.158],[23.476,54.163],[23.461,54.168],[23.459,54.175],[23.424,54.178],[23.419,54.191],[23.406,54.196],[23.394,54.217],[23.387,54.218],[23.387,54.225],[23.381,54.229],[23.362,54.231],[23.337,54.252],[23.297,54.255],[23.282,54.261],[23.249,54.257],[23.234,54.261],[23.202,54.289],[23.154,54.297],[23.16,54.31],[23.149,54.314],[23.14,54.316],[23.092,54.298],[23.042,54.316],[23.051,54.334],[23.063,54.341],[23.048,54.349],[22.994,54.362],[23.01,54.383],[22.985,54.385],[22.984,54.39],[22.887,54.4],[22.888,54.409],[22.855,54.41],[22.836,54.407],[22.811,54.371],[22.792,54.363],[22.681,54.36],[22.642,54.354],[22.616,54.356],[22.528,54.349],[22.329,54.344],[22.319,54.34],[22.229,54.34],[22.226,54.344],[22.153,54.337],[21.796,54.332],[21.574,54.325],[21.57,54.322],[21.529,54.325],[21.458,54.319],[21.511,54.266],[21.528,54.229],[21.518,54.089],[21.532,54.052],[21.568,54.027],[21.751,53.954],[21.799,53.943],[21.918,53.926],[21.997,53.911],[22.066,53.911],[22.104,53.905],[22.306,53.845],[22.387,53.825],[22.467,53.815],[22.632,53.806],[22.752,53.782],[22.784,53.768],[22.923,53.67],[22.964,53.622],[22.993,53.599],[23.044,53.572],[23.089,53.56],[23.169,53.555],[23.334,53.57],[23.398,53.571]]]],["F10",[[[15.29,50.949],[15.268,50.932],[15.277,50.891],[15.31,50.861],[15.352,50.852],[15.368,50.838],[15.375,50.821],[15.366,50.802],[15.373,50.796],[15.37,50.781],[15.375,50.778],[15.392,50.776],[15.415,50.793],[15.421,50.803],[15.439,50.809],[15.48,50.791],[15.494,50.788],[15.511,50.791],[15.524,50.777],[15.546,50.781],[15.564,50.776],[15.579,50.779],[15.602,50.777],[15.616,50.772],[15.622,50.765],[15.68,50.755],[15.689,50.743],[15.706,50.737],[15.723,50.74],[15.74,50.736],[15.76,50.744],[15.779,50.742],[15.791,50.753],[15.817,50.755],[15.832,50.743],[15.83,50.725],[15.857,50.698],[15.861,50.674],[15.885,50.672],[15.885,50.675],[15.919,50.685],[15.926,50.681],[15.932,50.687],[15.956,50.691],[15.967,50.692],[15.991,50.683],[16.004,50.658],[16.001,50.645],[16.009,50.635],[16.022,50.63],[15.986,50.615],[15.992,50.61],[16.016,50.606],[16.025,50.599],[16.043,50.614],[16.056,50.61],[16.068,50.64],[16.095,50.653],[16.104,50.663],[16.126,50.661],[16.14,50.651],[16.148,50.653],[16.17,50.645],[16.179,50.629],[16.188,50.627],[16.217,50.633],[16.234,50.671],[16.28,50.668],[16.282,50.661],[16.295,50.66],[16.305,50.659],[16.322,50.667],[16.343,50.661],[16.351,50.648],[16.363,50.648],[16.394,50.619],[16.403,50.618],[16.423,50.606],[16.445,50.58],[16.418,50.569],[16.405,50.569],[16.411,50.548],[16.387,50.542],[16.402,50.53],[16.374,50.516],[16.36,50.501],[16.344,50.496],[16.319,50.508],[16.312,50.506],[16.312,50.494],[16.301,50.491],[16.294,50.479],[16.268,50.483],[16.27,50.48],[16.259,50.48],[16.249,50.474],[16.256,50.468],[16.243,50.463],[16.232,50.466],[16.236,50.461],[16.22,50.458],[16.234,50.449],[16.23,50.443],[16.221,50.446],[16.22,50.452],[16.213,50.452],[16.199,50.442],[16.196,50.432],[16.21,50.427],[16.215,50.409],[16.222,50.407],[16.238,50.414],[16.252,50.406],[16.247,50.397],[16.251,50.394],[16.263,50.394],[16.279,50.367],[16.292,50.37],[16.302,50.382],[16.361,50.38],[16.368,50.367],[16.362,50.35],[16.375,50.342],[16.383,50.329],[16.399,50.319],[16.41,50.324],[16.431,50.325],[16.448,50.305],[16.465,50.296],[16.49,50.264],[16.506,50.26],[16.517,50.243],[16.529,50.238],[16.538,50.239],[16.548,50.23],[16.562,50.208],[16.554,50.197],[16.564,50.18],[16.558,50.174],[16.561,50.164],[16.585,50.152],[16.58,50.143],[16.613,50.132],[16.614,50.125],[16.634,50.111],[16.704,50.096],[16.724,50.105],[16.747,50.135],[16.762,50.136],[16.783,50.146],[16.782,50.151],[16.794,50.161],[16.81,50.189],[16.817,50.192],[16.823,50.189],[16.835,50.202],[16.847,50.207],[16.863,50.198],[16.883,50.2],[16.885,50.213],[16.899,50.223],[16.917,50.226],[16.956,50.222],[16.965,50.231],[16.963,50.239],[16.976,50.245],[16.998,50.216],[17.015,50.219],[17.028,50.23],[17.002,50.256],[17.017,50.267],[17.017,50.285],[17.003,50.302],[16.973,50.309],[16.968,50.316],[16.956,50.312],[16.941,50.32],[16.934,50.331],[16.936,50.343],[16.916,50.363],[16.917,50.375],[16.882,50.363],[16.757,50.304],[16.723,50.294],[16.669,50.291],[16.643,50.294],[16.604,50.31],[16.58,50.326],[16.568,50.346],[16.545,50.432],[16.534,50.539],[16.51,50.574],[16.47,50.613],[16.426,50.645],[16.379,50.67],[16.337,50.682],[16.13,50.704],[16.07,50.719],[16.035,50.735],[15.981,50.771],[15.897,50.846],[15.834,50.879],[15.778,50.899],[15.699,50.912],[15.529,50.922],[15.391,50.944]]]]];
 const FZ = [
-  { c: 'F08', hz: 0.8, n: 'I', P: [[12.5, 55.6]].concat(B1, [[12.5, 48.4]]) },
-  { c: 'F10', hz: 1.0, n: 'II', P: B1.concat(B2.slice().reverse()) },
-  { c: 'F12', hz: 1.2, n: 'III', P: B2.concat([[25.2, 48.4], [25.2, 55.6]]) },
-  { c: 'F14', hz: 1.4, n: 'IV', P: Z14 }
+  { c: 'F08', hz: 0.8, n: 'I' }, { c: 'F10', hz: 1.0, n: 'II' }, { c: 'F12', hz: 1.2, n: 'III' }, { c: 'F14', hz: 1.4, n: 'IV' }
 ];
-function lonAt(B, lat) {
-  for (let i = 0; i < B.length - 1; i++) { const a = B[i], b = B[i + 1]; if (lat <= a[1] && lat >= b[1]) return a[0] + (b[0] - a[0]) * (a[1] - lat) / (a[1] - b[1]); }
-  return lat > B[0][1] ? B[0][0] : B[B.length - 1][0];
+const FZC = {}; FZ.forEach(z => { FZC[z.c] = z; });
+const inPoly = (x, y, rings) => rings.reduce((c, r) => (inRing(x, y, r) ? !c : c), false);   // otwory – reguła parzystości
+function segD(x, y, a, b) {
+  const ax = a[0] * K, ay = a[1], bx = b[0] * K, by = b[1], px = x * K, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+  const t = L2 > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (y - ay) * dy) / L2)) : 0;
+  return Math.hypot(px - ax - t * dx, y - ay - t * dy);
 }
-/* strefa przemarzania w punkcie: { hz [m], zone 'I'…'IV', code } lub null poza Polską */
+/* strefa przemarzania w punkcie: { hz [m], zone 'I'…'IV', code } lub null poza Polską;
+   punkt w szczelinie uproszczonych granic – strefa najbliższego wielokąta (do ~5 km) */
 function frostAt(lon, lat) {
   if (!isFinite(lon) || !isFinite(lat) || !inPL(lon, lat)) return null;
-  const z = inRing(lon, lat, Z14) ? FZ[3] : lon < lonAt(B1, lat) ? FZ[0] : lon < lonAt(B2, lat) ? FZ[1] : FZ[2];
+  let f = FZD.find(q => inPoly(lon, lat, q[1]));
+  if (!f) {
+    let bd = 0.05;
+    FZD.forEach(q => q[1].forEach(r => { for (let i = 0; i < r.length; i++) { const d = segD(lon, lat, r[i], r[(i + 1) % r.length]); if (d < bd) { bd = d; f = q; } } }));
+  }
+  if (!f) return null;
+  const z = FZC[f[0]];
   return { hz: z.hz, zone: z.n, code: z.c };
 }
 const frostLayer = {
-  name: 'Strefy przemarzania gruntu (orientacyjnie)',
-  svg: () => masked(`${FZ.map(z => `<path class="zf z${z.c}" d="${rp(z.P)}"/>`).join('')}<path class="fzb" d="${pl(B1)}${pl(B2)}${pl(Z14.slice(0, 5))}"/>`),
+  name: 'Strefy przemarzania gruntu (PN-81/B-03020)',
+  svg: () => masked(FZD.map(q => `<path class="zf z${q[0]}" fill-rule="evenodd" d="${q[1].map(rp).join('')}"/>`).join('') + `<path class="fzb" d="${FZD.map(q => q[1].map(rp).join('')).join('')}"/>`),
   leg: () => FZ.map(z => `<span class="lg"><i class="z${z.c}"></i>${z.n}: h<sub>z</sub> = ${EC.F(z.hz, 1)} m</span>`).join('')
 };
 
@@ -7182,7 +7416,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const fin = x => isNum(x) ? String(+x.toFixed(6)).replace('.', ',') : '';
 const pnum = s => { if (s == null) return NaN; s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); if (s === '' || s === '-') return NaN; const v = Number(s); return isFinite(v) ? v : NaN; };
 const today = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
-const APP_VER = '1.3.0';
+const APP_VER = '1.4.0';
 const LS_KEY = 'obciazeniaEC.v1', LS_THEME = 'obciazeniaEC.theme', LS_SCROLL = 'obciazeniaEC.scroll';
 /* przewijanie: 'split' – kolumny danych i wyników osobno (domyślnie), 'page' – cała strona razem (ustawienie widoku tej przeglądarki) */
 let SCROLL = 'split';
@@ -7201,11 +7435,12 @@ const inHost = () => typeof window.hostRequest === 'function';                  
 const baseName = p => String(p || '').split(/[\\/]/).pop();
 
 /* ---------- fabryki ---------- */
-const Ly = (m, t, nm, extra) => Object.assign({ id: uid(), m, mode: (EC.matOf(m).u === 'a' ? 'a' : 'v'), t: isNum(t) ? t : 0, g: EC.matOf(m).g, nm: nm || '' }, extra || {});
-const RIB = (m, b, h, a, nm) => ({ id: uid(), m, mode: 'rib', t: 0, g: EC.matOf(m).g, b, h, a, nm: nm || '' });
+/* warstwa; dla elementów „na m²” bez podanej grubości – typowa grubość z bazy (np. strop Teriva 24 cm) */
+const Ly = (m, t, nm, extra) => { const a = EC.matOf(m).u === 'a'; return Object.assign({ id: uid(), m, mode: a ? 'a' : 'v', t: isNum(t) && t > 0 ? t : (a ? EC.thOf(m).h || 0 : 0), g: EC.matOf(m).g, nm: nm || '' }, extra || {}); };
+const RIB = (m, b, h, a, nm, fm) => ({ id: uid(), m, mode: 'rib', t: 0, g: EC.matOf(m).g, b, h, a, nm: nm || '', fm: fm || '' });
 function newPerm(type) {
   if (type === 'line') return { id: uid(), type: 'line', name: 'Element liniowy', lmode: 'sec', secShape: 'rect', b: 30, h: 50, A: 1500, g: 25, extra: 0, wallRef: '', gA: 3.0, H: 3.0, open: 0, v: 1.0 };
-  return { id: uid(), type: 'layers', name: 'Nowy układ warstw', alpha: 0, basis: 'pow', layers: [Ly('ZB', 20)] };
+  return { id: uid(), type: 'layers', name: 'Nowy układ warstw', alpha: 0, basis: 'pow', layers: [Ly('ZB', 20)], uk: '', uti: 20, udU: null };
 }
 const IMP_T = { cat: 'Kategoria użytkowania (q, Q)', part: 'Ścianki działowe – zastępcze', barrier: 'Bariera / balustrada (poziome)', fork: 'Wózek widłowy (FL1–FL6)', constr: 'Obciążenia montażowe – betonowanie', other: 'Inne oddziaływanie zmienne' };
 function newImp(kind) {
@@ -7246,7 +7481,7 @@ function blank() {
     psi: null, loc: newLoc(),
     ss: { zone: 2, zoneB: 0, trans: 'avg', skTrans: null, A: 150, Ce: 1, Ct: 1, skMan: false, skUser: 1.0 },
     ws: { zone: 1, zoneB: 0, trans: 'avg', A: 150, terrain: 'III', method: 'NA', cdir: 1, cseason: 1, co: 1, kI: 1, rho: 1.25, cscd: 1, qpUser: 0.6, vbMan: false, vb0User: 22 },
-    ts: { Tmax: 36, Tmin: -30, T0: 10, altCorr: false, src: 'map' },
+    ts: { Tmax: 36, Tmin: -30, T0: 8, altCorr: false, src: 'map' },
     umat: [], perm: [], imp: [], snow: [], wind: [], therm: [], groups: [],
     wiz: { type: 'A', roof: 'duo', L: 20, B: 12, H: 9.5, Hk: 6.5, alpha: 35, n: 3, hp: 0.6, rafter: 0.9 },
     rep: { mode: 'full', own: '', ownOn: false, skip: {} },
@@ -7259,9 +7494,14 @@ function migrate(o) {
   const s = Object.assign(b, o);
   ['meta', 'f', 'ss', 'ws', 'ts', 'wiz', 'ui'].forEach(k => { s[k] = Object.assign(blank()[k], o[k] || {}); });
   if (o.ts && !o.ts.src) s.ts.src = 'man';   // projekty sprzed v1.3 – zachowaj wpisane T_max, T_min
+  /* projekty sprzed v1.4: dawna wartość domyślna T_0 = 10 °C (CEN) → 8 °C wg ZK do PN-EN 1991-1-5 */
+  const ov = String(o.version || '0').split('.').map(Number);
+  if (o.ts && o.ts.T0 === 10 && (ov[0] < 1 || (ov[0] === 1 && (ov[1] || 0) < 4))) s.ts.T0 = 8;
   s.loc = Object.assign(newLoc(), o.loc || {});
   if (isNum(s.loc.lat) && isNum(s.loc.lon) && !isNum(s.loc.hz)) { const fz = CLIM.frostAt(s.loc.lon, s.loc.lat); if (fz) { s.loc.hz = fz.hz; s.loc.hzZone = fz.zone; } }
   COLS.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  /* projekty sprzed v1.4: elementy „na m²” (stropy Teriva, płyty kanałowe…) bez grubości – typowa grubość z bazy */
+  if (ov[0] < 1 || (ov[0] === 1 && (ov[1] || 0) < 4)) s.perm.forEach(p => (p.layers || []).forEach(L => { if (L.mode === 'a' && !(L.t > 0)) L.t = EC.thOf(L.m).h || 0; }));
   if (!Array.isArray(s.umat)) s.umat = [];
   s.perm = s.perm.map(p => Object.assign(newPerm(p.type === 'line' ? 'line' : 'layers'), p));
   s.perm.forEach(p => { if (p.type !== 'line') { if (!Array.isArray(p.layers)) p.layers = []; p.layers.forEach(L => { if (!L.id) L.id = uid(); if (!L.mode) L.mode = EC.matOf(L.m, umatMap(s)).u === 'a' ? 'a' : 'v'; }); } });
@@ -7335,7 +7575,7 @@ function locApply(s) {
   if (ps) { s.ss.zone = ps.zone; s.ss.zoneB = ps.zoneB; }
   if (pw) { s.ws.zone = pw.zone; s.ws.zoneB = pw.zoneB; }
   if (isNum(L.A)) { s.ss.A = L.A; s.ws.A = L.A; }
-  /* strefa przemarzania i temperatury z map (orientacyjnych) */
+  /* strefa przemarzania (mapa PN-81/B-03020) i temperatury z map izoterm (orientacyjnych) */
   const fz = CLIM.frostAt(L.lon, L.lat);
   L.hz = fz ? fz.hz : null; L.hzZone = fz ? fz.zone : '';
   if (s.ts.src === 'map') { const t = CLIM.tAt(L.lon, L.lat); if (t) { s.ts.Tmax = t.Tmax; s.ts.Tmin = t.Tmin; } }
@@ -7386,7 +7626,7 @@ function compute() {
   out.windBase = EC.windBase(S.ws);
   const Aloc = isNum(S.loc.A) ? S.loc.A : S.ss.A;
   out.thermSite = EC.thermSite(S.ts, Aloc);
-  S.perm.forEach(p => { if (p.type !== 'line') out.perm[p.id] = EC.permCalc(p, S.f, user); });
+  S.perm.forEach(p => { if (p.type !== 'line') { out.perm[p.id] = EC.permCalc(p, S.f, user); out.perm[p.id].u = EC.uCalc(p, user); } });
   S.perm.forEach(p => { if (p.type === 'line') out.perm[p.id] = EC.lineCalc(p, S.f, out.perm); });
   S.imp.forEach(c => { out.imp[c.id] = EC.imposedCalc(c, S.f); });
   S.snow.forEach(c => { out.snow[c.id] = EC.snowCalc(c, out.snowSite, S.f); });
@@ -7675,6 +7915,8 @@ function postSet(o, k) {
   if (o.startsWith('lay.') && k === 'm') {
     const L = getObj(o), m = EC.matOf(L.m, umatMap());
     L.g = m.g; L.mode = m.u === 'a' ? 'a' : (L.mode === 'rib' ? 'rib' : 'v');
+    if (L.mode === 'a') L.t = EC.thOf(L.m).h || 0;
+    delete L.lam; delete L.Ru;                       // λ / R wpisane ręcznie dotyczyły poprzedniego materiału
   }
   if (o.startsWith('imp.') && k === 'cat') {
     const it = getObj(o); const c = EC.CAT[it.cat];
@@ -7845,7 +8087,7 @@ function projSide() {
   h += `<div class="map">${m.svg}</div><div class="legend">${m.leg}<span style="margin-left:auto;color:var(--ink3)">kliknij mapę, aby wskazać miejsce · przeciągnij, aby przesunąć</span></div>`;
   const sn = R.snowSite, wb = R.windBase;
   h += `<div class="kvs" style="margin-top:10px">${kv('s<sub>k</sub> – śnieg na gruncie', sn.sk, 'kN/m²', 'hl', 3)}${kv('C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub>', sn.k, 'kN/m²', '', 3)}${kv('v<sub>b,0</sub>', wb.vb0, 'm/s', '', 1)}${kv('q<sub>b</sub>', wb.qb, 'kN/m²', 'hl', 3)}${kv('q<sub>p</sub>(10 m), kat. ' + esc(S.ws.terrain), EC.qpAt(10, S.ws, wb).qp, 'kN/m²', '', 3)}${kv('T<sub>max</sub> / T<sub>min</sub>', F(R.thermSite.Tmax, 0) + ' / ' + F(R.thermSite.Tmin, 0), '°C')}${kv('h<sub>z</sub> – przemarzanie', isNum(hzOf(L)) ? F(hzOf(L), 2) : '—', 'm')}</div>`;
-  if (MAPL === 'frost') return h + `<div class="note">Strefy przemarzania gruntu wg PN-81/B-03020, rys. 1: I – 0,8 m, II – 1,0 m, III – 1,2 m, IV – 1,4 m. <b>Mapa w programie jest rekonstrukcją orientacyjną</b> (granice stref odtworzone z opisów i przypisań miast; strefa IV – na wschód od linii Kętrzyn – Ełk – granica państwa). Przy granicy stref oraz w górach sprawdź mapę normową i w razie potrzeby wpisz h<sub>z</sub> ręcznie.</div>`;
+  if (MAPL === 'frost') return h + `<div class="note">Strefy przemarzania gruntu wg PN-81/B-03020, rys. 1: I – 0,8 m, II – 1,0 m, III – 1,2 m, IV – 1,4 m. Granice stref wg mapy normowej w opracowaniu StruSoft (strusoft.com/pl/obciazenia), uproszczone do ok. 250 m. Przy granicy stref sprawdź mapę normową i w razie potrzeby wpisz h<sub>z</sub> ręcznie; głębokość posadowienia ustala się też z uwzględnieniem rodzaju gruntu (PN-81/B-03020, p. 3.1.3).</div>`;
   h += `<div class="note">${nb ? 'Granice stref: mapy PN-EN 1991-1-3/NA i PN-EN 1991-1-4/NA <b>bez pasów przejściowych</b> – granica przebiega środkiem pasa ±10 km; miejsce przy granicy dostaje strefę po swojej stronie.' : 'Granice stref: mapy PN-EN 1991-1-3/NA i PN-EN 1991-1-4/NA z pasami przejściowymi ±10 km (uproszczone do ok. 0,5 km); w pasie wartość wg ustawienia w zakładkach S i W (średnia z dwóch stref, większa lub ręcznie).'} Na granicy stref lub gminy – sprawdź położenie działki.</div>`;
   return h;
 }
@@ -7889,13 +8131,17 @@ function permForm(p) {
     const srcT = m.src === 'A' ? `<i class="A">PN-EN 1991-1-1 zał. A</i>` : m.src === 'E' ? `<i class="A">PN-EN 1991-1-3 zał. E</i>` : m.src === 'u' ? '<i>własny</i>' : '<i>orient.</i>';
     let dims;
     if (mode === 'rib') dims = `<div class="mm"><input class="txt sm" data-o="${lo}" data-k="b" data-num="1" value="${fin(L.b)}" title="szerokość b [cm]" placeholder="b"><input class="txt sm" data-o="${lo}" data-k="h" data-num="1" value="${fin(L.h)}" title="wysokość h [cm]" placeholder="h"><input class="txt sm" data-o="${lo}" data-k="a" data-num="1" value="${fin(L.a)}" title="rozstaw a [cm]" placeholder="a"></div><div class="src">b × h co a [cm]</div>`;
-    else if (mode === 'a') dims = `<div class="src" style="padding-top:6px">ciężar powierzchniowy</div>`;
+    else if (mode === 'a') dims = `<div class="combo"><input data-o="${lo}" data-k="t" data-num="1" data-opt="1" value="${fin(L.t)}" title="grubość / wysokość konstrukcyjna t [cm] – do schematu (ciężar z g)" placeholder="—"></div><div class="src">t [cm] · ciężar z g</div>`;
     else dims = `<div class="combo"><input data-o="${lo}" data-k="t" data-num="1" value="${fin(L.t)}" title="grubość t [cm]"><button type="button" tabindex="-1" data-lst="1" data-list="${esc(JSON.stringify([[0.5, ''], [1, ''], [1.5, ''], [2, ''], [3, ''], [4, ''], [5, ''], [6, ''], [8, ''], [10, ''], [12, ''], [15, ''], [18, ''], [20, ''], [22, ''], [24, ''], [25, ''], [30, '']]))}">▾</button></div><div class="src">t [cm]</div>`;
     const lsel = (S.ui.lay || {})[p.id] === L.id;
     return `<tr data-lrow="${p.id}|${L.id}"${lsel ? ' class="lsel"' : ''}><td class="n">${i + 1}</td><td><select data-o="${lo}" data-k="m" data-rr="1" aria-label="Materiał">${matOptions(L.m)}</select><input class="txt" style="margin-top:3px;height:24px;font-size:12px" data-o="${lo}" data-k="nm" data-txt="1" value="${esc(L.nm || '')}" placeholder="opis warstwy (opcjonalnie)"><div class="src">${srcT}${m.r ? 'zakres ' + esc(m.r) : ''}${m.note ? ' · ' + esc(m.note) : ''}</div></td><td><select data-o="${lo}" data-k="mode" data-rr="1" style="width:74px" title="Sposób liczenia"><option value="v"${mode === 'v' ? ' selected' : ''}>γ·t</option><option value="a"${mode === 'a' ? ' selected' : ''}>g</option><option value="rib"${mode === 'rib' ? ' selected' : ''}>γ·b·h/a</option></select></td><td style="width:150px">${dims}</td><td style="width:88px"><input class="txt" style="text-align:right" data-o="${lo}" data-k="g" data-num="1" value="${fin(L.g)}" title="${mode === 'a' ? 'g [kN/m²]' : 'γ [kN/m³]'}"><div class="src">${mode === 'a' ? 'kN/m²' : 'kN/m³'}</div></td><td class="v" data-lgk="${p.id}.${i}">${F(R.perm[p.id].rows[i] ? R.perm[p.id].rows[i].gk : NaN, 3)}</td><td class="acts"><button type="button" class="ibtn" data-act="lup" data-p="${p.id}" data-l="${L.id}" title="W górę">↑</button><button type="button" class="ibtn" data-act="ldown" data-p="${p.id}" data-l="${L.id}" title="W dół">↓</button><button type="button" class="ibtn" data-act="ldel" data-p="${p.id}" data-l="${L.id}" title="Usuń warstwę">✕</button></td></tr>`;
   }).join('');
   h += `<div class="tw"><table class="lay"><thead><tr><th>#</th><th>Materiał / warstwa</th><th>Tryb</th><th>Grubość / wymiary</th><th>γ / g</th><th style="text-align:right">g<sub>k</sub> [kN/m²]</th><th></th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td></td><td colspan="4">Razem (na m² przegrody)</td><td class="v" data-ltot="${p.id}">${F(R.perm[p.id].gk, 3)}</td><td></td></tr></tfoot></table></div>`;
   h += `<button type="button" class="btn sm add" data-act="ladd" data-p="${p.id}">+ warstwa</button> <button type="button" class="btn sm add" data-act="laddrib" data-p="${p.id}">+ elementy w rozstawie (krokwie, legary)</button>`;
+  h += `<div class="lsub" style="margin-top:12px">Izolacyjność cieplna – U (PN-EN ISO 6946, WT 2021)</div>`;
+  h += fSel(o, 'uk', 'Rodzaj przegrody (wymagania WT)', EC.UK_LIST, { full: true, rr: true });
+  h += fNum(o, 'uti', 'temperatura w pomieszczeniu', '°C', { sym: 't<sub>i</sub>', rr: true, list: [[20, 't<sub>i</sub> ≥ 16 °C – pomieszczenia mieszkalne, biura'], [12, '8 ≤ t<sub>i</sub> < 16 °C – hale, magazyny ogrzewane'], [5, 't<sub>i</sub> < 8 °C']] });
+  h += fNum(o, 'udU', 'poprawka ΔU (łączniki, szczeliny, dach odwrócony)', 'W/(m²K)', { sym: 'ΔU', opt: true, hint: 'PN-EN ISO 6946, zał. F: ΔU<sub>g</sub> – nieszczelności, ΔU<sub>f</sub> – łączniki mechaniczne (np. ETICS na kołkach), ΔU<sub>r</sub> – dach odwrócony.' });
   return h;
 }
 function permSide() {
@@ -7918,13 +8164,35 @@ function resPerm(p, rep) {
   if (!rep) h += `<div class="lywrap" data-live="dg">${SVG.layers(p, r, user, L ? L.id : '', { click: true })}</div>` + layerEditor(p, L);
   else h += `<div class="lywrap">${SVG.layers(p, r, user, '', {})}</div>`;
   h += `<div data-live="res"><div class="kvs">${kv('g<sub>k</sub> – na m² przegrody', r.gk, 'kN/m²', 'hl', 3)}${r.alpha > 0 ? kv('g<sub>k</sub> – na m² rzutu', r.gkH, 'kN/m²', '', 3) : ''}${kv('g<sub>d</sub> = γ<sub>G,sup</sub>·g<sub>k</sub>', r.gd, 'kN/m²', 'd', 3)}${kv('γ<sub>G,inf</sub>·g<sub>k</sub>', r.gdInf, 'kN/m²', '', 3)}</div>`;
-  h += `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Warstwa</th><th class="r">t / wymiary</th><th class="r">γ / g</th><th class="r">g<sub>k</sub> [kN/m²]</th><th>Źródło</th></tr></thead><tbody>${r.rows.map((x, i) => { const m = EC.matOf(x.L.m, user); return `<tr${!rep ? ` data-lay="${p.id}|${x.L.id}"${L && L.id === x.L.id ? ' class="sel"' : ''}` : ''}><td>${i + 1}</td><td>${esc(m.n)}${x.L.nm ? `<br><small>${esc(x.L.nm)}</small>` : ''}</td><td class="num">${x.mode === 'v' ? F(x.L.t, 2) + ' cm' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm' : '—'}</td><td class="num">${F(x.L.g, x.L.g < 1 ? 3 : 2)} ${x.mode === 'a' ? 'kN/m²' : 'kN/m³'}</td><td class="num">${F(x.gk, 3)}</td><td><small>${MATDB.SRC_TXT[m.src] || ''}${m.note ? ', ' + esc(m.note) : ''}</small></td></tr>`; }).join('')}<tr class="tot"><td></td><td colspan="3">Razem</td><td class="num">${F(r.gk, 3)}</td><td></td></tr></tbody></table></div>`;
-  h += warnHTML(r.warn) + stepsHTML(r.steps) + '</div>';
+  h += `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Warstwa</th><th class="r">t / wymiary</th><th class="r">γ / g</th><th class="r">g<sub>k</sub> [kN/m²]</th><th>Źródło</th></tr></thead><tbody>${r.rows.map((x, i) => { const m = EC.matOf(x.L.m, user); return `<tr${!rep ? ` data-lay="${p.id}|${x.L.id}"${L && L.id === x.L.id ? ' class="sel"' : ''}` : ''}><td>${i + 1}</td><td>${esc(m.n)}${x.L.nm ? `<br><small>${esc(x.L.nm)}</small>` : ''}</td><td class="num">${x.mode === 'v' ? F(x.L.t, 2) + ' cm' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm' : num(x.L.t, 0) > 0 ? F(x.L.t, 1) + ' cm' : '—'}</td><td class="num">${F(x.L.g, x.L.g < 1 ? 3 : 2)} ${x.mode === 'a' ? 'kN/m²' : 'kN/m³'}</td><td class="num">${F(x.gk, 3)}</td><td><small>${MATDB.SRC_TXT[m.src] || ''}${m.note ? ', ' + esc(m.note) : ''}</small></td></tr>`; }).join('')}<tr class="tot"><td></td><td colspan="3">Razem</td><td class="num">${F(r.gk, 3)}</td><td></td></tr></tbody></table></div>`;
+  h += warnHTML(r.warn) + stepsHTML(r.steps) + (rep && !p.uk ? '' : uHTML(p, r.u)) + '</div>';
   return h;
+}
+/* izolacyjność cieplna: U i sprawdzenie U ≤ U_c(max) */
+function uVerdict(u) {
+  if (!u || !isNum(u.U)) return '';
+  if (u.ok === true) return `<div class="msg ok">U<sub>c</sub> = ${F(u.Ur, 2)} ≤ U<sub>c(max)</sub> = ${F(u.Umax, 2)} W/(m²K) – wymaganie WT 2021 spełnione (${u.K.n}).</div>`;
+  if (u.ok === false) return `<div class="msg err">U<sub>c</sub> = ${F(u.Ur, 2)} > U<sub>c(max)</sub> = ${F(u.Umax, 2)} W/(m²K) – wymaganie WT 2021 <b>niespełnione</b> (${u.K.n}). Zwiększ grubość izolacji lub zmień materiał.</div>`;
+  return u.K ? `<div class="msg">Brak wymagań U<sub>c(max)</sub> wg WT 2021 – ${u.K.n.charAt(0).toLowerCase() + u.K.n.slice(1)}.</div>` : '<div class="msg">Wybierz rodzaj przegrody (lewa kolumna, „Izolacyjność cieplna”), aby sprawdzić wymaganie U<sub>c(max)</sub> wg WT 2021.</div>';
+}
+function uHTML(p, u) {
+  if (!u) return '';
+  let h = `<div class="ubox"><div class="lsub">Izolacyjność cieplna – współczynnik przenikania ciepła U</div>`;
+  if (!isNum(u.U)) return h + warnHTML(u.warn) + '</div>';
+  h += `<div class="kvs">${kv('U = 1/R<sub>T</sub>' + (u.dU ? ' + ΔU' : ''), u.U, 'W/(m²K)', 'hl', 3)}${isNum(u.Umax) ? kv('U<sub>c(max)</sub>', u.Umax, 'W/(m²K)', '', 2) : ''}${kv('R<sub>T</sub>', u.RT, 'm²K/W', '', 2)}</div>` + uVerdict(u);
+  h += `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Warstwa</th><th class="r">d [m]</th><th class="r">λ [W/(m·K)]</th><th class="r">R [m²K/W]</th></tr></thead><tbody>`;
+  /* warstwy podane od góry / strony zewnętrznej; przy strumieniu w dół (podłogi, stropy nad przestrzenią nieogrzewaną) na górze jest pomieszczenie ogrzewane */
+  const inTop = !!(u.K && u.K.dir === 'w dół');
+  const rIn = `<tr><td></td><td>R<sub>si</sub> – opór przejmowania (strona wewnętrzna)</td><td></td><td></td><td class="num">${F(u.rsi, 2)}</td></tr>`;
+  const rOut = `<tr><td></td><td>R<sub>se</sub> – opór przejmowania (strona zewnętrzna${u.K && u.K.rse === 0 ? ' – grunt' : ''})</td><td></td><td></td><td class="num">${F(u.rse, 2)}</td></tr>`;
+  h += inTop ? rIn : rOut;
+  h += u.rows.map(x => `<tr${x.skip ? ' class="dim"' : ''}><td>${x.i + 1}</td><td>${esc(x.n)}${x.skip ? `<br><small>${x.skip}</small>` : x.inh ? `<br><small>niejednorodna: f = ${F(x.f, 3)}, wypełnienie – ${esc(x.fill)} (λ = ${F(x.lamb, 3)})</small>` : ''}</td><td class="num">${isNum(x.d) && x.d > 0 ? F(x.d, 3) : '—'}</td><td class="num">${x.skip ? '' : x.inh ? F(x.lam, 3) + ' / ' + F(x.lamb, 3) : isNum(x.lam) ? F(x.lam, 3) : '—'}</td><td class="num">${x.skip ? '—' : isNum(x.R) ? F(x.R, 3) : '?'}</td></tr>`).join('');
+  h += (inTop ? rOut : rIn) + `<tr class="tot"><td></td><td colspan="3">R<sub>T</sub>${u.rows.some(x => x.inh) ? " = (R'<sub>T</sub> + R''<sub>T</sub>)/2" : ''}</td><td class="num">${F(u.RT, 3)}</td></tr></tbody></table></div>`;
+  return h + warnHTML(u.warn) + stepsHTML(u.steps) + noteHTML('λ – wartości obliczeniowe orientacyjne (PN-EN ISO 10456, karty producentów); w projekcie przyjmij λ obliczeniowe wybranych wyrobów (pole „λ” w edytorze warstwy). U przegrody bez mostków liniowych; okna i drzwi – osobno.') + '</div>';
 }
 /* ---------- generator typowych przegród ---------- */
 const PGS = { k: 'zbPanel', par: {}, name: '' };
-const pgMk = { ly: (m, t, nm) => Ly(m, t, nm), rib: (m, b, h, a, nm) => RIB(m, b, h, a, nm) };
+const pgMk = { ly: (m, t, nm, ex) => Ly(m, t, nm, ex), rib: (m, b, h, a, nm, fm) => RIB(m, b, h, a, nm, fm) };
 function pgTpl(k) { return PRZEGRODY.PG.find(t => t.k === k) || PRZEGRODY.PG[0]; }
 function pgCalc(t, par) { const p = Object.assign({ id: 'pgprev' }, PRZEGRODY.build(t, par, pgMk)); return { p, r: EC.permCalc(p, S.f, umatMap()) }; }
 function pgList() {
@@ -7933,15 +8201,18 @@ function pgList() {
 function pgPrev() {
   const t = pgTpl(PGS.k), { p, r } = pgCalc(t, PGS.par), user = umatMap();
   let h = `<div class="lywrap">${SVG.layers(p, r, user, '', {})}</div>`;
-  h += `<div class="kvs">${kv('g<sub>k</sub> – na m² przegrody', r.gk, 'kN/m²', 'hl', 3)}${r.alpha > 0 ? kv('g<sub>k</sub> – na m² rzutu', r.gkH, 'kN/m²', '', 3) : ''}${kv('g<sub>d</sub> = γ<sub>G,sup</sub>·g<sub>k</sub>', r.gd, 'kN/m²', 'd', 3)}</div>`;
-  h += `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Warstwa</th><th class="r">t / wymiary</th><th class="r">γ / g</th><th class="r">g<sub>k</sub></th></tr></thead><tbody>${r.rows.map((x, i) => { const m = EC.matOf(x.L.m, user); return `<tr><td>${i + 1}</td><td>${esc(x.L.nm || m.n)}<br><small>${esc(m.n)}</small></td><td class="num">${x.mode === 'v' ? F(x.L.t, 2) + ' cm' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm' : '—'}</td><td class="num">${F(x.L.g, x.L.g < 1 ? 3 : 2)} ${x.mode === 'a' ? 'kN/m²' : 'kN/m³'}</td><td class="num">${F(x.gk, 3)}</td></tr>`; }).join('')}</tbody></table></div>`;
+  const u = EC.uCalc(p, user);
+  h += `<div class="kvs">${kv('g<sub>k</sub> – na m² przegrody', r.gk, 'kN/m²', 'hl', 3)}${r.alpha > 0 ? kv('g<sub>k</sub> – na m² rzutu', r.gkH, 'kN/m²', '', 3) : ''}${kv('g<sub>d</sub> = γ<sub>G,sup</sub>·g<sub>k</sub>', r.gd, 'kN/m²', 'd', 3)}${isNum(u.U) ? kv('U', u.U, 'W/(m²K)', '', 3) : ''}${isNum(u.Umax) ? kv('U<sub>c(max)</sub>', u.Umax, 'W/(m²K)', '', 2) : ''}</div>` + uVerdict(u);
+  h += `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Warstwa</th><th class="r">t / wymiary</th><th class="r">γ / g</th><th class="r">g<sub>k</sub></th></tr></thead><tbody>${r.rows.map((x, i) => { const m = EC.matOf(x.L.m, user); return `<tr><td>${i + 1}</td><td>${esc(x.L.nm || m.n)}<br><small>${esc(m.n)}</small></td><td class="num">${x.mode === 'v' ? F(x.L.t, 2) + ' cm' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm' : num(x.L.t, 0) > 0 ? F(x.L.t, 1) + ' cm' : '—'}</td><td class="num">${F(x.L.g, x.L.g < 1 ? 3 : 2)} ${x.mode === 'a' ? 'kN/m²' : 'kN/m³'}</td><td class="num">${F(x.gk, 3)}</td></tr>`; }).join('')}</tbody></table></div>`;
   return h;
 }
 function pgRight() {
   const t = pgTpl(PGS.k);
   let h = `<h4>${esc(t.n)}</h4><p class="hint" style="margin-top:0">${esc(t.d)}</p>`;
   h += `<div class="row wide"><label for="pgName">Nazwa przegrody</label><input class="txt" id="pgName" value="${esc(PGS.name || t.n)}"></div>`;
-  h += Object.entries(t.P || {}).map(([k, d]) => `<div class="row"><label for="pgp-${k}">${esc(d[0])}</label><input class="txt" id="pgp-${k}" data-pgp="${k}" value="${fin(isNum(PGS.par[k]) ? PGS.par[k] : d[1])}" style="text-align:right"><span class="unit">${d[2]}</span></div>`).join('');
+  h += Object.entries(t.P || {}).map(([k, d]) => d[2] === 'sel'
+    ? `<div class="row wide"><label for="pgp-${k}">${esc(d[0])}</label><select id="pgp-${k}" data-pgp="${k}">${d[3].map(([v, n]) => `<option value="${esc(v)}"${String(PGS.par[k] || d[1]) === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`
+    : `<div class="row"><label for="pgp-${k}">${esc(d[0])}</label><input class="txt" id="pgp-${k}" data-pgp="${k}" value="${fin(isNum(PGS.par[k]) ? PGS.par[k] : d[1])}" style="text-align:right"><span class="unit">${d[2]}</span></div>`).join('');
   return h + `<div id="pgPrev">${pgPrev()}</div>`;
 }
 function permGenHTML() {
@@ -7961,6 +8232,7 @@ function openPermGen() {
     const t = e.target;
     if (t.id === 'pgName') { PGS.name = t.value; return; }
     if (!t.dataset.pgp) return;
+    if (t.tagName === 'SELECT') { PGS.par[t.dataset.pgp] = t.value; m.querySelector('#pgPrev').innerHTML = pgPrev(); return; }
     const v = pnum(t.value); t.classList.toggle('bad', !isNum(v) || v < 0); if (!isNum(v) || v < 0) return;
     PGS.par[t.dataset.pgp] = v; m.querySelector('#pgPrev').innerHTML = pgPrev();
   });
@@ -7988,8 +8260,17 @@ function layerEditor(p, L) {
   h += fTxt(lo, 'nm', 'Opis warstwy', { ph: 'np. warstwa spadkowa – średnio' });
   h += fSel(lo, 'mode', 'Sposób liczenia', [['v', 'warstwa ciągła: γ·t'], ['a', 'ciężar powierzchniowy g [kN/m²]'], ['rib', 'elementy w rozstawie: γ·b·h/a (krokwie, legary)']], { rr: true, full: true });
   if (mode === 'v') h += fNum(lo, 't', 'grubość warstwy', 'cm', { sym: 't', list: [[0.5, ''], [1, ''], [1.5, ''], [2, ''], [3, ''], [4, ''], [5, ''], [6, ''], [8, ''], [10, ''], [12, ''], [15, ''], [18, ''], [20, ''], [22, ''], [24, ''], [25, ''], [30, '']] });
-  if (mode === 'rib') h += fNum(lo, 'b', 'szerokość elementu', 'cm', { sym: 'b' }) + fNum(lo, 'h', 'wysokość elementu', 'cm', { sym: 'h' }) + fNum(lo, 'a', 'rozstaw osiowy', 'cm', { sym: 'a', list: [[40, ''], [60, ''], [80, ''], [90, ''], [100, ''], [120, '']] });
+  if (mode === 'a') h += fNum(lo, 't', 'grubość / wysokość konstrukcyjna (do schematu)', 'cm', { sym: 't', opt: true, ph: EC.thOf(L.m).h ? fin(EC.thOf(L.m).h) + ' (typowa)' : '' });
+  if (mode === 'rib') h += fNum(lo, 'b', 'szerokość elementu', 'cm', { sym: 'b' }) + fNum(lo, 'h', 'wysokość elementu', 'cm', { sym: 'h' }) + fNum(lo, 'a', 'rozstaw osiowy', 'cm', { sym: 'a', list: [[40, ''], [60, ''], [80, ''], [90, ''], [100, ''], [120, '']] })
+    + `<div class="row wide"><label>Wypełnienie między elementami</label><select data-o="${lo}" data-k="fm" data-rr="1" aria-label="Wypełnienie między elementami"><option value="">— brak (pustka powietrzna) —</option>${matOptions(L.fm || '')}</select></div>`;
   h += fNum(lo, 'g', mode === 'a' ? 'ciężar powierzchniowy' : 'ciężar objętościowy', mode === 'a' ? 'kN/m²' : 'kN/m³', { sym: mode === 'a' ? 'g' : 'γ', list: rangeList(m) });
+  /* parametry cieplne (obliczenie U) */
+  const th = EC.thOf(L.m);
+  h += `<div class="lsub" style="margin-top:8px">Parametry cieplne (U)</div>`;
+  if (mode === 'a') h += fNum(lo, 'Ru', 'opór cieplny elementu', 'm²K/W', { sym: 'R', opt: true, rr: true, ph: isNum(th.R) ? fin(th.R) + ' (z bazy)' : 'brak danych – wpisz' });
+  else h += fNum(lo, 'lam', mode === 'rib' ? 'współczynnik przewodzenia ciepła elementów' : 'współczynnik przewodzenia ciepła', 'W/(m·K)', { sym: 'λ', opt: true, rr: true, ph: isNum(th.lam) ? fin(th.lam) + ' (z bazy)' : 'brak danych – wpisz' });
+  if (mode === 'rib' && L.fm) { const tf = EC.thOf(L.fm); h += fNum(lo, 'lamf', 'λ wypełnienia', 'W/(m·K)', { sym: 'λ<sub>w</sub>', opt: true, rr: true, ph: isNum(tf.lam) ? fin(tf.lam) + ' (z bazy)' : 'brak danych – wpisz' }); }
+  h += fSel(lo, 'vx', 'W obliczeniu U', [['', th.vent === 1 ? 'automatycznie – pomijana (poza szczeliną wentylowaną)' : th.vent === 2 ? 'automatycznie – pomijana' : 'automatycznie – uwzględniana'], ['0', 'uwzględnij warstwę'], ['1', 'pomiń warstwę (np. poza szczeliną wentylowaną)']], { full: true, rr: true });
   const changedG = isNum(m.g) && isNum(L.g) && Math.abs(L.g - m.g) > 1e-9 && m.src !== 'u';
   h += `<div class="hint">${MATDB.SRC_TXT[m.src] || ''}${m.r ? ' · zakres ' + esc(m.r) : ''}${m.note ? ' · ' + esc(m.note) : ''}${changedG ? ` · <b>zmieniono względem bazy (${F(m.g, m.g < 1 ? 3 : 2)})</b> <button type="button" class="lnk" data-act="lreset" data-p="${p.id}" data-l="${L.id}">przywróć</button>` : ''}</div>`;
   h += `<div class="note" data-lfx="${p.id}.${i}">${rr.f || ''}</div>`;
@@ -8272,16 +8553,23 @@ function windProfile(D) {
   if (!D || !D.profile || D.profile.length < 2) return '';
   return `<div class="lsub">Ściana nawietrzna D – pasy wg rys. 7.4</div><div class="tw"><table class="t"><thead><tr><th>Pas [m]</th><th class="r">z<sub>e</sub> [m]</th><th class="r">q<sub>p</sub></th><th class="r">w<sub>e,D</sub></th></tr></thead><tbody>${D.profile.map(p => `<tr><td>${F(p.z0, 2)} – ${F(p.z1, 2)}</td><td class="num">${F(p.ze, 2)}</td><td class="num">${F(p.qp, 3)}</td><td class="num p">${F(p.wD, 3)}</td></tr>`).join('')}</tbody></table></div>`;
 }
+/* widok 3D: obrót (da), wysokość (el), dwa widoki z przeciwnych stron (dual) – S.ui.w3, wspólne dla schematów wiatru i raportu */
+function w3View() { const v = S.ui.w3 || {}; return { da: isNum(v.da) ? v.da : 0, el: isNum(v.el) ? v.el : SVG.wind3d.EL0, dual: v.dual !== false }; }
+function w3Bar(c) {
+  const v = w3View(), bld = BLD_W.includes(c.type);
+  const b = (k, t, tt, on) => `<button type="button" class="btn sm${on ? ' on' : ''}" data-w3="${k}" data-wid="${c.id}" title="${tt}"${on !== undefined ? ` aria-pressed="${on ? 'true' : 'false'}"` : ''}>${t}</button>`;
+  return `<div class="w3bar" role="toolbar" aria-label="Obrót widoku 3D">${b('l', '⟲', 'Obróć w lewo o 30°')}${b('r', '⟳', 'Obróć w prawo o 30°')}${b('up', '▲', 'Widok bardziej z góry (+10°)')}${b('dn', '▼', 'Widok bardziej z boku (−10°)')}${b('top', 'Z góry', 'Widok z góry (rzut połaci)')}${b('rst', 'Domyślny', 'Widok domyślny – od strony nawietrznej, z góry pod kątem ' + SVG.wind3d.EL0 + '°')}${bld ? b('dual', '2 widoki', 'Dwa widoki z przeciwnych stron – widoczne wszystkie strefy ścian i połaci', v.dual) : ''}<span class="hint">przeciągnij rysunek, aby obrócić</span></div>`;
+}
 /* schemat + karta strefy (panel boczny i okno powiększenia) */
 function windInteractive(c, r, big) {
   const D = windDir(c, r);
   const sel = windSelKey(c, r, D);
-  const dg = windDiagram(c, r, D, sel), d3 = SVG.wind3d(c, r, D, sel);
+  const dg = windDiagram(c, r, D, sel), d3 = SVG.wind3d(c, r, D, sel, w3View());
   if (!dg && !d3) return '';
   const v = dg ? (d3 ? windView() : 'plan') : '3d';
   const zones = windRowsOf(r, D).length > 0;
   let h = `<div class="wtools">${windDirSeg(c, r, D)}${dg && d3 ? windViewSeg(c) : ''}${zones ? '<span class="hint" style="margin:0">kliknij strefę – ciśnienia poniżej</span>' : ''}${big ? '' : `<button type="button" class="btn sm" data-wzoom="${c.id}" title="Otwórz schemat w dużym oknie">⛶ Powiększ</button>`}</div>`;
-  if (v !== 'plan' && d3) h += `<div class="wdiag w3${big ? ' big' : ''}">${d3}</div>`;
+  if (v !== 'plan' && d3) h += w3Bar(c) + `<div class="wdiag w3${big ? ' big' : ''}" data-w3id="${c.id}">${d3}</div>`;
   if (v !== '3d' && dg) h += `<div class="wdiag${big ? ' big' : ''}">${dg}</div>`;
   if (zones) h += windZoneInfo(c, r, D, sel);
   return h;
@@ -8298,7 +8586,7 @@ function resWind(c, rep) {
       h += '<div class="kvs">' + kv('q<sub>p</sub>(z<sub>e</sub>)', r.qp, 'kN/m²', 'hl', 3) + kv('z<sub>e</sub>', r.ze, 'm', '', 2) + kv('L × B × h', F(r.L, 2) + ' × ' + F(r.B, 2) + ' × ' + F(r.h, 2), 'm') + (r.cpi ? kv('c<sub>pi</sub>', r.cpi.vals.map(v => Fs(v, 2)).join(' / '), '') : '') + '</div>' + warnHTML(r.warn);
       r.dirs.forEach(D => {
         h += `<div class="lsub">${D.head} – b = ${F(D.b, 2)} m, d = ${F(D.d, 2)} m, e = ${F(D.e, 2)} m</div>`;
-        const d3 = SVG.wind3d(c, r, D, '');
+        const d3 = SVG.wind3d(c, r, D, '', w3View());
         if (d3) h += `<div class="wdiag rep w3">${d3}</div>`;
         h += `<div class="wdiag rep">${SVG.wind.bld(c.id, c.type, r, D, '')}</div>`;
         h += windTable(c, r, D.rows, '', false) + windProfile(D);
@@ -8314,7 +8602,7 @@ function resWind(c, rep) {
     return h + noteHTML(r.note) + stepsHTML(r.common.concat(D.steps));
   }
   const inter = c.type === 'canopy1' || c.type === 'canopy2' || c.type === 'fwall';
-  if (rep) { const d3 = SVG.wind3d(c, r, null, ''); if (d3) h += `<div class="wdiag rep w3">${d3}</div>`; if (inter) h += `<div class="wdiag rep">${windDiagram(c, r, null, '')}</div>`; }
+  if (rep) { const d3 = SVG.wind3d(c, r, null, '', w3View()); if (d3) h += `<div class="wdiag rep w3">${d3}</div>`; if (inter) h += `<div class="wdiag rep">${windDiagram(c, r, null, '')}</div>`; }
   else h += windInteractive(c, r);
   h += '<div class="kvs">' + kv('q<sub>p</sub>(z<sub>e</sub>)', r.qp, 'kN/m²', 'hl', 3) + (isNum(r.ze) ? kv('z<sub>e</sub>', r.ze, 'm', '', 2) : '');
   if (r.cpi) h += kv('c<sub>pi</sub>', r.cpi.vals.map(v => Fs(v, 2)).join(' / '), '');
@@ -8347,7 +8635,7 @@ function thermSiteForm() {
   else if (t) f += hint(`Mapa izoterm w programie (orientacyjnie): T<sub>max</sub> ≈ ${F(t.Tmax, 1)} °C, T<sub>min</sub> ≈ ${F(t.Tmin, 1)} °C.`);
   f += fNum(o, 'Tmax', 'maksymalna temperatura powietrza w cieniu', '°C', { rr: true, sym: 'T<sub>max</sub>', hint: 'z mapy ZK do PN-EN 1991-1-5 dla miejsca budowy' });
   f += fNum(o, 'Tmin', 'minimalna temperatura powietrza w cieniu', '°C', { rr: true, sym: 'T<sub>min</sub>', hint: 'z mapy ZK do PN-EN 1991-1-5 dla miejsca budowy' });
-  f += fNum(o, 'T0', 'temperatura początkowa (scalenia)', '°C', { sym: 'T<sub>0</sub>', list: [[10, 'zał. A.1(3) – wartość zalecana'], [8, ''], [15, '']] });
+  f += fNum(o, 'T0', 'temperatura początkowa (scalenia)', '°C', { sym: 'T<sub>0</sub>', list: [[8, 'ZK do PN-EN 1991-1-5, A.1(3)'], [10, 'wartość zalecana CEN'], [15, '']] });
   f += fChk(o, 'altCorr', 'poprawka wysokościowa T<sub>max</sub>, T<sub>min</sub> (zał. A.1(2) uw.: −1,0 / −0,5 °C na 100 m)');
   return f;
 }
@@ -8720,10 +9008,10 @@ function buildReport(kind) {
   const ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
   h += `<p>Strefa obciążenia śniegiem ${ROM[+S.ss.zone] || S.ss.zone}${+S.ss.zoneB ? '–' + (ROM[+S.ss.zoneB] || S.ss.zoneB) + ' (pas przejściowy)' : ''}, A = ${F(S.ss.A, 0)} m n.p.m.; strefa obciążenia wiatrem ${ROM[+S.ws.zone] || S.ws.zone}${+S.ws.zoneB ? '–' + (ROM[+S.ws.zoneB] || S.ws.zoneB) + ' (pas przejściowy)' : ''}, kategoria terenu ${esc(S.ws.terrain)}.</p>`;
   const L = S.loc;
-  if (isNum(hzOf(L))) h += `<p>Głębokość przemarzania gruntu h<sub>z</sub> = ${F(hzOf(L), 2)} m${isNum(L.hzMan) ? ' (przyjęto)' : ' – strefa ' + esc(L.hzZone) + ' wg PN-81/B-03020, rys. 1 (odczyt z mapy orientacyjnej w programie)'}.</p>`;
+  if (isNum(hzOf(L))) h += `<p>Głębokość przemarzania gruntu h<sub>z</sub> = ${F(hzOf(L), 2)} m${isNum(L.hzMan) ? ' (przyjęto)' : ' – strefa ' + esc(L.hzZone) + ' wg PN-81/B-03020, rys. 1 (odczyt z mapy w programie)'}.</p>`;
   if (o.map && isNum(L.lat)) {
     const nb = { nb: L.bands === false }, m1 = SVG.map('snow', null, L, nb), m2 = SVG.map('wind', null, L, nb), m3 = SVG.map('frost', null, L, {});
-    h += `<div class="fig"><figure class="map">${m1.svg}<figcaption>Strefy obciążenia śniegiem (PN-EN 1991-1-3/NA)</figcaption></figure><figure class="map">${m2.svg}<figcaption>Strefy obciążenia wiatrem (PN-EN 1991-1-4/NA)</figcaption></figure><figure class="map">${m3.svg}<figcaption>Strefy przemarzania gruntu (PN-81/B-03020) – mapa orientacyjna</figcaption></figure></div>`;
+    h += `<div class="fig"><figure class="map">${m1.svg}<figcaption>Strefy obciążenia śniegiem (PN-EN 1991-1-3/NA)</figcaption></figure><figure class="map">${m2.svg}<figcaption>Strefy obciążenia wiatrem (PN-EN 1991-1-4/NA)</figcaption></figure><figure class="map">${m3.svg}<figcaption>Strefy przemarzania gruntu (PN-81/B-03020, rys. 1; granice wg opracowania StruSoft)</figcaption></figure></div>`;
   }
   h += `<h3>Obciążenie śniegiem gruntu</h3><div class="kvs">${kv('s<sub>k</sub>', R.snowSite.sk, 'kN/m²', 'hl', 3)}${kv('C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub>', R.snowSite.k, 'kN/m²', '', 3)}</div>${stepsHTML(R.snowSite.steps)}`;
   h += `<h3>Wiatr – bazowe i szczytowe ciśnienie prędkości</h3><div class="kvs">${kv('v<sub>b,0</sub>', R.windBase.vb0, 'm/s', '', 2)}${kv('v<sub>b</sub>', R.windBase.vb, 'm/s', '', 2)}${kv('q<sub>b</sub>', R.windBase.qb, 'kN/m²', 'hl', 3)}</div>${stepsHTML(R.windBase.steps)}`;
@@ -9302,6 +9590,58 @@ function windRefresh(id) {
   if (m && m.dataset.wmodal === id) { const c = itemOf('wind', id); if (c) m.outerHTML = windModalHTML(c); }
 }
 
+/* ---------- widok 3D wiatru: obrót przyciskami i przeciąganiem ---------- */
+const w3Norm = a => { a = ((a + 180) % 360 + 360) % 360 - 180; return Math.abs(a) < 1e-9 ? 0 : a; };
+const w3Clamp = e => Math.min(Math.max(e, SVG.wind3d.EL_MIN), SVG.wind3d.EL_MAX);
+function w3Set(p) { S.ui.w3 = Object.assign(w3View(), p); S.ui.w3.da = w3Norm(S.ui.w3.da); S.ui.w3.el = w3Clamp(S.ui.w3.el); }
+function w3Act(id, k) {
+  const v = w3View();
+  if (k === 'l') w3Set({ da: v.da + 30 });
+  else if (k === 'r') w3Set({ da: v.da - 30 });
+  else if (k === 'up') w3Set({ el: v.el + 10 });
+  else if (k === 'dn') w3Set({ el: v.el - 10 });
+  else if (k === 'top') w3Set({ el: SVG.wind3d.EL_MAX, da: -SVG.wind3d.AZ0 });     // rzut z góry, osie budynku poziomo/pionowo
+  else if (k === 'rst') w3Set({ da: 0, el: SVG.wind3d.EL0 });
+  else if (k === 'dual') w3Set({ dual: !v.dual });
+  save(); windRefresh(id);
+}
+/* przerysowanie samego widoku 3D (panel i okno powiększenia) – w trakcie przeciągania */
+function w3Redraw(id) {
+  const c = itemOf('wind', id), r = c && R.wind[id]; if (!r) return;
+  const D = windDir(c, r), svg = SVG.wind3d(c, r, D, windSelKey(c, r, D), w3View());
+  $$(`.wdiag.w3[data-w3id="${id}"]`).forEach(el => { el.innerHTML = svg; });
+}
+(function () {
+  let dr = null, raf = 0, eat = false;
+  document.addEventListener('pointerdown', e => {
+    const g = e.target.closest && e.target.closest('.wdiag.w3[data-w3id]');
+    if (!g || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const v = w3View();
+    dr = { id: g.dataset.w3id, g, x: e.clientX, y: e.clientY, da: v.da, el: v.el, pid: e.pointerId, moved: false };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!dr || e.pointerId !== dr.pid) return;
+    const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
+    if (!dr.moved) {
+      if (Math.hypot(dx, dy) < 5) return;
+      dr.moved = true; dr.g.classList.add('drag');
+      try { dr.g.setPointerCapture(dr.pid); } catch (er) { }
+    }
+    e.preventDefault();
+    w3Set({ da: dr.da + dx * 0.5, el: e.pointerType === 'touch' ? dr.el : dr.el + dy * 0.35 });
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (dr) w3Redraw(dr.id); });
+  });
+  const end = e => {
+    if (!dr || (e && e.pointerId !== dr.pid)) return;
+    if (dr.moved) { dr.g.classList.remove('drag'); save(); eat = true; setTimeout(() => { eat = false; }, 60); w3Redraw(dr.id); }
+    dr = null;
+  };
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+  /* kliknięcie kończące przeciąganie nie wybiera strefy */
+  document.addEventListener('click', e => { if (eat) { eat = false; e.stopPropagation(); e.preventDefault(); } }, true);
+})();
+
 /* ---------- warstwy: wybór na schemacie lub w tabeli ---------- */
 function selectLayer(pid, lid, fromDiagram) {
   S.ui.lay = S.ui.lay || {};
@@ -9367,9 +9707,10 @@ function about() {
   <p>Program do kompletnego zestawiania obciążeń konstrukcji budowlanych w Polsce: ciężar własny z bazą ${MATDB.MATS.length - 2} materiałów, obciążenia użytkowe, śnieg, wiatr, oddziaływania termiczne, obciążenia montażowe oraz kombinacje SGN/SGU wg PN-EN 1990 – z Załącznikami krajowymi PL. Każdy wynik ma tok obliczeń z podstawieniem liczb i odwołaniem do punktu normy (kliknij odwołanie, aby zobaczyć objaśnienie).</p>
   <p><b>Automatyzacja:</b> lokalizacja → strefy i wysokość (pasy przejściowe ±10 km można wyłączyć przełącznikiem na mapie – wtedy strefa wg granicy); kreator tworzy pełne zestawienie budynku; każdą wartość (γ, grubości, współczynniki, ψ, γ, strefy, q<sub>p</sub>) można zmienić ręcznie.</p>
   <p><b>Śnieg i wiatr:</b> rodzaje dachów, zasp i elementów są podzakładkami. Rodzaj bez przypadku pokazuje wartości domyślne i podgląd wyników – pierwsza zmiana danych (albo „Uwzględnij w projekcie”) dodaje go do zestawienia; „Kolejny przypadek tego rodzaju” lub ⧉ – kilka przypadków jednego rodzaju.</p>
-  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie.</p>
-  <p><b>Generator przegród</b> (zakładka G – stałe, „⚙ Generator przegród…”): typowe stropy, dachy, stropodachy, ściany, podłogi na gruncie i ścianki z przykładowymi warstwami – dodaj jako nową przegrodę albo zastąp warstwy wybranej; grubości i ciężary zmienisz potem ręcznie.</p>
-  <p><b>Mapy klimatyczne:</b> w zakładce Projekt – mapa stref przemarzania gruntu (h<sub>z</sub> = 0,8 / 1,0 / 1,2 / 1,4 m wg PN-81/B-03020; poza Eurokodem, informacyjnie dla posadowienia), w zakładce Termiczne – mapy izoterm T<sub>max</sub> i T<sub>min</sub> (odczyt dla lokalizacji lub wartości ręczne). Obie mapy są orientacyjną rekonstrukcją – sprawdź wartości z mapami normowymi.</p>
+  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie. Obrót: przyciski ⟲ ⟳ ▲ ▼ nad rysunkiem albo przeciągnięcie myszą / palcem; „z góry” i „reset”. Dla budynków domyślnie <b>dwa widoki</b> z przeciwnych stron (nawietrzna i zawietrzna) – widać wszystkie strefy ścian i dachu.</p>
+  <p><b>Generator przegród</b> (zakładka G – stałe, „⚙ Generator przegród…”): typowe stropy, dachy, stropodachy, ściany, podłogi na gruncie i ścianki z przykładowymi warstwami – dodaj jako nową przegrodę albo zastąp warstwy wybranej; grubości i ciężary zmienisz potem ręcznie. Stropy gęstożebrowe (Teriva 4,0/1, 6,0, 8,0, Fert-45, Ackermana) i płyty kanałowe (PK 24, HC 200–500) – wybór typu z wysokością konstrukcyjną; elementy „na m²” mają grubość (typową z bazy), widoczną na przekroju.</p>
+  <p><b>Izolacyjność cieplna U</b> (zakładka G, każda przegroda warstwowa): współczynnik przenikania ciepła wg PN-EN ISO 6946 – opory przejmowania R<sub>si</sub>/R<sub>se</sub> wg kierunku strumienia, R = d/λ, krokwie i belki z wypełnieniem metodą łączoną (R'<sub>T</sub> + R''<sub>T</sub>)/2, warstwy za szczeliną wentylowaną pomijane, poprawka ΔU. Po wyborze rodzaju przegrody i t<sub>i</sub> – sprawdzenie U<sub>c</sub> ≤ U<sub>c(max)</sub> wg WT 2021 (zał. 2). λ z bazy są orientacyjne – w edytorze warstwy wpiszesz λ (lub R) wybranego wyrobu. Podłogi na gruncie i ściany przy gruncie – bez oporu gruntu (po stronie bezpiecznej; dokładnie wg PN-EN ISO 13370).</p>
+  <p><b>Mapy klimatyczne:</b> w zakładce Projekt – mapa stref przemarzania gruntu (h<sub>z</sub> = 0,8 / 1,0 / 1,2 / 1,4 m wg PN-81/B-03020; poza Eurokodem, informacyjnie dla posadowienia), w zakładce Termiczne – mapy izoterm T<sub>max</sub> i T<sub>min</sub> (odczyt dla lokalizacji lub wartości ręczne). Granice stref przemarzania – wg mapy normowej w opracowaniu StruSoft; mapy izoterm są orientacyjną rekonstrukcją – sprawdź wartości z mapami ZK.</p>
   <p><b>Układ:</b> na szerokim ekranie dane (lewa kolumna) i wyniki (prawa) przewijają się osobno – przycisk „Tryb przewijania” (dwie kolumny ze strzałkami) na pasku narzędzi przełącza na przewijanie całej strony razem; podział kolumn zmienisz, przeciągając pionową linię między nimi.</p>
   <p><b>Raport</b> (zakładka Raport obliczeń): <b>pełny</b> (wartości, schematy i tok obliczeń), <b>zestawienie</b> (bez toku obliczeń) albo <b>własny</b> – edytowalny tekst zapisywany w projekcie (formatowanie, wstawianie aktualnych obliczeń i daty). Pozycje do raportu wybierasz w Podsumowaniu; odwołania do punktów i tablic norm są domyślnie pomijane (opcja „odwołania do norm”). Zapis: HTML, .odt (LibreOffice Writer, Word), CSV; druk / PDF bez nagłówków i stopek przeglądarki.</p>
   <p><b>Skróty:</b> ${ART ? 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – pobierz plik .json, Ctrl+O – otwórz plik, Ctrl+P – pobierz raport HTML' : 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – zapisz jako, Ctrl+O – otwórz, Ctrl+N – nowy, Ctrl+P – drukuj raport'}; Ctrl+kółko na mapie – powiększenie; Esc – zamknij okno.</p>
@@ -9407,6 +9748,8 @@ document.addEventListener('click', e => {
   if (wz) { const [id, key] = wz.dataset.wz.split('|'); S.ui.wz = S.ui.wz || {}; S.ui.wz[id] = key; save(); windRefresh(id); return; }
   const wd = t.closest('[data-wdir]');
   if (wd) { const [id, th] = wd.dataset.wdir.split('|'); const c = itemOf('wind', id); if (c) { c.theta = th; changed(false); windRefresh(id); } return; }
+  const w3b = t.closest('[data-w3]');
+  if (w3b) { w3Act(w3b.dataset.wid, w3b.dataset.w3); return; }
   const wvw = t.closest('[data-wview]');
   if (wvw) { S.ui.wv = wvw.dataset.wview; save(); windRefresh(wvw.dataset.wid); return; }
   const wzm = t.closest('[data-wzoom]');

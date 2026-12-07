@@ -41,10 +41,10 @@ function buildReport(kind) {
   const ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
   h += `<p>Strefa obciążenia śniegiem ${ROM[+S.ss.zone] || S.ss.zone}${+S.ss.zoneB ? '–' + (ROM[+S.ss.zoneB] || S.ss.zoneB) + ' (pas przejściowy)' : ''}, A = ${F(S.ss.A, 0)} m n.p.m.; strefa obciążenia wiatrem ${ROM[+S.ws.zone] || S.ws.zone}${+S.ws.zoneB ? '–' + (ROM[+S.ws.zoneB] || S.ws.zoneB) + ' (pas przejściowy)' : ''}, kategoria terenu ${esc(S.ws.terrain)}.</p>`;
   const L = S.loc;
-  if (isNum(hzOf(L))) h += `<p>Głębokość przemarzania gruntu h<sub>z</sub> = ${F(hzOf(L), 2)} m${isNum(L.hzMan) ? ' (przyjęto)' : ' – strefa ' + esc(L.hzZone) + ' wg PN-81/B-03020, rys. 1 (odczyt z mapy orientacyjnej w programie)'}.</p>`;
+  if (isNum(hzOf(L))) h += `<p>Głębokość przemarzania gruntu h<sub>z</sub> = ${F(hzOf(L), 2)} m${isNum(L.hzMan) ? ' (przyjęto)' : ' – strefa ' + esc(L.hzZone) + ' wg PN-81/B-03020, rys. 1 (odczyt z mapy w programie)'}.</p>`;
   if (o.map && isNum(L.lat)) {
     const nb = { nb: L.bands === false }, m1 = SVG.map('snow', null, L, nb), m2 = SVG.map('wind', null, L, nb), m3 = SVG.map('frost', null, L, {});
-    h += `<div class="fig"><figure class="map">${m1.svg}<figcaption>Strefy obciążenia śniegiem (PN-EN 1991-1-3/NA)</figcaption></figure><figure class="map">${m2.svg}<figcaption>Strefy obciążenia wiatrem (PN-EN 1991-1-4/NA)</figcaption></figure><figure class="map">${m3.svg}<figcaption>Strefy przemarzania gruntu (PN-81/B-03020) – mapa orientacyjna</figcaption></figure></div>`;
+    h += `<div class="fig"><figure class="map">${m1.svg}<figcaption>Strefy obciążenia śniegiem (PN-EN 1991-1-3/NA)</figcaption></figure><figure class="map">${m2.svg}<figcaption>Strefy obciążenia wiatrem (PN-EN 1991-1-4/NA)</figcaption></figure><figure class="map">${m3.svg}<figcaption>Strefy przemarzania gruntu (PN-81/B-03020, rys. 1; granice wg opracowania StruSoft)</figcaption></figure></div>`;
   }
   h += `<h3>Obciążenie śniegiem gruntu</h3><div class="kvs">${kv('s<sub>k</sub>', R.snowSite.sk, 'kN/m²', 'hl', 3)}${kv('C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub>', R.snowSite.k, 'kN/m²', '', 3)}</div>${stepsHTML(R.snowSite.steps)}`;
   h += `<h3>Wiatr – bazowe i szczytowe ciśnienie prędkości</h3><div class="kvs">${kv('v<sub>b,0</sub>', R.windBase.vb0, 'm/s', '', 2)}${kv('v<sub>b</sub>', R.windBase.vb, 'm/s', '', 2)}${kv('q<sub>b</sub>', R.windBase.qb, 'kN/m²', 'hl', 3)}</div>${stepsHTML(R.windBase.steps)}`;

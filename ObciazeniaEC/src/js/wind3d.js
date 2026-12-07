@@ -14,13 +14,16 @@ const esc = SVG.esc, strip = SVG.strip, HW = SVG.wind._h;
 const W = 720;
 const fx = v => v.toFixed(1);
 
-/* ---------- rzutowanie: widok z lewego przedniego narożnika, z góry ---------- */
-const AZ = rad(32), EL = rad(26);
-const ca = Math.cos(AZ), sa = Math.sin(AZ), ce = Math.cos(EL), se = Math.sin(EL);
-const VIEW = [sa * ce, ca * ce, -se];                         // kierunek patrzenia (świat)
+/* ---------- rzutowanie: widok obracany – azymut az (od osi Y ku X) i wysokość el [°] ----------
+   domyślnie z lewego przedniego narożnika, z góry (az = 32°, el = 26°) */
+const AZ0 = 32, EL0 = 26, EL_MIN = 3, EL_MAX = 90;
 const LIGHT = (() => { const l = [-0.35, -0.6, 1]; const n = Math.hypot(...l); return l.map(v => v / n); })();
-const pr = p => [p[0] * ca - p[1] * sa, -((p[0] * sa + p[1] * ca) * se + p[2] * ce)];
-const depth = p => p[0] * VIEW[0] + p[1] * VIEW[1] + p[2] * VIEW[2];
+function mkView(az, el) {
+  const A = rad(az), E = rad(el), ca = Math.cos(A), sa = Math.sin(A), ce = Math.cos(E), se = Math.sin(E);
+  const VIEW = [sa * ce, ca * ce, -se];                       // kierunek patrzenia (świat)
+  return { az, el, VIEW, pr: p => [p[0] * ca - p[1] * sa, -((p[0] * sa + p[1] * ca) * se + p[2] * ce)], depth: p => p[0] * VIEW[0] + p[1] * VIEW[1] + p[2] * VIEW[2] };
+}
+const mk = (sc, o) => ({ sc, o });
 
 /* ---------- wektory i wielokąty ---------- */
 const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -62,8 +65,8 @@ function inPoly(p, P) {
 }
 
 /* ---------- scena: elementy sortowane od najdalszych (malarz) ---------- */
-function scene(id, rows, maxAbs, sel) {
-  const items = [];
+function scene(id, rows, maxAbs, sel, V) {
+  const items = [], VIEW = V.VIEW, depth = V.depth;
   const zoneTitle = (key, row) => `<title>${esc(key)}${row ? ': ' + Fs(row.max.w, 3) + ' / ' + Fs(row.min.w, 3) + ' kN/m²' : ''}</title>`;
   function label(Q, row, name) {
     const a = Math.abs(area2(Q)); if (a < 120) return '';
@@ -89,7 +92,7 @@ function scene(id, rows, maxAbs, sel) {
     return `<g data-wz="${esc(id)}|${esc(key)}" class="wzg${on}"><rect x="${fx(p[0] - 15)}" y="${fx(p[1] - 11)}" width="30" height="22" rx="5" ${HW.zoneFill(row, maxAbs)}/><text x="${fx(p[0])}" y="${fx(p[1] + 5)}" text-anchor="middle" class="zl" style="font-size:12.5px">${HW.sub(row ? row.base : key)}</text>${zoneTitle(key, row)}</g>`;
   }
   const api = {
-    items,
+    items, V,
     /* ściana / połać: P – wielokąt 3D; zs – strefy [{key, P, row?, name?}]; o: {inner, two, cls, badges, plain} */
     face(P, zs, o) {
       o = o || {};
@@ -124,7 +127,27 @@ function scene(id, rows, maxAbs, sel) {
         return `<line x1="${fx(p[0])}" y1="${fx(p[1])}" x2="${fx(q[0] - 6 * Math.cos(an))}" y2="${fx(q[1] - 6 * Math.sin(an))}" class="${k}"/><path d="M${fx(q[0])} ${fx(q[1])}L${fx(h1[0])} ${fx(h1[1])}L${fx(h2[0])} ${fx(h2[1])}Z" class="${k}h"/>`;
       } });
     },
-    text(p, txt, cls, anchor, dx, dy) { items.push({ d: -1e12, pts: [p], tx: true, draw: T => { const s = T(p); return `<text x="${fx(s[0] + (dx || 0))}" y="${fx(s[1] + (dy || 0))}" text-anchor="${anchor || 'middle'}" class="${cls || 'elab'}">${txt}</text>`; } }); },
+    text(p, txt, cls, anchor, dx, dy, dd) { items.push({ d: isNum(dd) ? dd : -1e12, pts: [p], tx: true, draw: T => { const s = T(p); return `<text x="${fx(s[0] + (dx || 0))}" y="${fx(s[1] + (dy || 0))}" text-anchor="${anchor || 'middle'}" class="${cls || 'elab'}">${txt}</text>`; } }); },
+    /* opis krawędzi a–b (wymiar): po stronie zewnętrznej out, prostopadle do krawędzi na rysunku */
+    etext(a, b, out, txt) {
+      items.push({ d: -1e12, pts: [a, b], tx: true, draw: T => {
+        const A = T(a), Bq = T(b), m3 = cen([a, b]), Mq = [(A[0] + Bq[0]) / 2, (A[1] + Bq[1]) / 2], O = T([m3[0] + out[0], m3[1] + out[1], m3[2] + out[2]]);
+        let ex = Bq[0] - A[0], ey = Bq[1] - A[1], el = Math.hypot(ex, ey);
+        let pp = el > 1e-6 ? [-ey / el, ex / el] : [0, 1];
+        if (pp[0] * (O[0] - Mq[0]) + pp[1] * (O[1] - Mq[1]) < 0) pp = [-pp[0], -pp[1]];
+        const an = pp[0] > 0.5 ? 'start' : pp[0] < -0.5 ? 'end' : 'middle';
+        const x = Mq[0] + pp[0] * 14, y = Mq[1] + pp[1] * 14 + 4 + (an === 'middle' && pp[1] > 0 ? 4 : 0);
+        return `<text x="${fx(x)}" y="${fx(y)}" text-anchor="${an}" class="elab">${txt}</text>`;
+      } });
+    },
+    /* wymiar pionowy przy narożniku najbardziej po prawej stronie rysunku */
+    dimC(corners, off, z0, z1, txt) {
+      const c0 = cen(corners.map(q => [q[0], q[1], 0]));
+      let best = corners[0], bx = -Infinity;
+      corners.forEach(q => { const x = V.pr([q[0], q[1], 0])[0]; if (x > bx + 1e-9) { bx = x; best = q; } });
+      const dx = best[0] - c0[0], dy = best[1] - c0[1], dl = Math.hypot(dx, dy) || 1;
+      api.dimZ([best[0] + dx / dl * off, best[1] + dy / dl * off, 0], z0, z1, txt, 'r');
+    },
     ground(P) { items.push({ d: 1e12, pts: P, draw: T => `<path d="M${P.map(p => { const s = T(p); return fx(s[0]) + ' ' + fx(s[1]); }).join('L')}Z" class="w3g"/>` }); },
     /* pionowy wymiar 3D (np. wysokość h) */
     dimZ(p, z0, z1, txt, side) {
@@ -138,21 +161,29 @@ function scene(id, rows, maxAbs, sel) {
   return api;
 }
 /* złożenie sceny w SVG: dopasowanie skali, nagłówek i legenda */
-function render(sc, o) {
-  const P = [];
-  sc.items.forEach(it => it.pts.forEach(p => P.push(pr(p))));
-  if (!P.length) return '';
-  const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const bw = Math.max(x1 - x0, 1e-6), bh = Math.max(y1 - y0, 1e-6);
-  const mx = o.mx || 84, top = 40, hmax = o.hmax || 360;
-  const k = Math.min((W - 2 * mx) / bw, hmax / bh);
-  const ox = (W - bw * k) / 2, oy = top;
-  const T = p => { const q = pr(p); return [(q[0] - x0) * k + ox, (q[1] - y0) * k + oy]; };
-  const its = sc.items.slice().sort((a, b) => b.d - a.d);
-  let s = `<text x="8" y="18" class="sec">${o.title}</text>`;
-  its.forEach(it => { s += it.draw(T); });
-  let H = top + bh * k + (o.gap || 34);
+function render(parts, o) {
+  const dual = parts.length > 1;
+  const boxes = parts.map(pt => {
+    const P = [];
+    pt.sc.items.forEach(it => it.pts.forEach(p => P.push(pt.sc.V.pr(p))));
+    if (!P.length) return null;
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    return { x0, y0, bw: Math.max(x1 - x0, 1e-6), bh: Math.max(y1 - y0, 1e-6) };
+  });
+  if (boxes.some(b => !b)) return '';
+  const mx = o.mx || 84, hmax = (o.hmax || 360) * (dual ? 0.72 : 1);
+  const k = Math.min(...boxes.map(b => Math.min((W - 2 * mx) / b.bw, hmax / b.bh)));   // wspólna skala obu widoków
+  let s = `<text x="8" y="18" class="sec">${o.title}</text>`, y = 40;
+  parts.forEach((pt, i) => {
+    const b = boxes[i];
+    if (pt.sub) { s += `<text x="8" y="${fx(y + 2)}" class="t2" style="font-size:12px;font-weight:600">${pt.sub}</text>`; y += 22; }
+    const ox = (W - b.bw * k) / 2, oy = y;
+    const T = p => { const q = pt.sc.V.pr(p); return [(q[0] - b.x0) * k + ox, (q[1] - b.y0) * k + oy]; };
+    pt.sc.items.slice().sort((a, c) => c.d - a.d).forEach(it => { s += it.draw(T); });
+    y += b.bh * k + (i < parts.length - 1 ? 40 : 0);
+  });
+  let H = y + (o.gap || 34);
   if (o.legend !== false) { s += HW.legend(H, o.maxAbs, o.caption || ''); H += 22; }
   else if (o.caption) { s += `<text x="8" y="${fx(H + 10)}" class="t2" style="font-size:11.5px">${o.caption}</text>`; H += 22; }
   if (o.note) { s += `<text x="8" y="${fx(H + 8)}" class="t2" style="font-size:11px">${o.note}</text>`; H += 18; }
@@ -164,14 +195,15 @@ function windArrows(sc, starts, w, len, lbl) {
   starts.forEach((p, i) => {
     const a = [p[0] - w[0] * len, p[1] - w[1] * len, p[2]];
     sc.arrow(a, p);
-    if (i === 1 && lbl) sc.text(a, lbl, 'wlab', 'middle', 0, 18);
+    /* opis tylko, gdy patrzący stoi po stronie nawietrznej (strzałki przed budynkiem) */
+    if (i === 1 && lbl && sc.V.VIEW[0] * w[0] + sc.V.VIEW[1] * w[1] > -0.15) sc.text(a, lbl, 'wlab', 'middle', 0, 18, sc.V.depth(a));
   });
 }
 
 /* =====================================================================
    BUDYNKI
    ===================================================================== */
-function bld(c, r, D, sel) {
+function bld(c, r, D, sel, V) {
   const sh = c.type, th = D.th;
   const L = Math.max(r.L || 0, 0.01), B = Math.max(r.B || 0, 0.01), h = Math.max(r.h || 0, 0.01);
   const rows = HW.rowsMap(D.rows), maxAbs = HW.maxAbsOf(D.rows);
@@ -234,7 +266,7 @@ function bld(c, r, D, sel) {
   /* oznaczenia K, L, M – na najbliższej połaci bocznej */
   badges.forEach(bq => { let bd = Infinity; roofs.forEach(f => { if (!bq.only.includes(f.n)) return; const cf = cen(f.P); const dd = Math.hypot(bq.q[0] - cf[0], bq.q[1] - cf[1]); if (dd < bd) { bd = dd; bq.f = f.n; } }); });
   const inner = [L / 2, B / 2, 0.15 * h];
-  const sc = scene(c.id, rows, maxAbs, sel);
+  const sc = scene(c.id, rows, maxAbs, sel, V);
   sc.ground([[-0.12 * span, -0.12 * span, 0], [L + 0.12 * span, -0.12 * span, 0], [L + 0.12 * span, B + 0.12 * span, 0], [-0.12 * span, B + 0.12 * span, 0]]);
   /* połacie dachu */
   roofs.forEach(f => {
@@ -281,10 +313,12 @@ function bld(c, r, D, sel) {
     if (hp > 0) { const out = [(A[0] + Bp[0]) / 2 + ey / len * span, (A[1] + Bp[1]) / 2 - ex / len * span, h]; sc.face([[A[0], A[1], h], [Bp[0], Bp[1], h], [Bp[0], Bp[1], h + hp], [A[0], A[1], h + hp]], [], { inner: out }); }
   }
   /* wymiary i strzałki */
-  sc.text([L / 2, 0, 0], 'L = ' + F(L, 2) + ' m', 'elab', 'middle', 0, 20);
-  sc.text([0, B / 2, 0], 'B = ' + F(B, 2) + ' m', 'elab', 'end', -8, 16);
-  sc.dimZ([L + 0.05 * span, 0, 0], 0, h + hp, 'h = ' + F(h, 2) + ' m' + (hp > 0 ? ' + h<tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> ' + F(hp, 2) + '</tspan>' : ''), 'r');
-  const hz = th === '180' ? h * 1.12 + 0.06 * span : 0.4 * Math.min(h, zAt(0, 0));
+  /* opisy wymiarów na krawędziach zwróconych do patrzącego */
+  const eY = V.VIEW[1] > 0 ? 0 : B, eX = V.VIEW[0] > 0 ? 0 : L;
+  sc.etext([0, eY, 0], [L, eY, 0], [0, eY ? 1 : -1, 0], 'L = ' + F(L, 2) + ' m');
+  sc.etext([eX, 0, 0], [eX, B, 0], [eX ? 1 : -1, 0, 0], 'B = ' + F(B, 2) + ' m');
+  sc.dimC(corners, 0.05 * span, 0, h + hp, 'h = ' + F(h, 2) + ' m' + (hp > 0 ? ' + h<tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> ' + F(hp, 2) + '</tspan>' : ''));
+  const hz = 0.4 * Math.min(h, th === '180' ? zAt(0, B) : zAt(0, 0));
   const gap = 0.06 * span, aL = 0.4 * span;
   let st;
   if (th === '0') st = [0.2, 0.5, 0.8].map(f => [f * L, -gap, hz]);
@@ -292,13 +326,13 @@ function bld(c, r, D, sel) {
   else st = [0.2, 0.5, 0.8].map(f => [-gap, f * B, hz]);
   windArrows(sc, st, wv, aL, 'wiatr θ = ' + th + '°');
   const capt = `b = ${F(b, 2)} m · d = ${F(d, 2)} m · e = ${F(e, 2)} m`;
-  return render(sc, { title: 'Widok 3D – ' + esc(strip(D.head)), maxAbs, caption: capt, note: sh === 'hip' ? 'strefy K, L, M na połaciach bocznych – oznaczenia poglądowe (rys. 7.9)' : '' });
+  return mk(sc, { title: 'Widok 3D – ' + esc(strip(D.head)), maxAbs, caption: capt, note: sh === 'hip' ? 'strefy K, L, M na połaciach bocznych – oznaczenia poglądowe (rys. 7.9)' : '' });
 }
 
 /* =====================================================================
    WIATY – połać (połacie) na słupach, strefy A–C (D)
    ===================================================================== */
-function canopy(c, r, sel) {
+function canopy(c, r, sel, V) {
   const duo = c.type === 'canopy2';
   const rows0 = r.zones || [], rows = HW.rowsMap(rows0), maxAbs = HW.maxAbsOf(rows0);
   const b = Math.max(r.b || 0, 0.01), d = Math.max(r.d || 0, 0.01), h = Math.max(r.h || 0, 0.01), a = r.alpha || 0;
@@ -316,7 +350,7 @@ function canopy(c, r, sel) {
   const d10 = d / 10, b10 = b / 10;
   const zr = duo ? [R('A', d10, d / 2 - d10 / 2, b10, b - b10), R('A', d / 2 + d10 / 2, d - d10, b10, b - b10), R('D', d / 2 - d10 / 2, d / 2 + d10 / 2, b10, b - b10)] : [R('A', d10, d - d10, b10, b - b10)];
   zr.push(R('B', 0, d10, 0, b), R('B', d - d10, d, 0, b), R('C', d10, d - d10, 0, b10), R('C', d10, d - d10, b - b10, b));
-  const sc = scene(c.id, rows, maxAbs, sel);
+  const sc = scene(c.id, rows, maxAbs, sel, V);
   sc.ground([[-0.1 * span, -0.1 * span, 0], [b + 0.1 * span, -0.1 * span, 0], [b + 0.1 * span, d + 0.1 * span, 0], [-0.1 * span, d + 0.1 * span, 0]]);
   roofs.forEach(f => {
     const zs = [];
@@ -325,17 +359,18 @@ function canopy(c, r, sel) {
   });
   const zAt = (X, Y) => (roofs.length > 1 && Y > d / 2 ? roofs[1] : roofs[0]).z(X, Y);
   [[0.05, 0.08], [0.95, 0.08], [0.05, 0.92], [0.95, 0.92]].forEach(([fxp, fyp]) => { const X = fxp * b, Y = fyp * d; sc.line([X, Y, 0], [X, Y, zAt(X, Y)], 'w3post'); });
-  sc.text([b / 2, 0, 0], 'b = ' + F(b, 2) + ' m', 'elab', 'middle', 0, 20);
-  sc.text([0, d / 2, 0], 'd = ' + F(d, 2) + ' m', 'elab', 'end', -8, 16);
-  sc.dimZ([b + 0.05 * span, 0, 0], 0, h, 'h = ' + F(h, 2) + ' m', 'r');
+  const eY = V.VIEW[1] > 0 ? 0 : d, eX = V.VIEW[0] > 0 ? 0 : b;
+  sc.etext([0, eY, 0], [b, eY, 0], [0, eY ? 1 : -1, 0], 'b = ' + F(b, 2) + ' m');
+  sc.etext([eX, 0, 0], [eX, d, 0], [eX ? 1 : -1, 0, 0], 'd = ' + F(d, 2) + ' m');
+  sc.dimC([[0, 0], [b, 0], [b, d], [0, d]], 0.05 * span, 0, h, 'h = ' + F(h, 2) + ' m');
   windArrows(sc, [0.2, 0.5, 0.8].map(f => [f * b, -0.07 * span, 0.55 * h]), [0, 1], 0.3 * span, 'wiatr');
-  return render(sc, { title: 'Widok 3D – ' + (duo ? 'wiata dwuspadowa' : 'wiata jednospadowa') + ', α = ' + F(a, 1) + '°', maxAbs, caption: 'c<tspan dy="3" font-size="8">p,net</tspan><tspan dy="-3"> – wartości dodatnie w dół (na połać)</tspan>' });
+  return mk(sc, { title: 'Widok 3D – ' + (duo ? 'wiata dwuspadowa' : 'wiata jednospadowa') + ', α = ' + F(a, 1) + '°', maxAbs, caption: 'c<tspan dy="3" font-size="8">p,net</tspan><tspan dy="-3"> – wartości dodatnie w dół (na połać)</tspan>' });
 }
 
 /* =====================================================================
    ŚCIANA WOLNOSTOJĄCA / ATTYKA – strefy A–D od swobodnego końca
    ===================================================================== */
-function fwall(c, r, sel) {
+function fwall(c, r, sel, V) {
   const rows0 = r.zones || [], rows = HW.rowsMap(rows0), maxAbs = HW.maxAbsOf(rows0);
   const par = c.mode === 'par';
   const h = Math.max(num(c.h, 1), 0.01), l = Math.max(num(c.l, 10), 0.01);
@@ -343,7 +378,7 @@ function fwall(c, r, sel) {
   const tw = Math.max(0.08 * h, 0.12);
   const hbR = par ? Math.max(num(c.hb, 0), 0) : 0, hb = par ? Math.min(hbR, 1.1 * Lv) : 0, Bb = par ? Math.max(0.55 * Lv, 3 * h) : 0;
   const span = Math.max(Lv, h + hb);
-  const sc = scene(c.id, rows, maxAbs, sel);
+  const sc = scene(c.id, rows, maxAbs, sel, V);
   sc.ground([[-0.1 * span, -0.25 * span, 0], [Lv + 0.1 * span, -0.25 * span, 0], [Lv + 0.1 * span, Math.max(Bb, tw) + 0.15 * span, 0], [-0.1 * span, Math.max(Bb, tw) + 0.15 * span, 0]]);
   if (par) {
     const box = [[0, 0], [Lv, 0], [Lv, Bb], [0, Bb]], inner = [Lv / 2, Bb / 2, hb / 2];
@@ -360,7 +395,7 @@ function fwall(c, r, sel) {
   });
   const inner = [Lv / 2, tw / 2, (z0 + z1) / 2];
   sc.face([[0, 0, z0], [Lv, 0, z0], [Lv, 0, z1], [0, 0, z1]], zs, { inner });
-  sc.face([[0, tw, z0], [Lv, tw, z0], [Lv, tw, z1], [0, tw, z1]], [], { inner });
+  sc.face([[0, tw, z0], [Lv, tw, z0], [Lv, tw, z1], [0, tw, z1]], zs.map(z => ({ key: z.key, P: z.P.map(p => [p[0], tw, p[2]]) })), { inner });
   sc.face([[0, 0, z1], [Lv, 0, z1], [Lv, tw, z1], [0, tw, z1]], [], { inner });
   sc.face([[0, 0, z0], [0, tw, z0], [0, tw, z1], [0, 0, z1]], [], { inner });
   sc.face([[Lv, 0, z0], [Lv, tw, z0], [Lv, tw, z1], [Lv, 0, z1]], [], { inner });
@@ -369,7 +404,7 @@ function fwall(c, r, sel) {
   sc.dimZ([-0.04 * span, 0, 0], z0, z1, (par ? 'h<tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = </tspan>' : 'h = ') + F(h, 2) + ' m', 'l');
   if (par) sc.dimZ([Lv + 0.04 * span, 0, 0], 0, hb, 'h<tspan dy="3" font-size="8">bud</tspan><tspan dy="-3"> = ' + F(hbR, 2) + ' m</tspan>' + (hbR > hb + 1e-6 ? ' (skrót)' : ''), 'r');
   windArrows(sc, [0.25, 0.5, 0.75].map(f => [f * Lv, -0.05 * span, z0 + 0.5 * h]), [0, 1], 0.2 * span, 'wiatr');
-  return render(sc, { title: 'Widok 3D – ' + (par ? 'attyka' : 'ściana wolnostojąca') + ', strefy A–D od swobodnego końca', maxAbs, caption: 'w<tspan dy="3" font-size="8">net</tspan><tspan dy="-3"> działa w obu kierunkach (±)</tspan>', hmax: 300 });
+  return mk(sc, { title: 'Widok 3D – ' + (par ? 'attyka' : 'ściana wolnostojąca') + ', strefy A–D od swobodnego końca', maxAbs, caption: 'w<tspan dy="3" font-size="8">net</tspan><tspan dy="-3"> działa w obu kierunkach (±)</tspan>', hmax: 300 });
 }
 
 /* =====================================================================
@@ -384,12 +419,12 @@ function solidBox(sc, X0, X1, Y0, Y1, Z0, Z1, front, o) {
   sc.face(F4([X1, Y0, Z0], [X1, Y1, Z0], [X1, Y1, Z1], [X1, Y0, Z1]), [], { inner });
   sc.face(F4([X0, Y0, Z1], [X1, Y0, Z1], [X1, Y1, Z1], [X0, Y1, Z1]), [], { inner });
 }
-function sign(c, r) {
+function sign(c, r, V) {
   const b = Math.max(num(c.b, 1), 0.01), h = Math.max(num(c.h, 1), 0.01), zg = Math.max(num(c.zg, 0), 0);
   const sg = r.sign || { w: 0, Fw: 0, ecc: 0.25 * b };
   const row = { base: 'w', max: { w: sg.w }, min: { w: sg.w } };
   const span = Math.max(b, h + zg), tb = Math.max(0.04 * b, 0.06);
-  const sc = scene(c.id, {}, Math.abs(sg.w) || 1, '');
+  const sc = scene(c.id, {}, Math.abs(sg.w) || 1, '', V);
   sc.ground([[-0.15 * span, -0.3 * span, 0], [b + 0.15 * span, -0.3 * span, 0], [b + 0.15 * span, 0.25 * span, 0], [-0.15 * span, 0.25 * span, 0]]);
   if (zg > 0) [0.22, 0.78].forEach(f => sc.line([f * b, tb * 2, 0], [f * b, tb * 2, zg + 0.1 * h], 'w3post'));
   solidBox(sc, 0, b, 0, tb, zg, zg + h, [{ key: 'w', P: [[0, 0, zg], [b, 0, zg], [b, 0, zg + h], [0, 0, zg + h]], row, name: 'w', lbl: false, nosel: true }]);
@@ -403,14 +438,14 @@ function sign(c, r) {
   sc.text([b / 2, 0, zg + h], 'b = ' + F(b, 2) + ' m', 'elab', 'middle', 0, -8);
   windArrows(sc, [[-0.14 * b, 0, zg + 0.8 * h], [-0.14 * b, 0, zg + 0.25 * h]], [0, 1], 0.45 * span, '');
   sc.text([-0.14 * b, -0.45 * span, zg + 0.8 * h], 'wiatr', 'wlab', 'end', -6, 4);
-  return render(sc, { title: 'Widok 3D – tablica, c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = 1,80, siła F</tspan><tspan dy="3" font-size="9">w</tspan><tspan dy="-3"> z mimośrodem e</tspan>', maxAbs: 1, caption: 'w = ' + F(sg.w, 3) + ' kN/m² (±) · z<tspan dy="3" font-size="8">e</tspan><tspan dy="-3"> = z</tspan><tspan dy="3" font-size="8">g</tspan><tspan dy="-3"> + h/2 = ' + F(r.ze, 2) + ' m · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(r.qp, 3) + ' kN/m²</tspan>', hmax: 300 });
+  return mk(sc, { title: 'Widok 3D – tablica, c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = 1,80, siła F</tspan><tspan dy="3" font-size="9">w</tspan><tspan dy="-3"> z mimośrodem e</tspan>', maxAbs: 1, caption: 'w = ' + F(sg.w, 3) + ' kN/m² (±) · z<tspan dy="3" font-size="8">e</tspan><tspan dy="-3"> = z</tspan><tspan dy="3" font-size="8">g</tspan><tspan dy="-3"> + h/2 = ' + F(r.ze, 2) + ' m · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(r.qp, 3) + ' kN/m²</tspan>', hmax: 300 });
 }
-function force(c, r) {
+function force(c, r, V) {
   const ze = Math.max(num(c.zeF, 10), 0), Aref = Math.max(num(c.Aref, 1), 1e-4);
   const vW = r.vals.find(v => v.key === 'w'), vF = r.vals.find(v => v.key === 'F');
   const w = vW ? vW.v : 0, Fw = vF ? vF.v : 0;
   const a = Math.max(Math.sqrt(Aref), 0.3 * ze), span = Math.max(a, ze + a / 2);
-  const sc = scene(c.id, {}, Math.abs(w) || 1, '');
+  const sc = scene(c.id, {}, Math.abs(w) || 1, '', V);
   const za = Math.max(ze - a / 2, 0);
   sc.ground([[-0.3 * span, -0.4 * span, 0], [a + 0.3 * span, -0.4 * span, 0], [a + 0.3 * span, a + 0.3 * span, 0], [-0.3 * span, a + 0.3 * span, 0]]);
   if (za > 0) sc.line([a / 2, a / 2, 0], [a / 2, a / 2, za], 'w3post');
@@ -420,23 +455,23 @@ function force(c, r) {
   sc.arrow([a / 2, -0.6 * span, za + a / 2], [a / 2, -0.01, za + a / 2], 'w3f2', -2e9);
   sc.text([a / 2, -0.6 * span, za + a / 2], 'F<tspan dy="3" font-size="8">w</tspan><tspan dy="-3"> = c</tspan><tspan dy="3" font-size="8">s</tspan><tspan dy="-3">c</tspan><tspan dy="3" font-size="8">d</tspan><tspan dy="-3">·c</tspan><tspan dy="3" font-size="8">f</tspan><tspan dy="-3">·q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3">·A</tspan><tspan dy="3" font-size="8">ref</tspan><tspan dy="-3"> = ' + F(Fw, 2) + ' kN</tspan>', 'wlab', 'start', 6, 16);
   sc.dimZ([a + 0.08 * span, 0, 0], 0, ze, 'z<tspan dy="3" font-size="8">e</tspan><tspan dy="-3"> = ' + F(ze, 2) + ' m</tspan>', 'r');
-  return render(sc, { title: 'Widok 3D – siła na element (c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = ' + F(num(c.cf, 2), 2) + ', kształt i skala poglądowe)</tspan>', maxAbs: 1, caption: 'c<tspan dy="3" font-size="8">f</tspan><tspan dy="-3">·q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(w, 3) + ' kN/m² · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3">(z</tspan><tspan dy="3" font-size="8">e</tspan><tspan dy="-3">) = ' + F(r.qp, 3) + ' kN/m²</tspan>', hmax: 300 });
+  return mk(sc, { title: 'Widok 3D – siła na element (c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = ' + F(num(c.cf, 2), 2) + ', kształt i skala poglądowe)</tspan>', maxAbs: 1, caption: 'c<tspan dy="3" font-size="8">f</tspan><tspan dy="-3">·q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(w, 3) + ' kN/m² · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3">(z</tspan><tspan dy="3" font-size="8">e</tspan><tspan dy="-3">) = ' + F(r.qp, 3) + ' kN/m²</tspan>', hmax: 300 });
 }
-function fric(c, r) {
+function fric(c, r, V) {
   const h = Math.max(num(c.h, 10), 0.01), b = Math.max(num(c.b, 20), 0.01), d = Math.max(num(c.d, 60), 0.01);
   const lf = Math.min(2 * b, 4 * h), y0 = Math.min(lf, d);
   const vF = r.vals.find(v => v.key === 'F'), Ffr = vF ? vF.v : 0;
   const span = Math.max(b, d, h);
-  const sc = scene(c.id, {}, 1, '');
+  const sc = scene(c.id, {}, 1, '', V);
   sc.ground([[-0.1 * span, -0.12 * span, 0], [b + 0.1 * span, -0.12 * span, 0], [b + 0.1 * span, d + 0.1 * span, 0], [-0.1 * span, d + 0.1 * span, 0]]);
   const fr = d > y0 + 1e-6;
   const zRoof = fr ? [{ key: 'fr', P: [[0, y0, h], [b, y0, h], [b, d, h], [0, d, h]], fill: 'class="w3fr"', lbl: false, nosel: true }] : [];
-  const zSide = fr ? [{ key: 'fr', P: [[0, y0, 0], [0, d, 0], [0, d, h], [0, y0, h]], fill: 'class="w3fr"', lbl: false, nosel: true }] : [];
+  const zSide = X => (fr ? [{ key: 'fr', P: [[X, y0, 0], [X, d, 0], [X, d, h], [X, y0, h]], fill: 'class="w3fr"', lbl: false, nosel: true }] : []);
   const inner = [b / 2, d / 2, h / 2];
   sc.face([[0, 0, 0], [b, 0, 0], [b, 0, h], [0, 0, h]], [], { inner });
-  sc.face([[0, 0, 0], [0, d, 0], [0, d, h], [0, 0, h]], zSide, { inner });
+  sc.face([[0, 0, 0], [0, d, 0], [0, d, h], [0, 0, h]], zSide(0), { inner });
   sc.face([[0, 0, h], [b, 0, h], [b, d, h], [0, d, h]], zRoof, { inner });
-  sc.face([[b, 0, 0], [b, d, 0], [b, d, h], [b, 0, h]], [], { inner });
+  sc.face([[b, 0, 0], [b, d, 0], [b, d, h], [b, 0, h]], zSide(b), { inner });
   sc.face([[0, d, 0], [b, d, 0], [b, d, h], [0, d, h]], [], { inner });
   if (fr) {
     const yy = [y0 + (d - y0) * 0.3, y0 + (d - y0) * 0.75];
@@ -446,26 +481,49 @@ function fric(c, r) {
   }
   sc.line([0, y0, h], [b, y0, h], 'w3ax', -1e9);
   sc.text([b, y0 / 2, h], 'min(2b; 4h) = ' + F(lf, 2) + ' m', 'elab', 'start', 8, 0);
-  sc.text([b / 2, 0, 0], 'b = ' + F(b, 2) + ' m', 'elab', 'middle', 0, 20);
-  sc.text([0, d / 2, 0], 'd = ' + F(d, 2) + ' m', 'elab', 'end', -8, 16);
-  sc.dimZ([b + 0.04 * span, 0, 0], 0, h, 'h = ' + F(h, 2) + ' m', 'r');
+  const eY = V.VIEW[1] > 0 ? 0 : d, eX = V.VIEW[0] > 0 ? 0 : b;
+  sc.etext([0, eY, 0], [b, eY, 0], [0, eY ? 1 : -1, 0], 'b = ' + F(b, 2) + ' m');
+  sc.etext([eX, 0, 0], [eX, d, 0], [eX ? 1 : -1, 0, 0], 'd = ' + F(d, 2) + ' m');
+  sc.dimC([[0, 0], [b, 0], [b, d], [0, d]], 0.04 * span, 0, h, 'h = ' + F(h, 2) + ' m');
   windArrows(sc, [0.2, 0.5, 0.8].map(f => [f * b, -0.06 * span, 0.55 * h]), [0, 1], 0.25 * span, 'wiatr');
-  return render(sc, { title: 'Widok 3D – tarcie na powierzchniach równoległych do wiatru', legend: false, caption: fr ? 'A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> – dach i ściany boczne za odcinkiem min(2b; 4h) od krawędzi nawietrznej · F</tspan><tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = ' + F(Ffr, 2) + ' kN</tspan>' : 'd ≤ min(2b; 4h) – brak powierzchni tarcia (A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = 0)</tspan>' });
+  return mk(sc, { title: 'Widok 3D – tarcie na powierzchniach równoległych do wiatru', legend: false, caption: fr ? 'A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> – dach i ściany boczne za odcinkiem min(2b; 4h) od krawędzi nawietrznej · F</tspan><tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = ' + F(Ffr, 2) + ' kN</tspan>' : 'd ≤ min(2b; 4h) – brak powierzchni tarcia (A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = 0)</tspan>' });
 }
 
-/* wspólne wejście: c – pozycja, r – wyniki, D – kierunek (budynki), sel – wybrana strefa */
-function wind3d(c, r, D, sel) {
+/* nazwa widoku względem kierunku wiatru w (rzut) */
+function sideName(V, w) {
+  if (V.el > 80) return 'z góry';
+  const l = Math.hypot(V.VIEW[0], V.VIEW[1]) || 1, cs = (V.VIEW[0] * w[0] + V.VIEW[1] * w[1]) / l;
+  return cs > 0.5 ? 'od strony nawietrznej' : cs < -0.5 ? 'od strony zawietrznej' : 'z boku';
+}
+const BLD = ['walls', 'flat', 'mono', 'duo', 'hip'];
+/* wspólne wejście: c – pozycja, r – wyniki, D – kierunek (budynki), sel – wybrana strefa,
+   view – {da: obrót względem widoku domyślnego [°], el: wysokość [°], dual: dwa widoki z przeciwnych stron (budynki)} */
+function wind3d(c, r, D, sel, view) {
   if (!c || !r) return '';
+  const isB = BLD.includes(c.type);
+  if (isB && !D) return '';
+  view = view || {};
   try {
-    if (['walls', 'flat', 'mono', 'duo', 'hip'].includes(c.type)) return D ? bld(c, r, D, sel) : '';
-    if (c.type === 'canopy1' || c.type === 'canopy2') return canopy(c, r, sel);
-    if (c.type === 'fwall') return fwall(c, r, sel);
-    if (c.type === 'sign') return sign(c, r);
-    if (c.type === 'force') return force(c, r);
-    if (c.type === 'fric') return fric(c, r);
+    const az = (isB && D.th === '180' ? AZ0 + 180 : AZ0) + (isNum(view.da) ? view.da : 0);
+    const el = Math.min(Math.max(isNum(view.el) ? view.el : EL0, EL_MIN), EL_MAX);
+    const make = V => isB ? bld(c, r, D, sel, V) : c.type === 'canopy1' || c.type === 'canopy2' ? canopy(c, r, sel, V) : c.type === 'fwall' ? fwall(c, r, sel, V)
+      : c.type === 'sign' ? sign(c, r, V) : c.type === 'force' ? force(c, r, V) : c.type === 'fric' ? fric(c, r, V) : null;
+    const views = [mkView(az, el)];
+    if (isB && view.dual && el < 89.5) views.push(mkView(az + 180, el));
+    const parts = views.map(make);
+    if (!parts[0]) return '';
+    if (parts.length > 1) {
+      const w = D.th === '0' ? [0, 1] : D.th === '180' ? [0, -1] : [1, 0];
+      parts.forEach((pt, i) => { pt.sub = 'Widok ' + (i + 1) + ' – ' + sideName(pt.sc.V, w); });
+    }
+    return render(parts, parts[0].o);
   } catch (e) { if (root.console) console.error(e); }
   return '';
 }
 SVG.wind3d = wind3d;
 SVG.wind3d.clip = clip;
+SVG.wind3d.EL0 = EL0;
+SVG.wind3d.AZ0 = AZ0;
+SVG.wind3d.EL_MIN = EL_MIN;
+SVG.wind3d.EL_MAX = EL_MAX;
 })(typeof window !== 'undefined' ? window : globalThis);

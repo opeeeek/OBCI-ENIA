@@ -149,7 +149,7 @@ function projSide() {
   h += `<div class="map">${m.svg}</div><div class="legend">${m.leg}<span style="margin-left:auto;color:var(--ink3)">kliknij mapę, aby wskazać miejsce · przeciągnij, aby przesunąć</span></div>`;
   const sn = R.snowSite, wb = R.windBase;
   h += `<div class="kvs" style="margin-top:10px">${kv('s<sub>k</sub> – śnieg na gruncie', sn.sk, 'kN/m²', 'hl', 3)}${kv('C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub>', sn.k, 'kN/m²', '', 3)}${kv('v<sub>b,0</sub>', wb.vb0, 'm/s', '', 1)}${kv('q<sub>b</sub>', wb.qb, 'kN/m²', 'hl', 3)}${kv('q<sub>p</sub>(10 m), kat. ' + esc(S.ws.terrain), EC.qpAt(10, S.ws, wb).qp, 'kN/m²', '', 3)}${kv('T<sub>max</sub> / T<sub>min</sub>', F(R.thermSite.Tmax, 0) + ' / ' + F(R.thermSite.Tmin, 0), '°C')}${kv('h<sub>z</sub> – przemarzanie', isNum(hzOf(L)) ? F(hzOf(L), 2) : '—', 'm')}</div>`;
-  if (MAPL === 'frost') return h + `<div class="note">Strefy przemarzania gruntu wg PN-81/B-03020, rys. 1: I – 0,8 m, II – 1,0 m, III – 1,2 m, IV – 1,4 m. <b>Mapa w programie jest rekonstrukcją orientacyjną</b> (granice stref odtworzone z opisów i przypisań miast; strefa IV – na wschód od linii Kętrzyn – Ełk – granica państwa). Przy granicy stref oraz w górach sprawdź mapę normową i w razie potrzeby wpisz h<sub>z</sub> ręcznie.</div>`;
+  if (MAPL === 'frost') return h + `<div class="note">Strefy przemarzania gruntu wg PN-81/B-03020, rys. 1: I – 0,8 m, II – 1,0 m, III – 1,2 m, IV – 1,4 m. Granice stref wg mapy normowej w opracowaniu StruSoft (strusoft.com/pl/obciazenia), uproszczone do ok. 250 m. Przy granicy stref sprawdź mapę normową i w razie potrzeby wpisz h<sub>z</sub> ręcznie; głębokość posadowienia ustala się też z uwzględnieniem rodzaju gruntu (PN-81/B-03020, p. 3.1.3).</div>`;
   h += `<div class="note">${nb ? 'Granice stref: mapy PN-EN 1991-1-3/NA i PN-EN 1991-1-4/NA <b>bez pasów przejściowych</b> – granica przebiega środkiem pasa ±10 km; miejsce przy granicy dostaje strefę po swojej stronie.' : 'Granice stref: mapy PN-EN 1991-1-3/NA i PN-EN 1991-1-4/NA z pasami przejściowymi ±10 km (uproszczone do ok. 0,5 km); w pasie wartość wg ustawienia w zakładkach S i W (średnia z dwóch stref, większa lub ręcznie).'} Na granicy stref lub gminy – sprawdź położenie działki.</div>`;
   return h;
 }
@@ -193,13 +193,17 @@ function permForm(p) {
     const srcT = m.src === 'A' ? `<i class="A">PN-EN 1991-1-1 zał. A</i>` : m.src === 'E' ? `<i class="A">PN-EN 1991-1-3 zał. E</i>` : m.src === 'u' ? '<i>własny</i>' : '<i>orient.</i>';
     let dims;
     if (mode === 'rib') dims = `<div class="mm"><input class="txt sm" data-o="${lo}" data-k="b" data-num="1" value="${fin(L.b)}" title="szerokość b [cm]" placeholder="b"><input class="txt sm" data-o="${lo}" data-k="h" data-num="1" value="${fin(L.h)}" title="wysokość h [cm]" placeholder="h"><input class="txt sm" data-o="${lo}" data-k="a" data-num="1" value="${fin(L.a)}" title="rozstaw a [cm]" placeholder="a"></div><div class="src">b × h co a [cm]</div>`;
-    else if (mode === 'a') dims = `<div class="src" style="padding-top:6px">ciężar powierzchniowy</div>`;
+    else if (mode === 'a') dims = `<div class="combo"><input data-o="${lo}" data-k="t" data-num="1" data-opt="1" value="${fin(L.t)}" title="grubość / wysokość konstrukcyjna t [cm] – do schematu (ciężar z g)" placeholder="—"></div><div class="src">t [cm] · ciężar z g</div>`;
     else dims = `<div class="combo"><input data-o="${lo}" data-k="t" data-num="1" value="${fin(L.t)}" title="grubość t [cm]"><button type="button" tabindex="-1" data-lst="1" data-list="${esc(JSON.stringify([[0.5, ''], [1, ''], [1.5, ''], [2, ''], [3, ''], [4, ''], [5, ''], [6, ''], [8, ''], [10, ''], [12, ''], [15, ''], [18, ''], [20, ''], [22, ''], [24, ''], [25, ''], [30, '']]))}">▾</button></div><div class="src">t [cm]</div>`;
     const lsel = (S.ui.lay || {})[p.id] === L.id;
     return `<tr data-lrow="${p.id}|${L.id}"${lsel ? ' class="lsel"' : ''}><td class="n">${i + 1}</td><td><select data-o="${lo}" data-k="m" data-rr="1" aria-label="Materiał">${matOptions(L.m)}</select><input class="txt" style="margin-top:3px;height:24px;font-size:12px" data-o="${lo}" data-k="nm" data-txt="1" value="${esc(L.nm || '')}" placeholder="opis warstwy (opcjonalnie)"><div class="src">${srcT}${m.r ? 'zakres ' + esc(m.r) : ''}${m.note ? ' · ' + esc(m.note) : ''}</div></td><td><select data-o="${lo}" data-k="mode" data-rr="1" style="width:74px" title="Sposób liczenia"><option value="v"${mode === 'v' ? ' selected' : ''}>γ·t</option><option value="a"${mode === 'a' ? ' selected' : ''}>g</option><option value="rib"${mode === 'rib' ? ' selected' : ''}>γ·b·h/a</option></select></td><td style="width:150px">${dims}</td><td style="width:88px"><input class="txt" style="text-align:right" data-o="${lo}" data-k="g" data-num="1" value="${fin(L.g)}" title="${mode === 'a' ? 'g [kN/m²]' : 'γ [kN/m³]'}"><div class="src">${mode === 'a' ? 'kN/m²' : 'kN/m³'}</div></td><td class="v" data-lgk="${p.id}.${i}">${F(R.perm[p.id].rows[i] ? R.perm[p.id].rows[i].gk : NaN, 3)}</td><td class="acts"><button type="button" class="ibtn" data-act="lup" data-p="${p.id}" data-l="${L.id}" title="W górę">↑</button><button type="button" class="ibtn" data-act="ldown" data-p="${p.id}" data-l="${L.id}" title="W dół">↓</button><button type="button" class="ibtn" data-act="ldel" data-p="${p.id}" data-l="${L.id}" title="Usuń warstwę">✕</button></td></tr>`;
   }).join('');
   h += `<div class="tw"><table class="lay"><thead><tr><th>#</th><th>Materiał / warstwa</th><th>Tryb</th><th>Grubość / wymiary</th><th>γ / g</th><th style="text-align:right">g<sub>k</sub> [kN/m²]</th><th></th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td></td><td colspan="4">Razem (na m² przegrody)</td><td class="v" data-ltot="${p.id}">${F(R.perm[p.id].gk, 3)}</td><td></td></tr></tfoot></table></div>`;
   h += `<button type="button" class="btn sm add" data-act="ladd" data-p="${p.id}">+ warstwa</button> <button type="button" class="btn sm add" data-act="laddrib" data-p="${p.id}">+ elementy w rozstawie (krokwie, legary)</button>`;
+  h += `<div class="lsub" style="margin-top:12px">Izolacyjność cieplna – U (PN-EN ISO 6946, WT 2021)</div>`;
+  h += fSel(o, 'uk', 'Rodzaj przegrody (wymagania WT)', EC.UK_LIST, { full: true, rr: true });
+  h += fNum(o, 'uti', 'temperatura w pomieszczeniu', '°C', { sym: 't<sub>i</sub>', rr: true, list: [[20, 't<sub>i</sub> ≥ 16 °C – pomieszczenia mieszkalne, biura'], [12, '8 ≤ t<sub>i</sub> < 16 °C – hale, magazyny ogrzewane'], [5, 't<sub>i</sub> < 8 °C']] });
+  h += fNum(o, 'udU', 'poprawka ΔU (łączniki, szczeliny, dach odwrócony)', 'W/(m²K)', { sym: 'ΔU', opt: true, hint: 'PN-EN ISO 6946, zał. F: ΔU<sub>g</sub> – nieszczelności, ΔU<sub>f</sub> – łączniki mechaniczne (np. ETICS na kołkach), ΔU<sub>r</sub> – dach odwrócony.' });
   return h;
 }
 function permSide() {
@@ -222,13 +226,35 @@ function resPerm(p, rep) {
   if (!rep) h += `<div class="lywrap" data-live="dg">${SVG.layers(p, r, user, L ? L.id : '', { click: true })}</div>` + layerEditor(p, L);
   else h += `<div class="lywrap">${SVG.layers(p, r, user, '', {})}</div>`;
   h += `<div data-live="res"><div class="kvs">${kv('g<sub>k</sub> – na m² przegrody', r.gk, 'kN/m²', 'hl', 3)}${r.alpha > 0 ? kv('g<sub>k</sub> – na m² rzutu', r.gkH, 'kN/m²', '', 3) : ''}${kv('g<sub>d</sub> = γ<sub>G,sup</sub>·g<sub>k</sub>', r.gd, 'kN/m²', 'd', 3)}${kv('γ<sub>G,inf</sub>·g<sub>k</sub>', r.gdInf, 'kN/m²', '', 3)}</div>`;
-  h += `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Warstwa</th><th class="r">t / wymiary</th><th class="r">γ / g</th><th class="r">g<sub>k</sub> [kN/m²]</th><th>Źródło</th></tr></thead><tbody>${r.rows.map((x, i) => { const m = EC.matOf(x.L.m, user); return `<tr${!rep ? ` data-lay="${p.id}|${x.L.id}"${L && L.id === x.L.id ? ' class="sel"' : ''}` : ''}><td>${i + 1}</td><td>${esc(m.n)}${x.L.nm ? `<br><small>${esc(x.L.nm)}</small>` : ''}</td><td class="num">${x.mode === 'v' ? F(x.L.t, 2) + ' cm' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm' : '—'}</td><td class="num">${F(x.L.g, x.L.g < 1 ? 3 : 2)} ${x.mode === 'a' ? 'kN/m²' : 'kN/m³'}</td><td class="num">${F(x.gk, 3)}</td><td><small>${MATDB.SRC_TXT[m.src] || ''}${m.note ? ', ' + esc(m.note) : ''}</small></td></tr>`; }).join('')}<tr class="tot"><td></td><td colspan="3">Razem</td><td class="num">${F(r.gk, 3)}</td><td></td></tr></tbody></table></div>`;
-  h += warnHTML(r.warn) + stepsHTML(r.steps) + '</div>';
+  h += `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Warstwa</th><th class="r">t / wymiary</th><th class="r">γ / g</th><th class="r">g<sub>k</sub> [kN/m²]</th><th>Źródło</th></tr></thead><tbody>${r.rows.map((x, i) => { const m = EC.matOf(x.L.m, user); return `<tr${!rep ? ` data-lay="${p.id}|${x.L.id}"${L && L.id === x.L.id ? ' class="sel"' : ''}` : ''}><td>${i + 1}</td><td>${esc(m.n)}${x.L.nm ? `<br><small>${esc(x.L.nm)}</small>` : ''}</td><td class="num">${x.mode === 'v' ? F(x.L.t, 2) + ' cm' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm' : num(x.L.t, 0) > 0 ? F(x.L.t, 1) + ' cm' : '—'}</td><td class="num">${F(x.L.g, x.L.g < 1 ? 3 : 2)} ${x.mode === 'a' ? 'kN/m²' : 'kN/m³'}</td><td class="num">${F(x.gk, 3)}</td><td><small>${MATDB.SRC_TXT[m.src] || ''}${m.note ? ', ' + esc(m.note) : ''}</small></td></tr>`; }).join('')}<tr class="tot"><td></td><td colspan="3">Razem</td><td class="num">${F(r.gk, 3)}</td><td></td></tr></tbody></table></div>`;
+  h += warnHTML(r.warn) + stepsHTML(r.steps) + (rep && !p.uk ? '' : uHTML(p, r.u)) + '</div>';
   return h;
+}
+/* izolacyjność cieplna: U i sprawdzenie U ≤ U_c(max) */
+function uVerdict(u) {
+  if (!u || !isNum(u.U)) return '';
+  if (u.ok === true) return `<div class="msg ok">U<sub>c</sub> = ${F(u.Ur, 2)} ≤ U<sub>c(max)</sub> = ${F(u.Umax, 2)} W/(m²K) – wymaganie WT 2021 spełnione (${u.K.n}).</div>`;
+  if (u.ok === false) return `<div class="msg err">U<sub>c</sub> = ${F(u.Ur, 2)} > U<sub>c(max)</sub> = ${F(u.Umax, 2)} W/(m²K) – wymaganie WT 2021 <b>niespełnione</b> (${u.K.n}). Zwiększ grubość izolacji lub zmień materiał.</div>`;
+  return u.K ? `<div class="msg">Brak wymagań U<sub>c(max)</sub> wg WT 2021 – ${u.K.n.charAt(0).toLowerCase() + u.K.n.slice(1)}.</div>` : '<div class="msg">Wybierz rodzaj przegrody (lewa kolumna, „Izolacyjność cieplna”), aby sprawdzić wymaganie U<sub>c(max)</sub> wg WT 2021.</div>';
+}
+function uHTML(p, u) {
+  if (!u) return '';
+  let h = `<div class="ubox"><div class="lsub">Izolacyjność cieplna – współczynnik przenikania ciepła U</div>`;
+  if (!isNum(u.U)) return h + warnHTML(u.warn) + '</div>';
+  h += `<div class="kvs">${kv('U = 1/R<sub>T</sub>' + (u.dU ? ' + ΔU' : ''), u.U, 'W/(m²K)', 'hl', 3)}${isNum(u.Umax) ? kv('U<sub>c(max)</sub>', u.Umax, 'W/(m²K)', '', 2) : ''}${kv('R<sub>T</sub>', u.RT, 'm²K/W', '', 2)}</div>` + uVerdict(u);
+  h += `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Warstwa</th><th class="r">d [m]</th><th class="r">λ [W/(m·K)]</th><th class="r">R [m²K/W]</th></tr></thead><tbody>`;
+  /* warstwy podane od góry / strony zewnętrznej; przy strumieniu w dół (podłogi, stropy nad przestrzenią nieogrzewaną) na górze jest pomieszczenie ogrzewane */
+  const inTop = !!(u.K && u.K.dir === 'w dół');
+  const rIn = `<tr><td></td><td>R<sub>si</sub> – opór przejmowania (strona wewnętrzna)</td><td></td><td></td><td class="num">${F(u.rsi, 2)}</td></tr>`;
+  const rOut = `<tr><td></td><td>R<sub>se</sub> – opór przejmowania (strona zewnętrzna${u.K && u.K.rse === 0 ? ' – grunt' : ''})</td><td></td><td></td><td class="num">${F(u.rse, 2)}</td></tr>`;
+  h += inTop ? rIn : rOut;
+  h += u.rows.map(x => `<tr${x.skip ? ' class="dim"' : ''}><td>${x.i + 1}</td><td>${esc(x.n)}${x.skip ? `<br><small>${x.skip}</small>` : x.inh ? `<br><small>niejednorodna: f = ${F(x.f, 3)}, wypełnienie – ${esc(x.fill)} (λ = ${F(x.lamb, 3)})</small>` : ''}</td><td class="num">${isNum(x.d) && x.d > 0 ? F(x.d, 3) : '—'}</td><td class="num">${x.skip ? '' : x.inh ? F(x.lam, 3) + ' / ' + F(x.lamb, 3) : isNum(x.lam) ? F(x.lam, 3) : '—'}</td><td class="num">${x.skip ? '—' : isNum(x.R) ? F(x.R, 3) : '?'}</td></tr>`).join('');
+  h += (inTop ? rOut : rIn) + `<tr class="tot"><td></td><td colspan="3">R<sub>T</sub>${u.rows.some(x => x.inh) ? " = (R'<sub>T</sub> + R''<sub>T</sub>)/2" : ''}</td><td class="num">${F(u.RT, 3)}</td></tr></tbody></table></div>`;
+  return h + warnHTML(u.warn) + stepsHTML(u.steps) + noteHTML('λ – wartości obliczeniowe orientacyjne (PN-EN ISO 10456, karty producentów); w projekcie przyjmij λ obliczeniowe wybranych wyrobów (pole „λ” w edytorze warstwy). U przegrody bez mostków liniowych; okna i drzwi – osobno.') + '</div>';
 }
 /* ---------- generator typowych przegród ---------- */
 const PGS = { k: 'zbPanel', par: {}, name: '' };
-const pgMk = { ly: (m, t, nm) => Ly(m, t, nm), rib: (m, b, h, a, nm) => RIB(m, b, h, a, nm) };
+const pgMk = { ly: (m, t, nm, ex) => Ly(m, t, nm, ex), rib: (m, b, h, a, nm, fm) => RIB(m, b, h, a, nm, fm) };
 function pgTpl(k) { return PRZEGRODY.PG.find(t => t.k === k) || PRZEGRODY.PG[0]; }
 function pgCalc(t, par) { const p = Object.assign({ id: 'pgprev' }, PRZEGRODY.build(t, par, pgMk)); return { p, r: EC.permCalc(p, S.f, umatMap()) }; }
 function pgList() {
@@ -237,15 +263,18 @@ function pgList() {
 function pgPrev() {
   const t = pgTpl(PGS.k), { p, r } = pgCalc(t, PGS.par), user = umatMap();
   let h = `<div class="lywrap">${SVG.layers(p, r, user, '', {})}</div>`;
-  h += `<div class="kvs">${kv('g<sub>k</sub> – na m² przegrody', r.gk, 'kN/m²', 'hl', 3)}${r.alpha > 0 ? kv('g<sub>k</sub> – na m² rzutu', r.gkH, 'kN/m²', '', 3) : ''}${kv('g<sub>d</sub> = γ<sub>G,sup</sub>·g<sub>k</sub>', r.gd, 'kN/m²', 'd', 3)}</div>`;
-  h += `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Warstwa</th><th class="r">t / wymiary</th><th class="r">γ / g</th><th class="r">g<sub>k</sub></th></tr></thead><tbody>${r.rows.map((x, i) => { const m = EC.matOf(x.L.m, user); return `<tr><td>${i + 1}</td><td>${esc(x.L.nm || m.n)}<br><small>${esc(m.n)}</small></td><td class="num">${x.mode === 'v' ? F(x.L.t, 2) + ' cm' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm' : '—'}</td><td class="num">${F(x.L.g, x.L.g < 1 ? 3 : 2)} ${x.mode === 'a' ? 'kN/m²' : 'kN/m³'}</td><td class="num">${F(x.gk, 3)}</td></tr>`; }).join('')}</tbody></table></div>`;
+  const u = EC.uCalc(p, user);
+  h += `<div class="kvs">${kv('g<sub>k</sub> – na m² przegrody', r.gk, 'kN/m²', 'hl', 3)}${r.alpha > 0 ? kv('g<sub>k</sub> – na m² rzutu', r.gkH, 'kN/m²', '', 3) : ''}${kv('g<sub>d</sub> = γ<sub>G,sup</sub>·g<sub>k</sub>', r.gd, 'kN/m²', 'd', 3)}${isNum(u.U) ? kv('U', u.U, 'W/(m²K)', '', 3) : ''}${isNum(u.Umax) ? kv('U<sub>c(max)</sub>', u.Umax, 'W/(m²K)', '', 2) : ''}</div>` + uVerdict(u);
+  h += `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Warstwa</th><th class="r">t / wymiary</th><th class="r">γ / g</th><th class="r">g<sub>k</sub></th></tr></thead><tbody>${r.rows.map((x, i) => { const m = EC.matOf(x.L.m, user); return `<tr><td>${i + 1}</td><td>${esc(x.L.nm || m.n)}<br><small>${esc(m.n)}</small></td><td class="num">${x.mode === 'v' ? F(x.L.t, 2) + ' cm' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm' : num(x.L.t, 0) > 0 ? F(x.L.t, 1) + ' cm' : '—'}</td><td class="num">${F(x.L.g, x.L.g < 1 ? 3 : 2)} ${x.mode === 'a' ? 'kN/m²' : 'kN/m³'}</td><td class="num">${F(x.gk, 3)}</td></tr>`; }).join('')}</tbody></table></div>`;
   return h;
 }
 function pgRight() {
   const t = pgTpl(PGS.k);
   let h = `<h4>${esc(t.n)}</h4><p class="hint" style="margin-top:0">${esc(t.d)}</p>`;
   h += `<div class="row wide"><label for="pgName">Nazwa przegrody</label><input class="txt" id="pgName" value="${esc(PGS.name || t.n)}"></div>`;
-  h += Object.entries(t.P || {}).map(([k, d]) => `<div class="row"><label for="pgp-${k}">${esc(d[0])}</label><input class="txt" id="pgp-${k}" data-pgp="${k}" value="${fin(isNum(PGS.par[k]) ? PGS.par[k] : d[1])}" style="text-align:right"><span class="unit">${d[2]}</span></div>`).join('');
+  h += Object.entries(t.P || {}).map(([k, d]) => d[2] === 'sel'
+    ? `<div class="row wide"><label for="pgp-${k}">${esc(d[0])}</label><select id="pgp-${k}" data-pgp="${k}">${d[3].map(([v, n]) => `<option value="${esc(v)}"${String(PGS.par[k] || d[1]) === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`
+    : `<div class="row"><label for="pgp-${k}">${esc(d[0])}</label><input class="txt" id="pgp-${k}" data-pgp="${k}" value="${fin(isNum(PGS.par[k]) ? PGS.par[k] : d[1])}" style="text-align:right"><span class="unit">${d[2]}</span></div>`).join('');
   return h + `<div id="pgPrev">${pgPrev()}</div>`;
 }
 function permGenHTML() {
@@ -265,6 +294,7 @@ function openPermGen() {
     const t = e.target;
     if (t.id === 'pgName') { PGS.name = t.value; return; }
     if (!t.dataset.pgp) return;
+    if (t.tagName === 'SELECT') { PGS.par[t.dataset.pgp] = t.value; m.querySelector('#pgPrev').innerHTML = pgPrev(); return; }
     const v = pnum(t.value); t.classList.toggle('bad', !isNum(v) || v < 0); if (!isNum(v) || v < 0) return;
     PGS.par[t.dataset.pgp] = v; m.querySelector('#pgPrev').innerHTML = pgPrev();
   });
@@ -292,8 +322,17 @@ function layerEditor(p, L) {
   h += fTxt(lo, 'nm', 'Opis warstwy', { ph: 'np. warstwa spadkowa – średnio' });
   h += fSel(lo, 'mode', 'Sposób liczenia', [['v', 'warstwa ciągła: γ·t'], ['a', 'ciężar powierzchniowy g [kN/m²]'], ['rib', 'elementy w rozstawie: γ·b·h/a (krokwie, legary)']], { rr: true, full: true });
   if (mode === 'v') h += fNum(lo, 't', 'grubość warstwy', 'cm', { sym: 't', list: [[0.5, ''], [1, ''], [1.5, ''], [2, ''], [3, ''], [4, ''], [5, ''], [6, ''], [8, ''], [10, ''], [12, ''], [15, ''], [18, ''], [20, ''], [22, ''], [24, ''], [25, ''], [30, '']] });
-  if (mode === 'rib') h += fNum(lo, 'b', 'szerokość elementu', 'cm', { sym: 'b' }) + fNum(lo, 'h', 'wysokość elementu', 'cm', { sym: 'h' }) + fNum(lo, 'a', 'rozstaw osiowy', 'cm', { sym: 'a', list: [[40, ''], [60, ''], [80, ''], [90, ''], [100, ''], [120, '']] });
+  if (mode === 'a') h += fNum(lo, 't', 'grubość / wysokość konstrukcyjna (do schematu)', 'cm', { sym: 't', opt: true, ph: EC.thOf(L.m).h ? fin(EC.thOf(L.m).h) + ' (typowa)' : '' });
+  if (mode === 'rib') h += fNum(lo, 'b', 'szerokość elementu', 'cm', { sym: 'b' }) + fNum(lo, 'h', 'wysokość elementu', 'cm', { sym: 'h' }) + fNum(lo, 'a', 'rozstaw osiowy', 'cm', { sym: 'a', list: [[40, ''], [60, ''], [80, ''], [90, ''], [100, ''], [120, '']] })
+    + `<div class="row wide"><label>Wypełnienie między elementami</label><select data-o="${lo}" data-k="fm" data-rr="1" aria-label="Wypełnienie między elementami"><option value="">— brak (pustka powietrzna) —</option>${matOptions(L.fm || '')}</select></div>`;
   h += fNum(lo, 'g', mode === 'a' ? 'ciężar powierzchniowy' : 'ciężar objętościowy', mode === 'a' ? 'kN/m²' : 'kN/m³', { sym: mode === 'a' ? 'g' : 'γ', list: rangeList(m) });
+  /* parametry cieplne (obliczenie U) */
+  const th = EC.thOf(L.m);
+  h += `<div class="lsub" style="margin-top:8px">Parametry cieplne (U)</div>`;
+  if (mode === 'a') h += fNum(lo, 'Ru', 'opór cieplny elementu', 'm²K/W', { sym: 'R', opt: true, rr: true, ph: isNum(th.R) ? fin(th.R) + ' (z bazy)' : 'brak danych – wpisz' });
+  else h += fNum(lo, 'lam', mode === 'rib' ? 'współczynnik przewodzenia ciepła elementów' : 'współczynnik przewodzenia ciepła', 'W/(m·K)', { sym: 'λ', opt: true, rr: true, ph: isNum(th.lam) ? fin(th.lam) + ' (z bazy)' : 'brak danych – wpisz' });
+  if (mode === 'rib' && L.fm) { const tf = EC.thOf(L.fm); h += fNum(lo, 'lamf', 'λ wypełnienia', 'W/(m·K)', { sym: 'λ<sub>w</sub>', opt: true, rr: true, ph: isNum(tf.lam) ? fin(tf.lam) + ' (z bazy)' : 'brak danych – wpisz' }); }
+  h += fSel(lo, 'vx', 'W obliczeniu U', [['', th.vent === 1 ? 'automatycznie – pomijana (poza szczeliną wentylowaną)' : th.vent === 2 ? 'automatycznie – pomijana' : 'automatycznie – uwzględniana'], ['0', 'uwzględnij warstwę'], ['1', 'pomiń warstwę (np. poza szczeliną wentylowaną)']], { full: true, rr: true });
   const changedG = isNum(m.g) && isNum(L.g) && Math.abs(L.g - m.g) > 1e-9 && m.src !== 'u';
   h += `<div class="hint">${MATDB.SRC_TXT[m.src] || ''}${m.r ? ' · zakres ' + esc(m.r) : ''}${m.note ? ' · ' + esc(m.note) : ''}${changedG ? ` · <b>zmieniono względem bazy (${F(m.g, m.g < 1 ? 3 : 2)})</b> <button type="button" class="lnk" data-act="lreset" data-p="${p.id}" data-l="${L.id}">przywróć</button>` : ''}</div>`;
   h += `<div class="note" data-lfx="${p.id}.${i}">${rr.f || ''}</div>`;
@@ -576,16 +615,23 @@ function windProfile(D) {
   if (!D || !D.profile || D.profile.length < 2) return '';
   return `<div class="lsub">Ściana nawietrzna D – pasy wg rys. 7.4</div><div class="tw"><table class="t"><thead><tr><th>Pas [m]</th><th class="r">z<sub>e</sub> [m]</th><th class="r">q<sub>p</sub></th><th class="r">w<sub>e,D</sub></th></tr></thead><tbody>${D.profile.map(p => `<tr><td>${F(p.z0, 2)} – ${F(p.z1, 2)}</td><td class="num">${F(p.ze, 2)}</td><td class="num">${F(p.qp, 3)}</td><td class="num p">${F(p.wD, 3)}</td></tr>`).join('')}</tbody></table></div>`;
 }
+/* widok 3D: obrót (da), wysokość (el), dwa widoki z przeciwnych stron (dual) – S.ui.w3, wspólne dla schematów wiatru i raportu */
+function w3View() { const v = S.ui.w3 || {}; return { da: isNum(v.da) ? v.da : 0, el: isNum(v.el) ? v.el : SVG.wind3d.EL0, dual: v.dual !== false }; }
+function w3Bar(c) {
+  const v = w3View(), bld = BLD_W.includes(c.type);
+  const b = (k, t, tt, on) => `<button type="button" class="btn sm${on ? ' on' : ''}" data-w3="${k}" data-wid="${c.id}" title="${tt}"${on !== undefined ? ` aria-pressed="${on ? 'true' : 'false'}"` : ''}>${t}</button>`;
+  return `<div class="w3bar" role="toolbar" aria-label="Obrót widoku 3D">${b('l', '⟲', 'Obróć w lewo o 30°')}${b('r', '⟳', 'Obróć w prawo o 30°')}${b('up', '▲', 'Widok bardziej z góry (+10°)')}${b('dn', '▼', 'Widok bardziej z boku (−10°)')}${b('top', 'Z góry', 'Widok z góry (rzut połaci)')}${b('rst', 'Domyślny', 'Widok domyślny – od strony nawietrznej, z góry pod kątem ' + SVG.wind3d.EL0 + '°')}${bld ? b('dual', '2 widoki', 'Dwa widoki z przeciwnych stron – widoczne wszystkie strefy ścian i połaci', v.dual) : ''}<span class="hint">przeciągnij rysunek, aby obrócić</span></div>`;
+}
 /* schemat + karta strefy (panel boczny i okno powiększenia) */
 function windInteractive(c, r, big) {
   const D = windDir(c, r);
   const sel = windSelKey(c, r, D);
-  const dg = windDiagram(c, r, D, sel), d3 = SVG.wind3d(c, r, D, sel);
+  const dg = windDiagram(c, r, D, sel), d3 = SVG.wind3d(c, r, D, sel, w3View());
   if (!dg && !d3) return '';
   const v = dg ? (d3 ? windView() : 'plan') : '3d';
   const zones = windRowsOf(r, D).length > 0;
   let h = `<div class="wtools">${windDirSeg(c, r, D)}${dg && d3 ? windViewSeg(c) : ''}${zones ? '<span class="hint" style="margin:0">kliknij strefę – ciśnienia poniżej</span>' : ''}${big ? '' : `<button type="button" class="btn sm" data-wzoom="${c.id}" title="Otwórz schemat w dużym oknie">⛶ Powiększ</button>`}</div>`;
-  if (v !== 'plan' && d3) h += `<div class="wdiag w3${big ? ' big' : ''}">${d3}</div>`;
+  if (v !== 'plan' && d3) h += w3Bar(c) + `<div class="wdiag w3${big ? ' big' : ''}" data-w3id="${c.id}">${d3}</div>`;
   if (v !== '3d' && dg) h += `<div class="wdiag${big ? ' big' : ''}">${dg}</div>`;
   if (zones) h += windZoneInfo(c, r, D, sel);
   return h;
@@ -602,7 +648,7 @@ function resWind(c, rep) {
       h += '<div class="kvs">' + kv('q<sub>p</sub>(z<sub>e</sub>)', r.qp, 'kN/m²', 'hl', 3) + kv('z<sub>e</sub>', r.ze, 'm', '', 2) + kv('L × B × h', F(r.L, 2) + ' × ' + F(r.B, 2) + ' × ' + F(r.h, 2), 'm') + (r.cpi ? kv('c<sub>pi</sub>', r.cpi.vals.map(v => Fs(v, 2)).join(' / '), '') : '') + '</div>' + warnHTML(r.warn);
       r.dirs.forEach(D => {
         h += `<div class="lsub">${D.head} – b = ${F(D.b, 2)} m, d = ${F(D.d, 2)} m, e = ${F(D.e, 2)} m</div>`;
-        const d3 = SVG.wind3d(c, r, D, '');
+        const d3 = SVG.wind3d(c, r, D, '', w3View());
         if (d3) h += `<div class="wdiag rep w3">${d3}</div>`;
         h += `<div class="wdiag rep">${SVG.wind.bld(c.id, c.type, r, D, '')}</div>`;
         h += windTable(c, r, D.rows, '', false) + windProfile(D);
@@ -618,7 +664,7 @@ function resWind(c, rep) {
     return h + noteHTML(r.note) + stepsHTML(r.common.concat(D.steps));
   }
   const inter = c.type === 'canopy1' || c.type === 'canopy2' || c.type === 'fwall';
-  if (rep) { const d3 = SVG.wind3d(c, r, null, ''); if (d3) h += `<div class="wdiag rep w3">${d3}</div>`; if (inter) h += `<div class="wdiag rep">${windDiagram(c, r, null, '')}</div>`; }
+  if (rep) { const d3 = SVG.wind3d(c, r, null, '', w3View()); if (d3) h += `<div class="wdiag rep w3">${d3}</div>`; if (inter) h += `<div class="wdiag rep">${windDiagram(c, r, null, '')}</div>`; }
   else h += windInteractive(c, r);
   h += '<div class="kvs">' + kv('q<sub>p</sub>(z<sub>e</sub>)', r.qp, 'kN/m²', 'hl', 3) + (isNum(r.ze) ? kv('z<sub>e</sub>', r.ze, 'm', '', 2) : '');
   if (r.cpi) h += kv('c<sub>pi</sub>', r.cpi.vals.map(v => Fs(v, 2)).join(' / '), '');
@@ -651,7 +697,7 @@ function thermSiteForm() {
   else if (t) f += hint(`Mapa izoterm w programie (orientacyjnie): T<sub>max</sub> ≈ ${F(t.Tmax, 1)} °C, T<sub>min</sub> ≈ ${F(t.Tmin, 1)} °C.`);
   f += fNum(o, 'Tmax', 'maksymalna temperatura powietrza w cieniu', '°C', { rr: true, sym: 'T<sub>max</sub>', hint: 'z mapy ZK do PN-EN 1991-1-5 dla miejsca budowy' });
   f += fNum(o, 'Tmin', 'minimalna temperatura powietrza w cieniu', '°C', { rr: true, sym: 'T<sub>min</sub>', hint: 'z mapy ZK do PN-EN 1991-1-5 dla miejsca budowy' });
-  f += fNum(o, 'T0', 'temperatura początkowa (scalenia)', '°C', { sym: 'T<sub>0</sub>', list: [[10, 'zał. A.1(3) – wartość zalecana'], [8, ''], [15, '']] });
+  f += fNum(o, 'T0', 'temperatura początkowa (scalenia)', '°C', { sym: 'T<sub>0</sub>', list: [[8, 'ZK do PN-EN 1991-1-5, A.1(3)'], [10, 'wartość zalecana CEN'], [15, '']] });
   f += fChk(o, 'altCorr', 'poprawka wysokościowa T<sub>max</sub>, T<sub>min</sub> (zał. A.1(2) uw.: −1,0 / −0,5 °C na 100 m)');
   return f;
 }

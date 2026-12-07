@@ -124,7 +124,7 @@ function layers(p, R, user, sel, opt) {
   opt = opt || {};
   const rows = R.rows || [];
   if (!rows.length) return '';
-  const tv = rows.map(x => x.mode === 'v' ? Math.max(num0(x.L.t), 0) : x.mode === 'rib' ? Math.max(num0(x.L.h), 0) : 0);
+  const tv = rows.map(x => x.mode === 'rib' ? Math.max(num0(x.L.h), 0) : Math.max(num0(x.L.t), 0));
   const tot = tv.reduce((a, b) => a + b, 0) || 1;
   const sc = Math.min(260 / tot, 14);
   const X0 = 70, X1 = 300, LX = 336;
@@ -145,7 +145,8 @@ function layers(p, R, user, sel, opt) {
     const on = sel && sel === x.L.id ? ' lysel' : '';
     let g = '';
     if (x.mode === 'rib') {
-      g += `<rect x="${X0}" y="${o.y.toFixed(1)}" width="${X1 - X0}" height="${o.h.toFixed(1)}" class="lyb" style="fill:none" stroke-dasharray="4 3"/>`;
+      const fm = x.L.fm ? EC.matOf(x.L.fm, user) : null;
+      g += fm ? `<rect x="${X0}" y="${o.y.toFixed(1)}" width="${X1 - X0}" height="${o.h.toFixed(1)}" fill="${LCOL[fm.grp] || '#cccccc'}" class="lyb"/>` : `<rect x="${X0}" y="${o.y.toFixed(1)}" width="${X1 - X0}" height="${o.h.toFixed(1)}" class="lyb" style="fill:none" stroke-dasharray="4 3"/>`;
       const n = 4, step = (X1 - X0) / n;
       for (let k = 0; k < n; k++) g += `<rect x="${(X0 + 14 + k * step).toFixed(1)}" y="${o.y.toFixed(1)}" width="${Math.max(8, num0(x.L.b) / Math.max(num0(x.L.a), 1) * step).toFixed(1)}" height="${o.h.toFixed(1)}" fill="${col}" class="lyb"/>`;
     } else g += `<rect x="${X0}" y="${o.y.toFixed(1)}" width="${X1 - X0}" height="${o.h.toFixed(1)}" fill="${col}" class="lyb"${x.mode === 'a' ? ' stroke-dasharray="3 2"' : ''}/>`;
@@ -153,9 +154,9 @@ function layers(p, R, user, sel, opt) {
     if (on) g += `<rect x="${LX - 6}" y="${(ly[i] - 17).toFixed(1)}" width="${636 - LX}" height="34" rx="4" class="lybg"/>`;
     g += `<path d="M${X1} ${c.toFixed(1)}L${X1 + 14} ${c.toFixed(1)}L${LX - 12} ${ly[i].toFixed(1)}L${LX - 4} ${ly[i].toFixed(1)}" class="lyl"/>`;
     const nm = m.n.length > 40 ? m.n.slice(0, 39) + '…' : m.n;
-    const dimt = x.mode === 'v' ? 't = ' + fT(x.L.t) + ' cm · γ = ' + F(x.L.g, x.L.g < 1 ? 3 : 2) + ' kN/m³' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm · γ = ' + F(x.L.g, 2) : 'g = ' + F(x.L.g, 3) + ' kN/m²';
+    const dimt = x.mode === 'v' ? 't = ' + fT(x.L.t) + ' cm · γ = ' + F(x.L.g, x.L.g < 1 ? 3 : 2) + ' kN/m³' : x.mode === 'rib' ? F(x.L.b, 0) + '×' + F(x.L.h, 0) + ' co ' + F(x.L.a, 0) + ' cm' + (x.L.fm ? ' + wypełnienie' : ' · γ = ' + F(x.L.g, 2)) : (num0(x.L.t) > 0 ? 't = ' + fT(x.L.t) + ' cm · ' : '') + 'g = ' + F(x.L.g, 3) + ' kN/m²';
     g += `<text x="${LX}" y="${(ly[i] - 2).toFixed(1)}" class="lyn">${i + 1}. ${esc(nm)}</text><text x="${LX}" y="${(ly[i] + 13).toFixed(1)}" class="lyv">${dimt} → <tspan class="lygv">${F(x.gk, 3)}</tspan> kN/m²</text>`;
-    if (o.h >= 13) g += `<text x="${X0 - 8}" y="${(c + 4).toFixed(1)}" text-anchor="end" class="lyt">${x.mode === 'v' ? fT(x.L.t) : x.mode === 'rib' ? F(x.L.h, 0) : 'g'}</text>`;
+    if (o.h >= 13) g += `<text x="${X0 - 8}" y="${(c + 4).toFixed(1)}" text-anchor="end" class="lyt">${x.mode === 'v' ? fT(x.L.t) : x.mode === 'rib' ? F(x.L.h, 0) : num0(x.L.t) > 0 ? fT(x.L.t) : 'g'}</text>`;
     /* obszar kliknięcia – pas warstwy + etykieta */
     g += `<rect x="${X0 - 40}" y="${o.y.toFixed(1)}" width="${X1 - X0 + 40}" height="${o.h.toFixed(1)}" class="lyhit"/><rect x="${LX - 4}" y="${(ly[i] - 16).toFixed(1)}" width="${640 - LX}" height="32" class="lyhit"/>`;
     lab += `<g class="lyg0${on}"${opt.click ? ` data-lay="${esc(p.id)}|${esc(x.L.id)}"` : ''}><title>${esc(m.n)} – kliknij, aby edytować</title>${g}</g>`;

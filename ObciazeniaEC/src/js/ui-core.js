@@ -11,7 +11,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const fin = x => isNum(x) ? String(+x.toFixed(6)).replace('.', ',') : '';
 const pnum = s => { if (s == null) return NaN; s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); if (s === '' || s === '-') return NaN; const v = Number(s); return isFinite(v) ? v : NaN; };
 const today = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
-const APP_VER = '1.3.0';
+const APP_VER = '1.4.0';
 const LS_KEY = 'obciazeniaEC.v1', LS_THEME = 'obciazeniaEC.theme', LS_SCROLL = 'obciazeniaEC.scroll';
 /* przewijanie: 'split' – kolumny danych i wyników osobno (domyślnie), 'page' – cała strona razem (ustawienie widoku tej przeglądarki) */
 let SCROLL = 'split';
@@ -30,11 +30,12 @@ const inHost = () => typeof window.hostRequest === 'function';                  
 const baseName = p => String(p || '').split(/[\\/]/).pop();
 
 /* ---------- fabryki ---------- */
-const Ly = (m, t, nm, extra) => Object.assign({ id: uid(), m, mode: (EC.matOf(m).u === 'a' ? 'a' : 'v'), t: isNum(t) ? t : 0, g: EC.matOf(m).g, nm: nm || '' }, extra || {});
-const RIB = (m, b, h, a, nm) => ({ id: uid(), m, mode: 'rib', t: 0, g: EC.matOf(m).g, b, h, a, nm: nm || '' });
+/* warstwa; dla elementów „na m²” bez podanej grubości – typowa grubość z bazy (np. strop Teriva 24 cm) */
+const Ly = (m, t, nm, extra) => { const a = EC.matOf(m).u === 'a'; return Object.assign({ id: uid(), m, mode: a ? 'a' : 'v', t: isNum(t) && t > 0 ? t : (a ? EC.thOf(m).h || 0 : 0), g: EC.matOf(m).g, nm: nm || '' }, extra || {}); };
+const RIB = (m, b, h, a, nm, fm) => ({ id: uid(), m, mode: 'rib', t: 0, g: EC.matOf(m).g, b, h, a, nm: nm || '', fm: fm || '' });
 function newPerm(type) {
   if (type === 'line') return { id: uid(), type: 'line', name: 'Element liniowy', lmode: 'sec', secShape: 'rect', b: 30, h: 50, A: 1500, g: 25, extra: 0, wallRef: '', gA: 3.0, H: 3.0, open: 0, v: 1.0 };
-  return { id: uid(), type: 'layers', name: 'Nowy układ warstw', alpha: 0, basis: 'pow', layers: [Ly('ZB', 20)] };
+  return { id: uid(), type: 'layers', name: 'Nowy układ warstw', alpha: 0, basis: 'pow', layers: [Ly('ZB', 20)], uk: '', uti: 20, udU: null };
 }
 const IMP_T = { cat: 'Kategoria użytkowania (q, Q)', part: 'Ścianki działowe – zastępcze', barrier: 'Bariera / balustrada (poziome)', fork: 'Wózek widłowy (FL1–FL6)', constr: 'Obciążenia montażowe – betonowanie', other: 'Inne oddziaływanie zmienne' };
 function newImp(kind) {
@@ -75,7 +76,7 @@ function blank() {
     psi: null, loc: newLoc(),
     ss: { zone: 2, zoneB: 0, trans: 'avg', skTrans: null, A: 150, Ce: 1, Ct: 1, skMan: false, skUser: 1.0 },
     ws: { zone: 1, zoneB: 0, trans: 'avg', A: 150, terrain: 'III', method: 'NA', cdir: 1, cseason: 1, co: 1, kI: 1, rho: 1.25, cscd: 1, qpUser: 0.6, vbMan: false, vb0User: 22 },
-    ts: { Tmax: 36, Tmin: -30, T0: 10, altCorr: false, src: 'map' },
+    ts: { Tmax: 36, Tmin: -30, T0: 8, altCorr: false, src: 'map' },
     umat: [], perm: [], imp: [], snow: [], wind: [], therm: [], groups: [],
     wiz: { type: 'A', roof: 'duo', L: 20, B: 12, H: 9.5, Hk: 6.5, alpha: 35, n: 3, hp: 0.6, rafter: 0.9 },
     rep: { mode: 'full', own: '', ownOn: false, skip: {} },
@@ -88,9 +89,14 @@ function migrate(o) {
   const s = Object.assign(b, o);
   ['meta', 'f', 'ss', 'ws', 'ts', 'wiz', 'ui'].forEach(k => { s[k] = Object.assign(blank()[k], o[k] || {}); });
   if (o.ts && !o.ts.src) s.ts.src = 'man';   // projekty sprzed v1.3 – zachowaj wpisane T_max, T_min
+  /* projekty sprzed v1.4: dawna wartość domyślna T_0 = 10 °C (CEN) → 8 °C wg ZK do PN-EN 1991-1-5 */
+  const ov = String(o.version || '0').split('.').map(Number);
+  if (o.ts && o.ts.T0 === 10 && (ov[0] < 1 || (ov[0] === 1 && (ov[1] || 0) < 4))) s.ts.T0 = 8;
   s.loc = Object.assign(newLoc(), o.loc || {});
   if (isNum(s.loc.lat) && isNum(s.loc.lon) && !isNum(s.loc.hz)) { const fz = CLIM.frostAt(s.loc.lon, s.loc.lat); if (fz) { s.loc.hz = fz.hz; s.loc.hzZone = fz.zone; } }
   COLS.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  /* projekty sprzed v1.4: elementy „na m²” (stropy Teriva, płyty kanałowe…) bez grubości – typowa grubość z bazy */
+  if (ov[0] < 1 || (ov[0] === 1 && (ov[1] || 0) < 4)) s.perm.forEach(p => (p.layers || []).forEach(L => { if (L.mode === 'a' && !(L.t > 0)) L.t = EC.thOf(L.m).h || 0; }));
   if (!Array.isArray(s.umat)) s.umat = [];
   s.perm = s.perm.map(p => Object.assign(newPerm(p.type === 'line' ? 'line' : 'layers'), p));
   s.perm.forEach(p => { if (p.type !== 'line') { if (!Array.isArray(p.layers)) p.layers = []; p.layers.forEach(L => { if (!L.id) L.id = uid(); if (!L.mode) L.mode = EC.matOf(L.m, umatMap(s)).u === 'a' ? 'a' : 'v'; }); } });
@@ -164,7 +170,7 @@ function locApply(s) {
   if (ps) { s.ss.zone = ps.zone; s.ss.zoneB = ps.zoneB; }
   if (pw) { s.ws.zone = pw.zone; s.ws.zoneB = pw.zoneB; }
   if (isNum(L.A)) { s.ss.A = L.A; s.ws.A = L.A; }
-  /* strefa przemarzania i temperatury z map (orientacyjnych) */
+  /* strefa przemarzania (mapa PN-81/B-03020) i temperatury z map izoterm (orientacyjnych) */
   const fz = CLIM.frostAt(L.lon, L.lat);
   L.hz = fz ? fz.hz : null; L.hzZone = fz ? fz.zone : '';
   if (s.ts.src === 'map') { const t = CLIM.tAt(L.lon, L.lat); if (t) { s.ts.Tmax = t.Tmax; s.ts.Tmin = t.Tmin; } }
@@ -215,7 +221,7 @@ function compute() {
   out.windBase = EC.windBase(S.ws);
   const Aloc = isNum(S.loc.A) ? S.loc.A : S.ss.A;
   out.thermSite = EC.thermSite(S.ts, Aloc);
-  S.perm.forEach(p => { if (p.type !== 'line') out.perm[p.id] = EC.permCalc(p, S.f, user); });
+  S.perm.forEach(p => { if (p.type !== 'line') { out.perm[p.id] = EC.permCalc(p, S.f, user); out.perm[p.id].u = EC.uCalc(p, user); } });
   S.perm.forEach(p => { if (p.type === 'line') out.perm[p.id] = EC.lineCalc(p, S.f, out.perm); });
   S.imp.forEach(c => { out.imp[c.id] = EC.imposedCalc(c, S.f); });
   S.snow.forEach(c => { out.snow[c.id] = EC.snowCalc(c, out.snowSite, S.f); });
@@ -504,6 +510,8 @@ function postSet(o, k) {
   if (o.startsWith('lay.') && k === 'm') {
     const L = getObj(o), m = EC.matOf(L.m, umatMap());
     L.g = m.g; L.mode = m.u === 'a' ? 'a' : (L.mode === 'rib' ? 'rib' : 'v');
+    if (L.mode === 'a') L.t = EC.thOf(L.m).h || 0;
+    delete L.lam; delete L.Ru;                       // λ / R wpisane ręcznie dotyczyły poprzedniego materiału
   }
   if (o.startsWith('imp.') && k === 'cat') {
     const it = getObj(o); const c = EC.CAT[it.cat];
