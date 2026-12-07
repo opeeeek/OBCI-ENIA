@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ObciążeniaEC</title>
-<meta name="generator" content="ObciazeniaEC 1.4.2">
+<meta name="generator" content="ObciazeniaEC 1.5.0">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22oecg%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%232f6fd0%22/%3E%3Cstop offset=%221%22 stop-color=%22%2315336f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%222%22 y=%222%22 width=%2260%22 height=%2260%22 rx=%2214%22 fill=%22url%28%23oecg%29%22/%3E%3Crect x=%229%22 y=%229%22 width=%2246%22 height=%226%22 rx=%221.5%22 fill=%22%23f6b52e%22/%3E%3Cg fill=%22%23f6b52e%22%3E%3Cpath d=%22M16.5 15h3v12h4.5L18 35l-6-8h4.5z%22/%3E%3Cpath d=%22M30.5 15h3v12h4.5L32 35l-6-8h4.5z%22/%3E%3Cpath d=%22M44.5 15h3v12h4.5L46 35l-6-8h4.5z%22/%3E%3C/g%3E%3Crect x=%226%22 y=%2238%22 width=%2252%22 height=%227%22 rx=%221.5%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M12 45h10l-5 8zM42 45h10l-5 8z%22 fill=%22%23bcd3ff%22/%3E%3Cpath d=%22M9 55.5h16M39 55.5h16%22 stroke=%22%23bcd3ff%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <style id="appcss">/* ObciążeniaEC – układ dwupanelowy jak w BelkaŻB: dane po lewej, wyniki i schematy po prawej. */
 :root {
@@ -224,6 +224,14 @@ svg .roof { stroke: var(--ink2); stroke-width: 2; fill: none; }
 svg .ld { fill: var(--ldf); stroke: var(--ld); stroke-width: 1.2; }
 svg .arr { stroke: var(--ink2); stroke-width: 1.2; }
 svg .arrh { fill: var(--ink2); }
+/* schematy obciążeń użytkowych */
+svg .isup { fill: none; stroke: var(--ink3); stroke-width: 1; }
+svg .iwall { fill: var(--bldln); fill-opacity: .55; stroke: var(--ink2); stroke-width: 1; }
+svg .iwall2 { stroke: var(--ink2); stroke-width: 2.2; fill: none; }
+svg .istore { fill: var(--bldln); fill-opacity: .2; stroke: var(--ink3); stroke-width: 1; stroke-dasharray: 4 2; }
+svg .iwh { fill: var(--ink3); fill-opacity: .55; stroke: var(--ink2); stroke-width: 1; }
+svg .iprop { stroke: var(--ink3); stroke-width: 1.4; }
+.diag.imp figure { flex-basis: 300px; max-width: 460px; }
 svg .zp { fill: var(--press); fill-opacity: .55; }
 svg .zs { fill: var(--suct); fill-opacity: .45; stroke: var(--suct); stroke-width: .6; }
 svg .zn { fill: var(--suct); fill-opacity: .18; stroke: var(--suct); stroke-width: .6; }
@@ -361,19 +369,29 @@ svg .w3d .wzg path { stroke-linejoin: round; }
 .wtools .s3case button { padding: 4px 9px; }
 svg .w3se { fill: none; stroke: #2c6ebe; stroke-opacity: .75; stroke-width: 1; stroke-linejoin: round; }
 svg .w3gd { fill: var(--ink2); }
-svg.wsvg .s3l { font-size: 13.5px; }
-svg.wsvg .s3v { font-size: 11.5px; }
+svg.wsvg .zl.s3l { font-size: calc(13.5px * var(--ts, 1)); }
+svg.wsvg .zv.s3v { font-size: calc(11.5px * var(--ts, 1)); }
 svg .s3ld { stroke: var(--ink3); stroke-width: 1; stroke-dasharray: 2 2; }
-.wdiag.w3.drag .wzg { pointer-events: none; }
+.wdiag.w3.drag .wzg, .wdiag.w3.drag .w3co, .wdiag.w3.pan .w3co { pointer-events: none; }
+/* odnośniki stref (wartość poza polem strefy) */
+svg .w3ldr { stroke: var(--ink2); stroke-width: 1.1; }
+svg .w3co.hid .w3ldr { stroke-dasharray: 4 3; }
+svg .w3ldd { fill: var(--ink2); }
+svg .w3cob { fill: var(--panel); fill-opacity: .94; stroke: var(--line2); stroke-width: 1; }
+svg .w3co[data-wz] { cursor: pointer; }
+svg .w3co[data-wz]:hover .w3cob { stroke: var(--acc); stroke-width: 1.8; }
+svg .w3hz { fill: none; stroke: var(--ink3); stroke-width: 1.1; stroke-dasharray: 5 4; }
 svg.wsvg text { font: 14px var(--ui); fill: var(--ink); }
-svg.wsvg .elab { font-size: 11.5px; font-style: italic; fill: var(--ink2); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+svg.wsvg .elab { font-size: calc(11.5px * var(--ts, 1)); font-style: italic; fill: var(--ink2); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
 svg.wsvg .t2 { fill: var(--ink3); }
 svg.wsvg .sec { font-weight: 650; fill: var(--acc3); }
-svg.wsvg .wlab { font-size: 12px; fill: var(--ink2); }
-svg.wsvg .zl { font-weight: 700; font-size: 16px; paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
-svg.wsvg .zv { font: 600 13px var(--mono); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+svg.wsvg .wlab { font-size: calc(12px * var(--ts, 1)); fill: var(--ink2); }
+svg.wsvg .zl { font-weight: 700; font-size: calc(16px * var(--ts, 1)); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+svg.wsvg .zl.zl2 { font-size: calc(14px * var(--ts, 1)); } svg.wsvg .zl.zl3 { font-size: calc(10.5px * var(--ts, 1)); } svg.wsvg .zl.zlc { font-size: calc(14px * var(--ts, 1)); }
+svg.wsvg .zv { font: 600 calc(13px * var(--ts, 1)) var(--mono); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+svg.wsvg .zv.zvc { font-size: calc(12.5px * var(--ts, 1)); }
 svg .dim line, svg .dim path { stroke: var(--ink3); stroke-width: .9; fill: none; }
-svg.wsvg .dim text { font-size: 12.5px; fill: var(--ink2); }
+svg.wsvg .dim text { font-size: calc(12.5px * var(--ts, 1)); fill: var(--ink2); }
 svg .bldp { fill: var(--bld); stroke: var(--bldln); stroke-width: 1.2; }
 svg .ridge { stroke: var(--ink2); stroke-width: 1.3; stroke-dasharray: 7 4; fill: none; }
 svg .wzs { fill: var(--suct); } svg .wzp { fill: var(--press); } svg .wz0 { fill: var(--bld); }
@@ -393,6 +411,19 @@ table.t tr.sel td { background: var(--acc2); font-weight: 650; }
 .dlg.wide { max-width: 1280px; }
 .wmodal .mhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .wmodal .mhead h3 { margin: 0; }
+/* notka obliczeniowa – okno */
+.dlg.note { padding: 0; display: flex; flex-direction: column; }
+.nmodal { display: flex; flex-direction: column; min-height: 0; max-height: calc(100vh - 32px); }
+.nmodal .mhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.nmodal .mhead h3 { margin: 0; font-size: 15px; }
+.nmodal .mbtns { display: flex; gap: 6px; flex-wrap: wrap; }
+.nmodal .nbody { overflow: auto; padding: 22px 30px; background: #fff; color: #000; }
+.nmodal .nbody .rep { max-width: 880px; margin: 0 auto; }
+.bh .btn.sm { margin-left: auto; }
+.nmodal .nbody.mcat { background: var(--panel); color: var(--ink); padding: 14px 18px; }
+.nbody.mcat .mcint { margin: 0 0 10px; font-size: 12.5px; color: var(--ink2); max-width: 980px; }
+.nbody.mcat .tw { overflow: visible; }
+.nmodal .nbody .rep .nref { color: #000; font-style: italic; text-decoration-color: #999; }
 /* ---------- Σ – wybór oddziaływań */
 .vlist { display: flex; flex-direction: column; gap: 3px; }
 .vrow { display: grid; grid-template-columns: 22px 34px minmax(0, 1fr) minmax(0, 46%); gap: 6px; align-items: center; padding: 3px 4px; border-radius: 4px; }
@@ -494,45 +525,50 @@ svg .isv text { font: 600 10px var(--mono); fill: var(--ink); paint-order: strok
   .pane { display: none !important; padding: 0; }
   .pane#p-rep { display: block !important; }
   .paper { border: 0; box-shadow: none; padding: 0; max-width: none; }
+  /* druk notki obliczeniowej z okna */
+  html.pnote main { display: none !important; }
+  html.pnote #modal { display: block !important; position: static !important; background: none !important; padding: 0 !important; }
+  html.pnote #modal .dlg { box-shadow: none; border-radius: 0; max-width: none; max-height: none; overflow: visible; padding: 0; }
+  html.pnote .nmodal { max-height: none; display: block; }
+  html.pnote .nmodal .mhead { display: none !important; }
+  html.pnote .nmodal .nbody { overflow: visible; padding: 12mm 12mm 12mm 14mm; }
+  html.pnote .nmodal .nbody .rep { max-width: none; }
 }
 </style>
 <style id="repcss">
-/* raport (także w eksporcie HTML) */
-.rep { font: 10.5pt/1.45 "Segoe UI", Calibri, Arial, sans-serif; color: #1b2230; }
-.rep h1 { font-size: 17pt; margin: 0 0 2px; }
-.rep h2 { font-size: 13pt; margin: 22px 0 6px; padding-bottom: 3px; border-bottom: 1.5px solid #1d5bb8; color: #0f3f86; break-after: avoid; }
-.rep h3 { font-size: 11pt; margin: 14px 0 4px; break-after: avoid; }
-.rep .rh { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; border: 1px solid #9aa3b0; margin: 8px 0 14px; }
-.rep .rh > div { padding: 5px 8px; border-right: 1px solid #9aa3b0; }
-.rep .rh > div:last-child { border-right: 0; }
-.rep .rh span { display: block; font-size: 8pt; color: #5b6576; text-transform: uppercase; letter-spacing: .4px; }
+/* raport (także w eksporcie HTML) – jak klasyczna notka obliczeniowa: czarny tekst, zwykłe tabele, bez barwnych wyróżnień */
+.rep { font: 10pt/1.42 Arial, "Liberation Sans", Helvetica, sans-serif; color: #000; font-variant-numeric: tabular-nums; }
+.rep h1 { font-size: 15pt; margin: 0 0 4px; }
+.rep h2 { font-size: 12pt; margin: 20px 0 6px; break-after: avoid; }
+.rep h3 { font-size: 10.5pt; margin: 14px 0 4px; break-after: avoid; }
+.rep h4 { font-size: 10pt; margin: 10px 0 3px; }
+.rep p { margin: 3px 0 6px; }
 .rep table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 9.5pt; break-inside: auto; }
-.rep th, .rep td { border: 1px solid #b9c1cc; padding: 3px 5px; vertical-align: top; }
-.rep th { background: #eef2f7; text-align: left; font-weight: 600; }
-.rep td.num, .rep th.r { text-align: right; font-family: Consolas, "DejaVu Sans Mono", monospace; white-space: nowrap; }
-.rep tr.tot td { font-weight: 700; background: #f5f7fa; }
-.rep tr.gov td { font-weight: 700; background: #e6f4ea; }
-.rep tr.hd td { background: #f2f5f9; font-weight: 650; }
-.rep ol.st { margin: 4px 0 8px; padding-left: 20px; font-size: 9.5pt; }
+.rep th, .rep td { border: .5pt solid #000; padding: 2px 5px; vertical-align: top; }
+.rep th { background: none; text-align: left; font-weight: 700; }
+.rep td.num, .rep th.r { text-align: right; white-space: nowrap; }
+.rep tr.tot td, .rep tr.gov td { font-weight: 700; }
+.rep tr.hd td { font-style: italic; }
+.rep ol.st { margin: 4px 0 8px; padding-left: 22px; font-size: 9.5pt; }
 .rep ol.st li { margin-bottom: 2px; break-inside: avoid; }
-.rep ol.st .rf { color: #5b6576; font-size: 8.5pt; }
-.rep .w { background: #fdf1dc; border-left: 3px solid #a35d00; padding: 3px 7px; margin: 4px 0; font-size: 9.5pt; }
-.rep .nt { color: #4a5466; font-size: 9pt; margin: 4px 0; }
+.rep ol.st .rf { font-size: 8.5pt; font-style: italic; }
+.rep .w { margin: 3px 0; font-size: 9.5pt; font-style: italic; }
+.rep .nt { font-size: 9pt; margin: 4px 0; }
 .rep .itm { break-inside: avoid-page; margin-bottom: 10px; }
-.rep .fig { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
-.rep .fig figure { margin: 0; flex: 1 1 230px; max-width: 360px; border: 1px solid #d9dde3; padding: 4px; }
-.rep .fig figcaption { font-size: 8pt; color: #5b6576; }
+.rep .fig { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0; }
+.rep .fig figure { margin: 0; flex: 1 1 230px; max-width: 360px; }
+.rep .fig figcaption { font-size: 8.5pt; font-style: italic; }
 .rep svg { width: 100%; height: auto; }
-.rep svg text { font: 10px Arial, sans-serif; fill: #1b2230; }
-.rep svg .t2 { fill: #5b6576; }
-.rep svg .bld { fill: #eef0f3; stroke: #8a94a6; }
-.rep svg .ld { fill: rgba(29,91,184,.15); stroke: #1d5bb8; }
-.rep svg .gnd { stroke: #7a8494; fill: none; stroke-dasharray: 3 2; }
-.rep svg .roof { stroke: #4a5466; stroke-width: 2; fill: none; }
-.rep svg .arr { stroke: #4a5466; } .rep svg .arrh { fill: #4a5466; }
-.rep svg .zp { fill: #c0262d; fill-opacity: .5; } .rep svg .zs { fill: #1d5bb8; fill-opacity: .45; } .rep svg .zn { fill: #1d5bb8; fill-opacity: .15; stroke: #1d5bb8; stroke-width: .6; }
-.rep svg .lyr { stroke: #8a94a6; stroke-width: .8; }
-.rep .ft { margin-top: 24px; font-size: 8.5pt; color: #7a8494; border-top: 1px solid #d9dde3; padding-top: 6px; }
+.rep svg text { font: 10px Arial, sans-serif; fill: #000; }
+.rep svg .t2 { fill: #333; }
+.rep svg .bld { fill: #f0f0f0; stroke: #555; }
+.rep svg .ld { fill: rgba(0,0,0,.08); stroke: #000; }
+.rep svg .gnd { stroke: #555; fill: none; stroke-dasharray: 3 2; }
+.rep svg .roof { stroke: #000; stroke-width: 2; fill: none; }
+.rep svg .arr { stroke: #000; } .rep svg .arrh { fill: #000; }
+.rep svg .zp { fill: #c0262d; fill-opacity: .35; } .rep svg .zs { fill: #1d5bb8; fill-opacity: .3; } .rep svg .zn { fill: #000; fill-opacity: .06; stroke: #000; stroke-width: .6; }
+.rep svg .lyr { stroke: #555; stroke-width: .8; }
+.rep .ft { margin-top: 24px; font-size: 8.5pt; border-top: .5pt solid #000; padding-top: 4px; }
 .rep sub, .rep sup { font-size: 72%; line-height: 0; }
 </style>
 </head>
@@ -6368,6 +6404,144 @@ root.GEO = GEO;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>/* js/impsvg.js */
+/* =====================================================================
+   ObciążeniaEC – schematy obciążeń użytkowych (PN-EN 1991-1-1, PN-EN 1991-1-6)
+   kategorie użytkowania (q_k, Q_k), ścianki działowe, bariery, wózki widłowe,
+   obciążenia montażowe przy betonowaniu, inne oddziaływania zmienne.
+   Rysunki poglądowe (bez skali) z wartościami z obliczeń.
+   ===================================================================== */
+(function (root) {
+'use strict';
+const SVG = root.SVG, EC = root.EC;
+const { F, isNum } = EC;
+const fx = v => (+v).toFixed(1);
+const ar = SVG.arrow;
+const fig = (svg, cap) => `<figure>${svg}<figcaption>${cap}</figcaption></figure>`;
+/* rysunek przycięty do pasa y0–y1 (bez pustych marginesów) */
+const pic = (y0, y1, body, lab) => `<svg viewBox="0 ${y0} 320 ${y1 - y0}" class="impsvg" role="img" aria-label="${lab}">${body}</svg>`;
+/* tekst z indeksem dolnym: T('q', 'k', ' = 2,00 kN/m²') */
+const T = (b, s, rest) => `${b}<tspan dy="2.5" font-size="7.5">${s}</tspan><tspan dy="-2.5">${rest || ''}</tspan>`;
+const tx = (x, y, t, o) => { o = o || {}; return `<text x="${fx(x)}" y="${fx(y)}"${o.a ? ` text-anchor="${o.a}"` : ''}${o.c ? ` class="${o.c}"` : ''}>${t}</text>`; };
+const sup = (x, y) => `<path class="isup" d="M${fx(x)} ${fx(y)}L${fx(x - 6)} ${fx(y + 9)}H${fx(x + 6)}Z"/>`;
+const slab = (x0, x1, y, t, o) => `<rect class="bld" x="${fx(x0)}" y="${fx(y)}" width="${fx(x1 - x0)}" height="${fx(t)}"/>` + (o && o.nosup ? '' : sup(x0 + 10, y + t) + sup(x1 - 10, y + t));
+/* obciążenie równomierne na odcinku x0–x1 (spód yb, wysokość h, n strzałek) */
+function udl(x0, x1, yb, h, n, lab) {
+  let s = `<rect class="ld" x="${fx(x0)}" y="${fx(yb - h)}" width="${fx(x1 - x0)}" height="${fx(h)}"/>`;
+  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; s += ar(x, yb - h + 1, x, yb - 0.5); }
+  if (lab) s += tx((x0 + x1) / 2, yb - h - 5, lab, { a: 'middle' });
+  return s;
+}
+function dimH(x0, x1, y, t, up) { return `<g class="dim"><line x1="${fx(x0)}" y1="${fx(y)}" x2="${fx(x1)}" y2="${fx(y)}"/><line x1="${fx(x0)}" y1="${fx(y - 4)}" x2="${fx(x0)}" y2="${fx(y + 4)}"/><line x1="${fx(x1)}" y1="${fx(y - 4)}" x2="${fx(x1)}" y2="${fx(y + 4)}"/></g>` + tx((x0 + x1) / 2, up ? y - 5 : y + 12, t, { a: 'middle', c: 't2' }); }
+function dimV(x, y0, y1, t, side) { const o = side === 'l' ? -1 : 1; return `<g class="dim"><line x1="${fx(x)}" y1="${fx(y0)}" x2="${fx(x)}" y2="${fx(y1)}"/><line x1="${fx(x - 4)}" y1="${fx(y0)}" x2="${fx(x + 4)}" y2="${fx(y0)}"/><line x1="${fx(x - 4)}" y1="${fx(y1)}" x2="${fx(x + 4)}" y2="${fx(y1)}"/></g>` + tx(x + o * 6, (y0 + y1) / 2 + 3.5, t, { a: o < 0 ? 'end' : 'start', c: 't2' }); }
+const fmt = (v, d) => (isNum(v) ? F(v, d) : '—');
+
+/* ---------- kategorie użytkowania ---------- */
+function cat(it, r) {
+  const c = EC.CAT[it.cat] || EC.CAT.A1, g = c.g, X0 = 24, X1 = 296, Y = 96;
+  const red = isNum(r.alpha) && Math.abs(r.alpha - 1) > 1e-9;
+  let h = '';
+  const qlab = red ? T('q', 'k,red', ' = α·q') + T('', 'k', ' = ' + fmt(r.qk, 2) + ' kN/m²') : T('q', 'k', ' = ' + fmt(r.qk, 2) + ' kN/m²');
+  const A = g === 'H' ? '<line class="gnd" x1="60" y1="70" x2="60" y2="96"/><line class="gnd" x1="190" y1="70" x2="190" y2="96"/>' + dimH(60, 190, 124, 'A ≤ 10 m² – w dowolnym miejscu dachu') : '';
+  h += fig(pic(56, g === 'H' ? 142 : 120, slab(X0, X1, Y, 10) + (g === 'H' ? udl(60, 190, Y, 22, 7, qlab) : udl(X0, X1, Y, 22, 12, qlab)) + A, 'Obciążenie równomierne'),
+    (g === 'H' ? 'Dach kat. H – q<sub>k</sub> na powierzchni A ≤ 10 m² w dowolnym miejscu' : 'Obciążenie równomierne q<sub>k</sub> – na całej powierzchni lub jej części (układ najniekorzystniejszy)') + (red ? '; α = ' + F(r.alpha, 3) : ''));
+  if (isNum(it.Qk)) {
+    if (g === 'F' || g === 'G') {
+      const fp = g === 'F' ? '100×100 mm' : '200×200 mm', xa = 110, xb = 220;
+      let s = slab(X0, X1, 92, 10) + ar(xa, 40, xa, 91) + ar(xb, 40, xb, 91) + tx(xa, 34, T('Q', 'k', '/2'), { a: 'middle' }) + tx(xb, 34, T('Q', 'k', '/2'), { a: 'middle' });
+      s += `<rect class="ld" x="${xa - 6}" y="89" width="12" height="3"/><rect class="ld" x="${xb - 6}" y="89" width="12" height="3"/>` + dimH(xa, xb, 122, '1,80 m');
+      h += fig(pic(22, 140, s, 'Oś pojazdu'), `Oś pojazdu Q<sub>k</sub> = ${fmt(it.Qk, 1)} kN – dwa koła po ${fmt(it.Qk / 2, 1)} kN, ślad koła ${fp}, rozstaw 1,80 m`);
+    } else {
+      const xq = 128;
+      let s = slab(X0, X1, Y, 10) + ar(xq, 36, xq, Y - 3) + `<rect class="ld" x="${xq - 5}" y="${Y - 3}" width="10" height="3"/>` + tx(xq + 8, 44, T('Q', 'k', ' = ' + fmt(it.Qk, 1) + ' kN'));
+      s += `<rect class="ld" x="236" y="26" width="30" height="30"/>` + tx(251, 70, '50 × 50 mm', { a: 'middle', c: 't2' }) + tx(251, 18, 'rzut', { a: 'middle', c: 't2' });
+      h += fig(pic(6, 120, s, 'Obciążenie skupione'), 'Obciążenie skupione Q<sub>k</sub> – na kwadracie 50×50 mm w dowolnym miejscu; sprawdzane oddzielnie (bez łączenia z q<sub>k</sub>)');
+    }
+  }
+  if (g === 'E' && isNum(it.storeH) && it.storeH > 0 && isNum(it.storeG)) {
+    const qs = it.storeG * it.storeH;
+    const s = slab(X0, X1, 100, 10) + `<rect class="istore" x="70" y="46" width="180" height="54"/>` + dimV(262, 46, 100, 'h = ' + F(it.storeH, 2) + ' m') + tx(160, 77, 'γ = ' + F(it.storeG, 1) + ' kN/m³', { a: 'middle' });
+    h += fig(pic(38, 124, s, 'Składowanie'), `Składowany materiał: q = γ·h = ${F(qs, 2)} kN/m² ${qs > r.qk ? '> q<sub>k</sub>' : '≤ q<sub>k</sub>'}`);
+  }
+  return h;
+}
+
+/* ---------- ścianki działowe ---------- */
+function part(it, r) {
+  const X0 = 24, X1 = 296, Y = 104, w = r.wline, over = isNum(w) && w > 3;
+  let s = slab(X0, X1, Y, 10) + `<rect class="iwall" x="152" y="${Y - 62}" width="14" height="62"/>` + ar(159, 18, 159, Y - 64) + tx(170, 28, T('G', 'k', ' = ' + fmt(w, 2) + ' kN/m'));
+  if (it.wmode === 'calc') s += dimV(184, Y - 62, Y, 'h = ' + fmt(it.wh, 2) + ' m') + tx(144, Y - 30, 'g = ' + fmt(it.wg, 2) + ' kN/m²', { a: 'end', c: 't2' });
+  let h = fig(pic(10, 128, s, 'Ścianka działowa'), 'Ścianka działowa – ciężar na metr długości G<sub>k</sub>');
+  const s2 = over ? slab(X0, X1, Y, 10) + `<rect class="iwall" x="152" y="${Y - 62}" width="14" height="62"/>` + tx(160, 30, 'G > 3,0 kN/m – obciążenie liniowe stałe', { a: 'middle' })
+    : slab(X0, X1, Y, 10) + udl(X0, X1, Y, 20, 12, T('q', 'k', ' = ' + fmt(r.qk, 2) + ' kN/m² (zastępczo)'));
+  h += fig(pic(over ? 18 : 64, 128, s2, 'Obciążenie zastępcze'), over ? 'Ścianka cięższa niż 3,0 kN/m – nie zastępuje się jej obciążeniem równomiernym' : 'Obciążenie zastępcze q<sub>k</sub> – równomierne, dodawane do obciążenia użytkowego stropu');
+  return h;
+}
+
+/* ---------- bariery ---------- */
+function barrier(it, r) {
+  const Y = 112, xe = 210;
+  let s = slab(30, xe, Y, 12, { nosup: true }) + `<line class="iwall2" x1="${xe - 8}" y1="${Y}" x2="${xe - 8}" y2="38"/><rect class="iwall" x="${xe - 14}" y="34" width="14" height="6"/>`;
+  s += ar(130, 42, xe - 15, 42) + tx(126, 38, T('q', 'k', ' = ' + fmt(r.qk, 2) + ' kN/m'), { a: 'end' }) + dimV(xe + 16, 40, Y, 'h ≤ 1,2 m');
+  let h = fig(pic(26, 130, s, 'Bariera – przekrój'), 'Przekrój – obciążenie poziome na wysokości poręczy (nie wyżej niż 1,2 m)');
+  let p = `<line class="iwall2" x1="30" y1="86" x2="290" y2="86"/>`;
+  for (let x = 40; x <= 280; x += 24) p += ar(x, 56, x, 84);
+  p += tx(160, 46, T('q', 'k', ' = ' + fmt(r.qk, 2) + ' kN/m – na całej długości poręczy'), { a: 'middle' }) + tx(160, 104, 'poręcz / krawędź balustrady', { a: 'middle', c: 't2' });
+  h += fig(pic(30, 112, p, 'Bariera – rzut'), 'Rzut – obciążenie liniowe wzdłuż poręczy');
+  return h;
+}
+
+/* ---------- wózki widłowe ---------- */
+function fork(it, r) {
+  const k = EC.FORK[it.fl] || EC.FORK.FL1, GY = 118;
+  let s = `<line class="gnd" x1="20" y1="${GY}" x2="300" y2="${GY}"/>`;
+  s += `<rect class="bld" x="64" y="70" width="140" height="36" rx="3"/><rect class="bld" x="96" y="44" width="54" height="26"/><rect class="iwall" x="204" y="22" width="7" height="86"/><rect class="iwall" x="211" y="102" width="56" height="4"/>`;
+  s += `<circle class="iwh" cx="182" cy="${GY - 12}" r="12"/><circle class="iwh" cx="88" cy="${GY - 10}" r="10"/>`;
+  s += ar(182, 20, 182, GY - 26) + tx(178, 16, T('Q', 'k,dyn', ' = φ·Q') + T('', 'k', ' = ' + fmt(r.Qdyn, 1) + ' kN'), { a: 'end' });
+  s += ar(182, GY + 9, 136, GY + 9) + tx(188, GY + 13, T('H = 0,3·Q', 'k', ' = ' + fmt(0.3 * r.Qk, 1) + ' kN'));
+  s += dimH(64, 267, GY + 30, 'l = ' + F(k.l, 2) + ' m');
+  let h = fig(pic(4, GY + 48, s, 'Wózek widłowy – widok z boku'), `Wózek ${esc(it.fl || 'FL1')} – obciążenie osi z φ = ${it.tyre === 'solid' ? '2,00 (opony pełne)' : '1,40 (opony pneumatyczne)'}`);
+  const cx = 160, aw = Math.min(k.a / k.b, 1) * 150, bw = 150;
+  let p = `<rect class="bld" x="${cx - bw / 2}" y="34" width="${bw}" height="60" rx="3"/>`;
+  [-1, 1].forEach(sg => { const x = cx + sg * aw / 2; p += `<rect class="iwh" x="${x - 7}" y="80" width="14" height="22" rx="2"/>` + tx(x, 118, T('Q', 'k,dyn', '/2'), { a: 'middle' }); });
+  p += dimH(cx - aw / 2, cx + aw / 2, 132, 'a = ' + F(k.a, 2) + ' m (rozstaw kół)') + dimH(cx - bw / 2, cx + bw / 2, 24, 'b = ' + F(k.b, 2) + ' m', true);
+  p += tx(cx, 66, 'oś przednia: ' + fmt(r.Qdyn / 2, 1) + ' kN na koło', { a: 'middle', c: 't2' });
+  h += fig(pic(8, 150, p, 'Wózek widłowy – rzut osi'), 'Rzut – oś przednia: dwa koła po Q<sub>k,dyn</sub>/2');
+  return h;
+}
+
+/* ---------- obciążenia montażowe (betonowanie) ---------- */
+function constr(it, r) {
+  const Y = 92, X0 = 16, X1 = 304, wa = 96, xa = 112, xb = xa + wa;
+  const ho = 16, hw = 30;
+  let s = `<rect class="bld" x="${X0}" y="${Y}" width="${X1 - X0}" height="9"/><line class="iwall2" x1="${X0}" y1="${Y + 11}" x2="${X1}" y2="${Y + 11}"/>`;
+  for (let x = X0 + 16; x < X1; x += 36) s += `<line class="iprop" x1="${x}" y1="${Y + 11}" x2="${x}" y2="132"/>`;
+  s += `<line class="gnd" x1="${X0}" y1="132" x2="${X1}" y2="132"/>`;
+  s += udl(X0, xa, Y, ho, 4, '') + udl(xb, X1, Y, ho, 4, '') + udl(xa, xb, Y, hw, 4, '');
+  s += tx((X0 + xa) / 2, Y - ho - 5, T('Q', 'cf', ' + 0,75'), { a: 'middle' }) + tx((xb + X1) / 2, Y - ho - 5, T('Q', 'cf', ' + 0,75'), { a: 'middle' }) + tx((xa + xb) / 2, Y - hw - 5, T('Q', 'cf', ' + q') + T('', '(2)'), { a: 'middle' });
+  s += dimH(xa, xb, Y - hw - 20, 'obszar roboczy 3 × 3 m', true);
+  s += tx(X0, 145, 'deskowanie i podpory (Q', { c: 't2' }).replace('(Q</text>', '(Q<tspan dy="2.5" font-size="7.5">cc</tspan><tspan dy="-2.5">)</tspan></text>');
+  return fig(pic(22, 150, s, 'Betonowanie'), `Betonowanie stropu: Q<sub>cf</sub> = ${fmt(r.Qcf, 2)} kN/m²; w obszarze roboczym ${fmt(r.Qcf + r.q2, 2)} kN/m², poza nim ${fmt(r.Qcf + 0.75, 2)} kN/m²; deskowanie Q<sub>cc</sub> = ${fmt(r.Qcc, 2)} kN/m²`);
+}
+
+/* ---------- inne ---------- */
+function other(it, r) {
+  const u = r.unit || 'kN/m²', Y = 96;
+  if (u === 'kN') return fig(pic(22, 120, slab(24, 296, Y, 10) + ar(160, 30, 160, Y - 1) + tx(168, 40, T('Q', 'k', ' = ' + fmt(r.qk, 2) + ' kN')), 'Siła skupiona'), 'Oddziaływanie zmienne – siła skupiona');
+  return fig(pic(56, 120, slab(24, 296, Y, 10) + udl(24, 296, Y, 22, 12, T('q', 'k', ' = ' + fmt(r.qk, 3) + ' ' + u)), 'Obciążenie'), u === 'kN/m' ? 'Oddziaływanie zmienne – obciążenie liniowe' : 'Oddziaływanie zmienne – obciążenie równomierne');
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+SVG.imp = function (it, r) {
+  if (!it || !r) return '';
+  try {
+    const f = { cat, part, barrier, fork, constr }[it.kind] || other;
+    return f(it, r);
+  } catch (e) { if (root.console) console.error(e); return ''; }
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>/* js/windsvg.js */
 /* =====================================================================
    ObciążeniaEC – schematy wiatru: rzut z wymiarami i strefami, przekrój,
@@ -6757,6 +6931,23 @@ function dedupe(P) {
   return o;
 }
 function area2(P) { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
+/* środek ciężkości wielokąta 2D (dla zdegenerowanego – średnia wierzchołków) */
+function cen2(Q) {
+  let A = 0, x = 0, y = 0;
+  for (let i = 0; i < Q.length; i++) { const p = Q[i], q = Q[(i + 1) % Q.length], cr = p[0] * q[1] - q[0] * p[1]; A += cr; x += (p[0] + q[0]) * cr; y += (p[1] + q[1]) * cr; }
+  if (Math.abs(A) < 1e-9) return [Q.reduce((s, p) => s + p[0], 0) / Q.length, Q.reduce((s, p) => s + p[1], 0) / Q.length];
+  return [x / (3 * A), y / (3 * A)];
+}
+/* otoczka wypukła punktów 2D (łańcuch monotoniczny) */
+function hull2(pts) {
+  const P = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (P.length < 3) return P;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  P.forEach(p => { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); });
+  for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
 /* Sutherland–Hodgman: wielokąt S przycięty do wielokąta wypukłego C (2D) */
 function clip(S, C) {
   const sg = area2(C) >= 0 ? 1 : -1;
@@ -6784,39 +6975,68 @@ function inPoly(p, P) {
 function scene(id, rows, maxAbs, sel, V) {
   const items = [], VIEW = V.VIEW, depth = V.depth;
   const zoneTitle = (key, row) => `<title>${esc(key)}${row ? ': ' + Fs(row.max.w, 3) + ' / ' + Fs(row.min.w, 3) + ' kN/m²' : ''}</title>`;
-  function label(Q, row, name) {
-    const a = Math.abs(area2(Q)); if (a < 120) return '';
-    const c = [0, 0]; let A = 0;
-    for (let i = 0; i < Q.length; i++) { const p = Q[i], q = Q[(i + 1) % Q.length], cr = p[0] * q[1] - q[0] * p[1]; A += cr; c[0] += (p[0] + q[0]) * cr; c[1] += (p[1] + q[1]) * cr; }
-    const cx = c[0] / (3 * A), cy = c[1] / (3 * A);
+  /* wartości strefy: t1 – miarodajna, t2 – obie (parcie / ssanie), gdy występują */
+  const vfmt = row => { const v = HW.govVal(row), both = row.max.w > 0.0005 && row.min.w < -0.0005; return { t1: Fs(v, 2), t2: both ? Fs(row.max.w, 2) + ' / ' + Fs(row.min.w, 2) : Fs(v, 2) }; };
+  const nlen = name => String(name).replace(/[₀₉₁₈]/g, '').length + (/[₀₉₁₈]/.test(name) ? 1.2 : 0);
+  /* opis strefy: nazwa i wartość w polu strefy; gdy wartość się nie mieści – odnośnik (rozmieszczany po narysowaniu sceny) */
+  function label(Q, row, name, key) {
+    const ts = api.ts || 1, a = Math.abs(area2(Q));
+    if (a < 3) return '';
+    const [cx, cy] = cen2(Q);
     /* napis mieści się w strefie, gdy cały jego prostokąt leży w wielokącie */
     const fits = (y, w, up, dn) => [[cx - w / 2, y - up], [cx + w / 2, y - up], [cx - w / 2, y + dn], [cx + w / 2, y + dn]].every(pt => inPoly(pt, Q));
-    const nm = HW.sub(name), nl = String(name).replace(/[₀₉₁₈]/g, '').length, nw = nl * 11 + 4;
-    const tx = (y, cl, st, t) => `<text x="${fx(cx)}" y="${fx(y)}" text-anchor="middle" class="${cl}"${st ? ` style="${st}"` : ''} pointer-events="none">${t}</text>`;
-    if (row && fits(cy - 2, nw, 13, 3)) {
-      const v = HW.govVal(row), both = row.max.w > 0.0005 && row.min.w < -0.0005;
-      const t2 = Fs(row.max.w, 2) + ' / ' + Fs(row.min.w, 2), t1 = Fs(v, 2);
-      const vt = both && fits(cy + 14, t2.length * 7.9 + 4, 11, 3) ? t2 : fits(cy + 14, t1.length * 7.9 + 4, 11, 3) ? t1 : '';
-      if (vt) return tx(cy - 2, 'zl', '', nm) + tx(cy + 14, 'zv', '', vt);
+    const nm = HW.sub(name), nl = nlen(name), nw = nl * 11 + 4;
+    const tx = (y, cl, t) => `<text x="${fx(cx)}" y="${fx(y)}" text-anchor="middle" class="${cl}" pointer-events="none">${t}</text>`;
+    if (row) {
+      const v = vfmt(row), cid = name + '|' + v.t1;
+      if (a >= 120 * ts * ts && fits(cy - 2 * ts, nw * ts, 13 * ts, 3 * ts)) {
+        const yv = cy + 14 * ts;
+        const vt = fits(yv, (v.t2.length * 7.9 + 4) * ts, 11 * ts, 3 * ts) ? v.t2 : fits(yv, (v.t1.length * 7.9 + 4) * ts, 11 * ts, 3 * ts) ? v.t1 : '';
+        if (vt) { api.inl.add(cid); return tx(cy - 2 * ts, 'zl', nm) + tx(yv, 'zv', vt); }
+      }
+      api.co.push({ id: cid, key, A: [cx, cy], area: a, nm, nl, vt: v.t2, hid: false });
     }
-    if (fits(cy + 5, nl * 9.5 + 2, 11, 3)) return tx(cy + 5, 'zl', 'font-size:14px', nm);
-    if (fits(cy + 4, nl * 7 + 1, 8, 2)) return tx(cy + 4, 'zl', 'font-size:10.5px', nm);
+    if (fits(cy + 5 * ts, (nl * 9.5 + 2) * ts, 11 * ts, 3 * ts)) return tx(cy + 5 * ts, 'zl zl2', nm);
+    if (fits(cy + 4 * ts, (nl * 7 + 1) * ts, 8 * ts, 2 * ts)) return tx(cy + 4 * ts, 'zl zl3', nm);
     return '';
+  }
+  /* strefy na niewidocznych ścianach (widok raportu): obrys linią przerywaną i odnośnik, o ile tej wartości nie opisano na widocznej części */
+  function hidden(zs, T) {
+    let s = '';
+    zs.forEach(z => {
+      if (z.lbl === false) return;
+      const row = z.row || rows[z.key]; if (!row) return;
+      const name = z.name || row.base || z.key, v = vfmt(row), cid = name + '|' + v.t1;
+      if (api.inl.has(cid) || api.co.some(q => q.id === cid)) return;
+      const Q = z.P.map(T), a = Math.abs(area2(Q)); if (a < 3) return;
+      s += `<path d="M${Q.map(p => fx(p[0]) + ' ' + fx(p[1])).join('L')}Z" class="w3hz" pointer-events="none"/>`;
+      api.co.push({ id: cid, key: z.key, A: cen2(Q), area: a, nm: HW.sub(name), nl: nlen(name), vt: v.t2, hid: true });
+    });
+    return s;
   }
   function badge(p, key) {
     const row = rows[key], on = sel === key ? ' wzsel' : '';
     return `<g data-wz="${esc(id)}|${esc(key)}" class="wzg${on}"><rect x="${fx(p[0] - 15)}" y="${fx(p[1] - 11)}" width="30" height="22" rx="5" ${HW.zoneFill(row, maxAbs)}/><text x="${fx(p[0])}" y="${fx(p[1] + 5)}" text-anchor="middle" class="zl" style="font-size:12.5px">${HW.sub(row ? row.base : key)}</text>${zoneTitle(key, row)}</g>`;
   }
+  /* prostokąt napisu (wymiary, opisy) – odnośniki go omijają */
+  const tbox = (x, y, an, txt) => { const ts = api.ts || 1, w = strip(txt).length * 6.6 * ts; api.tb.push({ x0: an === 'end' ? x - w : an === 'middle' ? x - w / 2 : x, x1: an === 'end' ? x : an === 'middle' ? x + w / 2 : x + w, y0: y - 11 * ts, y1: y + 3 * ts }); };
   const api = {
-    items, V,
-    /* ściana / połać: P – wielokąt 3D; zs – strefy [{key, P, row?, name?}]; o: {inner, two, cls, badges, plain} */
+    items, V, id, tb: [],
+    co: [], inl: new Set(), ts: 1, hid: false,   // odnośniki, opisy w polach stref, skala napisów, strefy niewidoczne (raport)
+    zl: [],                                       // widoczne strefy {k, P} – dobór kierunku widoku raportu
+    /* ściana / połać: P – wielokąt 3D; zs – strefy [{key, P, row?, name?}]; o: {inner, two, cls, badges, plain, zk} */
     face(P, zs, o) {
       o = o || {};
       P = dedupe(P); if (P.length < 3) return;
       let n = newell(P); const nl = Math.hypot(n[0], n[1], n[2]); if (nl < 1e-9) return; n = n.map(v => v / nl);
       if (o.inner && dot(n, sub3(cen(P), o.inner)) < 0) n = n.map(v => -v);
       const vis = dot(n, VIEW) < -1e-6;
-      if (!vis && !o.two) return;
+      if (!vis && !o.two) {
+        if (zs && zs.length) items.push({ g: 7, d: depth(cen(P)), pts: [], hz: true, draw: T => (api.hid ? hidden(zs, T) : '') });
+        return;
+      }
+      (zs || []).forEach(z => { if (z.lbl !== false) api.zl.push({ k: z.key + '|' + (z.name || ''), P: z.P }); });
+      if (o.zk != null) api.zl.push({ k: 'zk' + o.zk, P });
       if (!vis) n = n.map(v => -v);
       const shade = o.plain ? 0 : (1 - Math.max(0, dot(n, LIGHT))) * 0.26;
       items.push({ g: isNum(o.grp) ? o.grp : 1, d: depth(cen(P)) + (o.bias || 0), pts: P, draw: T => {
@@ -6825,7 +7045,7 @@ function scene(id, rows, maxAbs, sel, V) {
         (zs || []).forEach(z => {
           const row = z.row || rows[z.key], on = sel === z.key ? ' wzsel' : '';
           s += z.nosel ? `<path d="${pth(z.P)}" ${z.fill || HW.zoneFill(row, maxAbs)}/>` : `<g data-wz="${esc(id)}|${esc(z.key)}" class="wzg${on}"><path d="${pth(z.P)}" ${z.fill || HW.zoneFill(row, maxAbs)}/>${zoneTitle(z.key, z.row ? null : row)}</g>`;
-          if (z.lbl !== false) lab += label(z.P.map(T), row, z.name || (rows[z.key] ? rows[z.key].base : z.key));
+          if (z.lbl !== false) lab += label(z.P.map(T), row, z.name || (rows[z.key] ? rows[z.key].base : z.key), z.key);
         });
         if (shade > 0.004) s += `<path d="${pth(P)}" fill="#0b1220" fill-opacity="${shade.toFixed(3)}" pointer-events="none"/>`;
         s += `<path d="${pth(P)}" class="${o.ecls || 'w3e'}" pointer-events="none"/>` + lab;
@@ -6843,7 +7063,7 @@ function scene(id, rows, maxAbs, sel, V) {
         return `<line x1="${fx(p[0])}" y1="${fx(p[1])}" x2="${fx(q[0] - 6 * Math.cos(an))}" y2="${fx(q[1] - 6 * Math.sin(an))}" class="${k}"/><path d="M${fx(q[0])} ${fx(q[1])}L${fx(h1[0])} ${fx(h1[1])}L${fx(h2[0])} ${fx(h2[1])}Z" class="${k}h"/>`;
       } });
     },
-    text(p, txt, cls, anchor, dx, dy, dd) { items.push({ g: isNum(dd) ? 1 : 9, d: isNum(dd) ? dd : -1e12, pts: [p], tx: true, draw: T => { const s = T(p); return `<text x="${fx(s[0] + (dx || 0))}" y="${fx(s[1] + (dy || 0))}" text-anchor="${anchor || 'middle'}" class="${cls || 'elab'}">${txt}</text>`; } }); },
+    text(p, txt, cls, anchor, dx, dy, dd) { items.push({ g: isNum(dd) ? 1 : 9, d: isNum(dd) ? dd : -1e12, pts: [p], tx: true, draw: T => { const s = T(p), x = s[0] + (dx || 0), y = s[1] + (dy || 0); tbox(x, y, anchor || 'middle', txt); return `<text x="${fx(x)}" y="${fx(y)}" text-anchor="${anchor || 'middle'}" class="${cls || 'elab'}">${txt}</text>`; } }); },
     /* opis krawędzi a–b (wymiar): po stronie zewnętrznej out, prostopadle do krawędzi na rysunku */
     etext(a, b, out, txt) {
       items.push({ g: 9, d: -1e12, pts: [a, b], tx: true, draw: T => {
@@ -6853,6 +7073,7 @@ function scene(id, rows, maxAbs, sel, V) {
         if (pp[0] * (O[0] - Mq[0]) + pp[1] * (O[1] - Mq[1]) < 0) pp = [-pp[0], -pp[1]];
         const an = pp[0] > 0.5 ? 'start' : pp[0] < -0.5 ? 'end' : 'middle';
         const x = Mq[0] + pp[0] * 14, y = Mq[1] + pp[1] * 14 + 4 + (an === 'middle' && pp[1] > 0 ? 4 : 0);
+        tbox(x, y, an, txt);
         return `<text x="${fx(x)}" y="${fx(y)}" text-anchor="${an}" class="elab">${txt}</text>`;
       } });
     },
@@ -6870,6 +7091,7 @@ function scene(id, rows, maxAbs, sel, V) {
       const a = [p[0], p[1], z0], b = [p[0], p[1], z1];
       items.push({ g: 8, d: -1e9, pts: [a, b], draw: T => {
         const s = T(a), q = T(b), o = side === 'l' ? -1 : 1;
+        tbox(s[0] + o * 8, (s[1] + q[1]) / 2 + 4, o < 0 ? 'end' : 'start', txt);
         return `<g class="dim"><line x1="${fx(s[0])}" y1="${fx(s[1])}" x2="${fx(q[0])}" y2="${fx(q[1])}"/><line x1="${fx(s[0] - 5)}" y1="${fx(s[1])}" x2="${fx(s[0] + 5)}" y2="${fx(s[1])}"/><line x1="${fx(q[0] - 5)}" y1="${fx(q[1])}" x2="${fx(q[0] + 5)}" y2="${fx(q[1])}"/><text x="${fx(s[0] + o * 8)}" y="${fx((s[1] + q[1]) / 2 + 4)}" text-anchor="${o < 0 ? 'end' : 'start'}">${txt}</text></g>`;
       } });
     }
@@ -6880,10 +7102,74 @@ function scene(id, rows, maxAbs, sel, V) {
    i napisów) mieści się w polu rysunku dla każdego kierunku patrzenia; vw.z – powiększenie,
    vw.px, vw.py – przesunięcie [jedn. viewBox]. Środek pola: data-cx / data-cy (zoom do kursora). */
 let CID = 0;
-const ZMIN = 0.5, ZMAX = 8;
+const ZMIN = 0.5, ZMAX = 8, TSMAX = 1.9;
+/* odnośniki: opis (nazwa strefy i wartość) poza obrysem rysunku, połączony linią z polem strefy.
+   co – [{id, key, A: punkt w polu strefy, nm, nl, vt, hid}], hull – otoczka rysunku, bx – pole rysunku */
+function callouts(co, hull, bx, ts, pid, tb) {
+  if (!co.length || hull.length < 3) return '';
+  const C = cen2(hull), h = 19 * ts, pad = 5 * ts;
+  co.forEach(q => {
+    q.w = (q.nl * 9.4 + 6 + q.vt.length * 7.6) * ts + 2 * pad;
+    let dx = q.A[0] - C[0], dy = q.A[1] - C[1]; const L = Math.hypot(dx, dy);
+    if (L < 1e-3) { dx = 0.8; dy = -0.6; } else { dx /= L; dy /= L; }
+    q.dir = [dx, dy]; q.ang = Math.atan2(dy, dx);
+  });
+  co.sort((a, b) => a.ang - b.ang);
+  /* odległość od środka do krawędzi otoczki wzdłuż kierunku d */
+  const exitT = d => {
+    let t = 0;
+    for (let i = 0; i < hull.length; i++) {
+      const a = hull[i], b = hull[(i + 1) % hull.length], ex = b[0] - a[0], ey = b[1] - a[1], den = d[0] * ey - d[1] * ex;
+      if (Math.abs(den) < 1e-12) continue;
+      const tt = ((a[0] - C[0]) * ey - (a[1] - C[1]) * ex) / den, u = ((a[0] - C[0]) * d[1] - (a[1] - C[1]) * d[0]) / den;
+      if (u >= -1e-9 && u <= 1 + 1e-9 && tt > t) t = tt;
+    }
+    return t;
+  };
+  const rectAt = (px, py, q) => {
+    const x0 = q.dir[0] > 0.35 ? px : q.dir[0] < -0.35 ? px - q.w : px - q.w / 2;
+    const y0 = q.dir[1] < -0.35 ? py - h : q.dir[1] > 0.35 ? py : py - h / 2;
+    return { x0, y0, x1: x0 + q.w, y1: y0 + h };
+  };
+  const placed = (tb || []).slice();
+  const over = r => placed.some(p => r.x0 < p.x1 + 3 && r.x1 > p.x0 - 3 && r.y0 < p.y1 + 2 && r.y1 > p.y0 - 2);
+  const inB = r => r.x0 >= bx.x0 && r.x1 <= bx.x1 && r.y0 >= bx.y0 && r.y1 <= bx.y1;
+  const onDrawing = r => [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1], [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2]].some(p => inPoly(p, hull)) || hull.some(p => p[0] > r.x0 && p[0] < r.x1 && p[1] > r.y0 && p[1] < r.y1);
+  let s = '';
+  co.forEach(q => {
+    const t0 = exitT(q.dir);
+    let best = null, alt = null;
+    for (let k = 0; k < 16 && !best; k++) {
+      const dist = t0 + (12 + k * 11) * ts;
+      for (const sh of [0, 1, -1, 2, -2, 3, -3]) {
+        const r = rectAt(C[0] + q.dir[0] * dist, C[1] + q.dir[1] * dist + sh * (h + 3), q);
+        if (!inB(r) || over(r)) continue;
+        if (onDrawing(r)) { if (!alt) alt = r; continue; }
+        best = r; break;
+      }
+    }
+    if (!best) best = alt;
+    if (!best) {                                       // brak miejsca – opis dosunięty do pola rysunku
+      const r = rectAt(C[0] + q.dir[0] * (t0 + 12 * ts), C[1] + q.dir[1] * (t0 + 12 * ts), q), w = r.x1 - r.x0;
+      r.x0 = Math.min(Math.max(r.x0, bx.x0), bx.x1 - w); r.x1 = r.x0 + w; r.y0 = Math.min(Math.max(r.y0, bx.y0), bx.y1 - h); r.y1 = r.y0 + h;
+      best = r;
+    }
+    placed.push(best);
+    const lx = Math.min(Math.max(q.A[0], best.x0), best.x1), ly = Math.min(Math.max(q.A[1], best.y0), best.y1);
+    const sel = pid && q.key ? ` data-wz="${esc(pid)}|${esc(q.key)}"` : '';
+    s += `<g class="w3co${q.hid ? ' hid' : ''}"${sel}>`;
+    if (Math.hypot(lx - q.A[0], ly - q.A[1]) > 2) s += `<line x1="${fx(q.A[0])}" y1="${fx(q.A[1])}" x2="${fx(lx)}" y2="${fx(ly)}" class="w3ldr"/><circle cx="${fx(q.A[0])}" cy="${fx(q.A[1])}" r="${fx(2.4 * ts)}" class="w3ldd"/>`;
+    s += `<rect x="${fx(best.x0)}" y="${fx(best.y0)}" width="${fx(best.x1 - best.x0)}" height="${fx(h)}" rx="${fx(3 * ts)}" class="w3cob"/><text x="${fx(best.x0 + pad)}" y="${fx(best.y0 + h * 0.72)}"><tspan class="zl zlc">${q.nm}</tspan><tspan class="zv zvc" dx="${fx(6 * ts)}">${esc(q.vt)}</tspan></text>`;
+    if (q.title) s += `<title>${q.title}</title>`;
+    s += '</g>';
+  });
+  return s;
+}
 function render(pt, o, vw) {
   vw = vw || {};
   const sc = pt.sc, V = sc.V, P3 = [];
+  const ts = Math.min(Math.max(isNum(vw.ts) ? vw.ts : 1, 1), TSMAX);
+  sc.ts = ts; sc.hid = !!vw.hid; sc.co = []; sc.inl = new Set(); sc.tb = [];
   sc.items.forEach(it => { if (!it.gnd && !it.tx && !it.arw) it.pts.forEach(p => P3.push(p)); });
   if (!P3.length) sc.items.forEach(it => it.pts.forEach(p => P3.push(p)));
   if (!P3.length) return '';
@@ -6892,22 +7178,40 @@ function render(pt, o, vw) {
   /* poziomo rysunek nie wychodzi poza walec o promieniu Rxy (oś pionowa przez środek), pionowo – poza kulę R3 */
   const R3 = Math.max(1e-6, ...P3.map(p => Math.hypot(p[0] - c3[0], p[1] - c3[1], (p[2] || 0) - c3[2])));
   const Rxy = Math.max(1e-6, ...P3.map(p => Math.hypot(p[0] - c3[0], p[1] - c3[1])));
-  const k0 = Math.min((W - 2 * (o.mx || 36)) / (2 * Rxy), 400 / (2 * R3)) / 1.04;
-  const z = Math.min(Math.max(isNum(vw.z) ? vw.z : 1, ZMIN), ZMAX), k = k0 * z;
-  const top = 28, Hd = 2.08 * R3 * k0 + 16, X0 = W / 2, Y0 = top + Hd / 2;
-  const cx = X0 + (isNum(vw.px) ? vw.px : 0), cy = Y0 + (isNum(vw.py) ? vw.py : 0), qc = V.pr(c3);
+  let k0 = Math.min((W - 2 * (o.mx || 36)) / (2 * Rxy), 400 / (2 * R3)) / 1.04;
+  const z = Math.min(Math.max(isNum(vw.z) ? vw.z : 1, ZMIN), ZMAX);
+  let top = 28, Hd = 2.08 * R3 * k0 + 16, X0 = W / 2, Y0 = top + Hd / 2, qc = V.pr(c3);
+  if (vw.fit) {
+    /* rysunek do raportu: skala dopasowana do zarysu w tym widoku (z gruntem), z marginesami na odnośniki i opisy */
+    const Q = []; sc.items.forEach(it => { if (!it.tx) it.pts.forEach(p => Q.push(V.pr(p))); });
+    const x0 = Math.min(...Q.map(q => q[0])), x1 = Math.max(...Q.map(q => q[0])), y0 = Math.min(...Q.map(q => q[1])), y1 = Math.max(...Q.map(q => q[1]));
+    const mxF = 100, padT = 40, padB = 30;
+    k0 = Math.min((W - 2 * mxF) / Math.max(x1 - x0, 1e-6), 330 / Math.max(y1 - y0, 1e-6));
+    Hd = (y1 - y0) * k0 + padT + padB; qc = [(x0 + x1) / 2, (y0 + y1) / 2]; Y0 = top + padT + (y1 - y0) * k0 / 2;
+  }
+  const k = k0 * z;
+  const cx = X0 + (isNum(vw.px) ? vw.px : 0), cy = Y0 + (isNum(vw.py) ? vw.py : 0);
   const T = p => { const q = V.pr(p); return [cx + (q[0] - qc[0]) * k, cy + (q[1] - qc[1]) * k]; };
   const id = 'w3c' + (++CID);
   let s = `<defs><clipPath id="${id}"><rect x="0" y="${top}" width="${W}" height="${Hd}"/></clipPath></defs><text x="8" y="18" class="sec">${o.title}</text><g clip-path="url(#${id})">`;
   /* grupy: −1 grunt, 0 bryła pod obciążeniem (śnieg), 1 elementy (malarz – od najdalszych), 8 wymiary, 9 opisy */
   const gi = it => (isNum(it.g) ? it.g : 1);
   sc.items.slice().sort((a, c) => (gi(a) - gi(c)) || (c.d - a.d)).forEach(it => { s += it.draw(T); });
+  /* odnośniki – wartości stref zbyt małych na opis w polu (i stref niewidocznych w widoku raportu); każda wartość raz */
+  const bx = { x0: 4, x1: W - 4, y0: top + 3, y1: top + Hd - 3 }, co = [];
+  sc.co.forEach(q => {
+    if (sc.inl.has(q.id) || q.A[0] < bx.x0 || q.A[0] > bx.x1 || q.A[1] < bx.y0 || q.A[1] > bx.y1) return;
+    const i = co.findIndex(x => x.id === q.id);
+    if (i < 0) co.push(q); else if (!q.hid && (co[i].hid || q.area > co[i].area)) co[i] = q;
+  });
+  if (co.length) s += callouts(co, hull2(P3.map(T)), bx, ts, sc.id, sc.tb);
   s += '</g>';
   let H = top + Hd + (o.gap || 24);
   if (o.legend !== false) { s += (o.legendFn || HW.legend)(H, o.maxAbs, o.caption || ''); H += 22; }
   else if (o.caption) { s += `<text x="8" y="${fx(H + 10)}" class="t2" style="font-size:11.5px">${o.caption}</text>`; H += 22; }
-  if (o.note) { s += `<text x="8" y="${fx(H + 8)}" class="t2" style="font-size:11px">${o.note}</text>`; H += 18; }
-  return `<svg class="wsvg w3d" viewBox="0 0 ${W} ${Math.ceil(H)}" data-cx="${X0}" data-cy="${fx(Y0)}" role="img" aria-label="${esc(strip(o.title))}">${s}</svg>`;
+  const notes = [o.note, co.some(q => q.hid) ? 'linią przerywaną – strefy po niewidocznej stronie' : ''].filter(Boolean);
+  notes.forEach(t => { s += `<text x="8" y="${fx(H + 8)}" class="t2" style="font-size:11px">${t}</text>`; H += 18; });
+  return `<svg class="wsvg w3d" viewBox="0 0 ${W} ${Math.ceil(H)}" data-cx="${X0}" data-cy="${fx(Y0)}" data-ts="${ts.toFixed(2)}" style="--ts:${ts.toFixed(2)}" role="img" aria-label="${esc(strip(o.title))}">${s}</svg>`;
 }
 
 /* strzałki wiatru: 3 strzałki o kierunku w (rzut) przed powierzchnią nawietrzną */
@@ -7209,20 +7513,42 @@ function fric(c, r, V) {
   return mk(sc, { title: 'Widok 3D – tarcie na powierzchniach równoległych do wiatru', legend: false, caption: fr ? 'A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> – dach i ściany boczne za odcinkiem min(2b; 4h) od krawędzi nawietrznej · F</tspan><tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = ' + F(Ffr, 2) + ' kN</tspan>' : 'd ≤ min(2b; 4h) – brak powierzchni tarcia (A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = 0)</tspan>' });
 }
 
+/* widok raportu: kierunek patrzenia, z którego widać najwięcej różnych stref, a najmniejsza z nich jest możliwie duża
+   (przy równych – bliżej widoku domyślnego). build(V) – scena dla widoku V; az0, el0 – widok domyślny */
+function bestView(build, az0, el0) {
+  let best = null;
+  [22, 30, 38, 46, 55].forEach(el => {
+    for (let da = -90; da <= 90; da += 15) {
+      let part; try { part = build(mkView(az0 + da, el)); } catch (e) { part = null; }
+      if (!part) continue;
+      const V = part.sc.V, A = {};
+      part.sc.zl.forEach(z => { A[z.k] = (A[z.k] || 0) + Math.abs(area2(z.P.map(V.pr))); });
+      const ks = Object.keys(A), tot = ks.reduce((t, k) => t + A[k], 0);
+      if (!ks.length || tot <= 0) continue;
+      const vis = ks.filter(k => A[k] > 0.004 * tot), mn = vis.length ? Math.min(...vis.map(k => A[k])) / tot : 0;
+      const sc = vis.length * 10 + Math.min(mn / 0.04, 1) * 4 - Math.abs(da) * 0.012 - Math.abs(el - el0) * 0.03;
+      if (!best || sc > best.s + 1e-9) best = { s: sc, da, el };
+    }
+  });
+  return best || { da: 0, el: el0 };
+}
+
 const BLD = ['walls', 'flat', 'mono', 'duo', 'hip'];
 /* wspólne wejście: c – pozycja, r – wyniki, D – kierunek (budynki), sel – wybrana strefa,
-   view – {da: obrót względem widoku domyślnego [°], el: wysokość [°], z: powiększenie, px, py: przesunięcie} */
+   view – {da: obrót względem widoku domyślnego [°], el: wysokość [°], z: powiększenie, px, py: przesunięcie,
+           ts: skala napisów (≥ 1), auto: kierunek dobrany tak, by widać było wszystkie strefy, hid: strefy niewidoczne linią przerywaną} */
 function wind3d(c, r, D, sel, view) {
   if (!c || !r) return '';
   const isB = BLD.includes(c.type);
   if (isB && !D) return '';
   view = view || {};
   try {
-    const az = (isB && D.th === '180' ? AZ0 + 180 : AZ0) + (isNum(view.da) ? view.da : 0);
-    const el = Math.min(Math.max(isNum(view.el) ? view.el : EL0, EL_MIN), EL_MAX);
-    const V = mkView(az, el);
-    const part = isB ? bld(c, r, D, sel, V) : c.type === 'canopy1' || c.type === 'canopy2' ? canopy(c, r, sel, V) : c.type === 'fwall' ? fwall(c, r, sel, V)
-      : c.type === 'sign' ? sign(c, r, V) : c.type === 'force' ? force(c, r, V) : c.type === 'fric' ? fric(c, r, V) : null;
+    const az0 = isB && D.th === '180' ? AZ0 + 180 : AZ0;
+    const build = V => (isB ? bld(c, r, D, sel, V) : c.type === 'canopy1' || c.type === 'canopy2' ? canopy(c, r, sel, V) : c.type === 'fwall' ? fwall(c, r, sel, V)
+      : c.type === 'sign' ? sign(c, r, V) : c.type === 'force' ? force(c, r, V) : c.type === 'fric' ? fric(c, r, V) : null);
+    let da = isNum(view.da) ? view.da : 0, el = isNum(view.el) ? view.el : EL0;
+    if (view.auto) ({ da, el } = bestView(build, az0, EL0));
+    const part = build(mkView(az0 + da, Math.min(Math.max(el, EL_MIN), EL_MAX)));
     return part ? render(part, part.o, view) : '';
   } catch (e) { if (root.console) console.error(e); }
   return '';
@@ -7234,7 +7560,7 @@ SVG.wind3d.AZ0 = AZ0;
 SVG.wind3d.EL_MIN = EL_MIN;
 SVG.wind3d.EL_MAX = EL_MAX;
 /* silnik widoków 3D (także śnieg) */
-SVG.v3d = { mkView, scene, render, clip, dedupe, cen, newell, mk, AZ0, EL0, EL_MIN, EL_MAX, ZMIN, ZMAX, LIGHT };
+SVG.v3d = { mkView, scene, render, clip, dedupe, cen, newell, mk, bestView, AZ0, EL0, EL_MIN, EL_MAX, ZMIN, ZMAX, TSMAX, LIGHT };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -7317,7 +7643,7 @@ function snowBody(sc, L, prof, segs, mumax, T, K, o) {
       if (ta < 1e-6 && tb < 1e-6) continue;
       const fill = snowFill((mAt(ya) + mAt(yb)) / 2 / mumax), inner = [L / 2, (ya + yb) / 2, (za + zb) / 2 + (ta + tb) / 4];
       const so = { inner, fill, ecls: 'w3se' };
-      sc.face([[0, ya, za + ta], [L, ya, za + ta], [L, yb, zb + tb], [0, yb, zb + tb]], [], { inner: [L / 2, (ya + yb) / 2, -1e3], fill, ecls: 'w3se' });
+      sc.face([[0, ya, za + ta], [L, ya, za + ta], [L, yb, zb + tb], [0, yb, zb + tb]], [], { inner: [L / 2, (ya + yb) / 2, -1e3], fill, ecls: 'w3se', zk: gi });
       [0, L].forEach(X => sc.face([[X, ya, za], [X, yb, zb], [X, yb, zb + tb], [X, ya, za + ta]], [], so));
     }
     /* uskoki warstwy na końcach segmentu (względem sąsiada) */
@@ -7344,11 +7670,11 @@ function snowBody(sc, L, prof, segs, mumax, T, K, o) {
   const sel = ord.filter((l, i) => ord.findIndex(q => Math.abs(q.m - l.m) < 0.005) === i);
   /* rozmieszczenie opisów na rysunku: kolejne nachodzące na wcześniejsze przesuwane w górę (z linią odniesienia) */
   sc.items.push({ g: 9, d: -1e12, pts: sel.map(l => [Xl, l.Y, l.z]), tx: true, draw: T => {
-    const placed = [];
+    const placed = [], ts = sc.ts || 1;
     let out = '';
     sel.forEach(l => {
       const p = [Xl, l.Y, l.z], s0 = T(p), s1 = T([Xl, l.Y + 1, l.z]), ddx = s1[0] - s0[0];
-      const t1 = 'μ = ' + F(l.m, 2), t2 = F(l.m * K, 3) + ' kN/m²', w = Math.max(t1.length * 8.2, t2.length * 7.4) + 6, hh = 32;
+      const t1 = 'μ = ' + F(l.m, 2), t2 = F(l.m * K, 3) + ' kN/m²', w = (Math.max(t1.length * 8.2, t2.length * 7.4) + 6) * ts, hh = 32 * ts;
       let an = 'middle', dx = 0;
       if (l.side && Math.abs(ddx) > 0.5) { const right = (ddx > 0) === (l.side > 0); an = right ? 'start' : 'end'; dx = right ? 5 : -5; }
       const x = s0[0] + dx, xl = an === 'start' ? x : an === 'end' ? x - w : x - w / 2;
@@ -7359,8 +7685,8 @@ function snowBody(sc, L, prof, segs, mumax, T, K, o) {
         y = hit.y0 - 2;
       }
       placed.push({ x0: xl, x1: xl + w, y0: y - hh, y1: y });
-      if (s0[1] - 8 - y > 4) out += `<line x1="${fx(s0[0])}" y1="${fx(s0[1] - 2)}" x2="${fx(x)}" y2="${fx(y + 2)}" class="s3ld"/>`;
-      out += `<text x="${fx(x)}" y="${fx(y - 16)}" text-anchor="${an}" class="zl s3l">${t1}</text><text x="${fx(x)}" y="${fx(y - 1)}" text-anchor="${an}" class="zv s3v">${t2}</text>`;
+      if (s0[1] - 8 - y > 4) out += `<line x1="${fx(s0[0])}" y1="${fx(s0[1] - 2)}" x2="${fx(x)}" y2="${fx(y + 2)}" class="s3ld"/><circle cx="${fx(s0[0])}" cy="${fx(s0[1] - 2)}" r="${fx(2.2 * ts)}" class="w3ldd"/>`;
+      out += `<text x="${fx(x)}" y="${fx(y - 16 * ts)}" text-anchor="${an}" class="zl s3l">${t1}</text><text x="${fx(x)}" y="${fx(y - 1)}" text-anchor="${an}" class="zv s3v">${t2}</text>`;
     });
     return out;
   } });
@@ -7510,11 +7836,11 @@ function snow3d(c, r, view, o) {
   if (!c || !r) return '';
   view = view || {}; o = o || {};
   try {
-    const az = AZ0 + (isNum(view.da) ? view.da : 0);
-    const el = Math.min(Math.max(isNum(view.el) ? view.el : V3.EL0, V3.EL_MIN), V3.EL_MAX);
-    const V = V3.mkView(az, el), K = isNum(o.k) ? o.k : 1;
-    const sh = (r.diag && r.diag.shape) || c.type;
-    const part = sh === 'over' ? overhang(c, r, V, K) : sh === 'guard' ? guard(c, r, V, K) : roofCase(c, r, V, o.ci, K);
+    const K = isNum(o.k) ? o.k : 1, sh = (r.diag && r.diag.shape) || c.type;
+    const build = V => (sh === 'over' ? overhang(c, r, V, K) : sh === 'guard' ? guard(c, r, V, K) : roofCase(c, r, V, o.ci, K));
+    let da = isNum(view.da) ? view.da : 0, el = isNum(view.el) ? view.el : V3.EL0;
+    if (view.auto) ({ da, el } = V3.bestView(build, AZ0, V3.EL0));
+    const part = build(V3.mkView(AZ0 + da, Math.min(Math.max(el, V3.EL_MIN), V3.EL_MAX)));
     return part ? V3.render(part, part.o, view) : '';
   } catch (e) { if (root.console) console.error(e); }
   return '';
@@ -7703,7 +8029,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const fin = x => isNum(x) ? String(+x.toFixed(6)).replace('.', ',') : '';
 const pnum = s => { if (s == null) return NaN; s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); if (s === '' || s === '-') return NaN; const v = Number(s); return isFinite(v) ? v : NaN; };
 const today = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
-const APP_VER = '1.4.2';
+const APP_VER = '1.5.0';
 const LS_KEY = 'obciazeniaEC.v1', LS_THEME = 'obciazeniaEC.theme', LS_SCROLL = 'obciazeniaEC.scroll';
 /* przewijanie: 'split' – kolumny danych i wyników osobno (domyślnie), 'page' – cała strona razem (ustawienie widoku tej przeglądarki) */
 let SCROLL = 'split';
@@ -8305,7 +8631,7 @@ function subActive(col, sub) {
 }
 function subBox(col, c, res) {
   const dr = isDraft(col, c);
-  return box(`<span class="chip ${CHIP[col]}">${dr ? SYM[col] : symOf(col, c.id)}</span> ${esc(c.name)}${dr ? ' <span class="prevtag">podgląd – jeszcze nie w projekcie</span>' : ''}`, res(c));
+  return box(`<span class="chip ${CHIP[col]}">${dr ? SYM[col] : symOf(col, c.id)}</span> ${esc(c.name)}${dr ? ' <span class="prevtag">podgląd – jeszcze nie w projekcie</span>' : ''}`, res(c), noteBtn(col, c.id));
 }
 function subLeft(col, sub, form) {
   const list = S[col].filter(c => c.type === sub), T = typesOf(col);
@@ -8565,7 +8891,7 @@ function layerEditor(p, L) {
   return h;
 }
 function permTab() {
-  const left = addBar('perm', { layers: 'Układ warstw (przegroda)', line: 'Element liniowy (belka, ściana)' }, `<button type="button" class="btn sm pri" data-act="permGen" title="Typowe stropy, dachy, stropodachy, ściany – z przykładowymi warstwami">⚙ Generator przegród…</button>`) + S.perm.map((p, i) => itemBox('perm', p, i, permForm(p))).join('') + (S.perm.length ? '' : '<div class="msg info">Brak pozycji – dodaj układ warstw stropu, dachu lub ściany albo wybierz typową przegrodę w generatorze.</div>');
+  const left = addBar('perm', { layers: 'Układ warstw (przegroda)', line: 'Element liniowy (belka, ściana)' }, `<button type="button" class="btn sm pri" data-act="permGen" title="Typowe stropy, dachy, stropodachy, ściany – z przykładowymi warstwami">⚙ Generator przegród…</button><button type="button" class="btn sm" data-act="matCat" title="Pełny katalog materiałów: ciężary objętościowe i powierzchniowe, zakresy, źródła, kąty zsypu – z wyszukiwaniem">Katalog materiałów…</button>`) + S.perm.map((p, i) => itemBox('perm', p, i, permForm(p))).join('') + (S.perm.length ? '' : '<div class="msg info">Brak pozycji – dodaj układ warstw stropu, dachu lub ściany albo wybierz typową przegrodę w generatorze.</div>');
   return listLayout('perm', phead('Obciążenia stałe G', 'PN-EN 1991-1-1 · rozdz. 5 · zał. A', 'Każdy układ to przegroda złożona z warstw. Wybierz materiał – ciężar objętościowy podstawia się z bazy (możesz go zmienić), wpisz grubość. Dla elementów w rozstawie (krokwie, legary) użyj trybu γ·b·h/a. Elementy liniowe (belki, ściany na stropie) liczone są w kN/m.'), left, permSide());
 }
 
@@ -8620,7 +8946,8 @@ function catList(rq) { const m = String(rq).match(/[\d,]+/g); return (m || []).m
 function resImp(it) {
   const r = R.imp[it.id];
   if (!r) return '';
-  let h = '<div class="kvs">';
+  const sch = SVG.imp(it, r);
+  let h = sch ? `<div class="diag imp">${sch}</div><div class="kvs">` : '<div class="kvs">';
   if (it.kind === 'fork') h += kv('Q<sub>k</sub> (oś)', r.Qk, 'kN', '', 1) + kv('Q<sub>k,dyn</sub> = φ·Q<sub>k</sub>', r.Qdyn, 'kN', 'hl', 1) + kv('Q<sub>d</sub>', r.Qd, 'kN', 'd', 1);
   else {
     h += kv('q<sub>k</sub> – charakterystyczne', r.qk, r.unit, 'hl', 3) + kv('q<sub>d</sub> = γ<sub>Q</sub>·q<sub>k</sub>', r.qd, r.unit, 'd', 3);
@@ -8687,7 +9014,10 @@ const snowView = () => (S.ui.sv === '3d' || S.ui.sv === '2d' ? S.ui.sv : 'both')
 const s3Case = (c, r) => { const i = (S.ui.s3c || {})[c.id]; return isNum(i) && r && r.cases && i < r.cases.length ? i : 0; };
 const s3Opt = (c, r) => ({ k: R.snowSite.k, ci: s3Case(c, r) });
 function snowDiag(c, r, rep) {
-  const d3 = SVG.snow3d(c, r, rep ? w3Rep('snow') : w3View('snow'), s3Opt(c, r)), d2 = `<div class="diag">${SVG.snow(r.diag, r.cases)}</div>`;
+  const d2 = `<div class="diag">${SVG.snow(r.diag, r.cases)}</div>`;
+  /* notka obliczeniowa (rep = 'all') – widok 3D każdego przypadku rozkładu */
+  if (rep === 'all' && r.cases && r.cases.length > 1) return r.cases.map((q, i) => { const d = SVG.snow3d(c, r, w3Rep('snow'), { k: R.snowSite.k, ci: i }); return d ? `<div class="wdiag rep w3">${d}</div>` : ''; }).join('') + d2;
+  const d3 = SVG.snow3d(c, r, rep ? w3Rep('snow') : w3V('snow'), s3Opt(c, r));
   if (rep) return (d3 ? `<div class="wdiag rep w3">${d3}</div>` : '') + d2;
   if (!d3) return d2;
   const v = snowView(), ci = s3Case(c, r);
@@ -8709,7 +9039,7 @@ function resSnow(c, rep) {
 }
 function snowSide() {
   const sub = subOf('snow');
-  if (sub === 'site') return box('<span class="chip S">s<sub>k</sub></span> Obciążenie śniegiem gruntu', snowSiteRes());
+  if (sub === 'site') return box('<span class="chip S">s<sub>k</sub></span> Obciążenie śniegiem gruntu', snowSiteRes(), noteBtn('snow', 'site'));
   return subBox('snow', subActive('snow', sub), resSnow);
 }
 function snowTab() {
@@ -8860,8 +9190,13 @@ function windProfile(D) {
 /* stan widoku 3D: wiatr – S.ui.w3, śnieg – S.ui.s3 {da, el, z, px, py} */
 const W3K = col => (col === 'snow' ? 's3' : 'w3');
 function w3View(col) { const v = S.ui[W3K(col)] || {}; return { da: isNum(v.da) ? v.da : 0, el: isNum(v.el) ? v.el : SVG.v3d.EL0, z: isNum(v.z) ? v.z : 1, px: isNum(v.px) ? v.px : 0, py: isNum(v.py) ? v.py : 0 }; }
-/* do raportu – bieżący obrót, bez powiększenia i przesunięcia */
-function w3Rep(col) { const v = w3View(col); return { da: v.da, el: v.el }; }
+/* skala napisów widoku 3D (≥ 1) – tak, by wartości były czytelne przy bieżącej szerokości rysunku na ekranie
+   (mierzona w main.js: w3Fit); W3TS – ostatnia zmierzona, do pierwszego rysowania panelu */
+const W3TS = { wind: 1, snow: 1 };
+function w3TsOf(el) { const w = el && el.clientWidth ? el.clientWidth - 14 : 0; return w > 60 ? Math.min(Math.max(640 / w, 1), SVG.v3d.TSMAX) : null; }
+const w3V = (col, ts) => Object.assign(w3View(col), { ts: ts || W3TS[col] || 1 });
+/* do raportu – kierunek widoku dobrany tak, by widać było wszystkie strefy; strefy po niewidocznej stronie – linią przerywaną z odnośnikiem */
+function w3Rep() { return { auto: true, hid: true, fit: true }; }
 function w3Bar(c, col) {
   col = col || 'wind';
   const b = (k, t, tt) => `<button type="button" class="btn sm" data-w3="${k}" data-wid="${c.id}" data-w3c="${col}" title="${tt}">${t}</button>`;
@@ -8871,7 +9206,7 @@ function w3Bar(c, col) {
 function windInteractive(c, r, big) {
   const D = windDir(c, r);
   const sel = windSelKey(c, r, D);
-  const dg = windDiagram(c, r, D, sel), d3 = SVG.wind3d(c, r, D, sel, w3View('wind'));
+  const dg = windDiagram(c, r, D, sel), d3 = SVG.wind3d(c, r, D, sel, w3V('wind'));
   if (!dg && !d3) return '';
   const v = dg ? (d3 ? windView() : 'plan') : '3d';
   const zones = windRowsOf(r, D).length > 0;
@@ -8921,7 +9256,7 @@ function resWind(c, rep) {
 }
 function windSide() {
   const sub = subOf('wind');
-  if (sub === 'site') return box('<span class="chip W">q<sub>b</sub></span> Bazowe i szczytowe ciśnienie prędkości', windSiteRes());
+  if (sub === 'site') return box('<span class="chip W">q<sub>b</sub></span> Bazowe i szczytowe ciśnienie prędkości', windSiteRes(), noteBtn('wind', 'site'));
   return subBox('wind', subActive('wind', sub), resWind);
 }
 function windTab() {
@@ -9070,12 +9405,24 @@ function matTab() {
   h += `<div id="matlist">${matList()}</div>`;
   return h;
 }
-function matList() {
-  const q = GEO.norm(MAT_Q);
-  const L = MATDB.MATS.filter(m => m.grp !== 'usr' && (!MAT_G || m.grp === MAT_G) && (!q || GEO.norm(m.n + ' ' + m.note + ' ' + m.k).includes(q)));
+function matList(q0, g0, usr) {
+  const q = GEO.norm(q0 == null ? MAT_Q : q0), G = g0 == null ? MAT_G : g0;
+  const base = MATDB.MATS.filter(m => m.grp !== 'usr');
+  const all = usr ? base.concat(Object.values(umatMap())) : base;
+  const L = all.filter(m => (!G || m.grp === G) && (!q || GEO.norm(m.n + ' ' + m.note + ' ' + m.k).includes(q)));
   let cur = '';
   const rows = L.map(m => { let r = ''; if (m.grp !== cur) { cur = m.grp; r += `<tr class="g"><td colspan="6">${esc(MATDB.MAT_GROUPS[m.grp])}</td></tr>`; } return r + `<tr><td>${esc(m.n)}</td><td class="num">${F(m.g, m.g < 1 ? 3 : 2)}</td><td>${m.u === 'a' ? 'kN/m²' : 'kN/m³'}</td><td class="num">${esc(m.r || '')}</td><td>${MATDB.SRC_TXT[m.src] || ''}${m.note ? ' – ' + esc(m.note) : ''}</td><td class="num">${m.phi ? m.phi + '°' : ''}</td></tr>`; }).join('');
   return `<div class="tw"><table class="mtab"><thead><tr><th>Materiał</th><th style="text-align:right">γ / g</th><th>Jedn.</th><th style="text-align:right">Zakres</th><th>Źródło / uwagi</th><th style="text-align:right">φ zsypu</th></tr></thead><tbody>${rows || '<tr><td colspan="6">brak wyników</td></tr>'}</tbody></table></div><div class="note">Pozycji: ${L.length}</div>`;
+}
+/* okno z pełnym katalogiem materiałów (przycisk w zakładce Stałe) */
+let MC_Q = '', MC_G = '';
+function matCatalog() {
+  const n = MATDB.MATS.filter(m => m.grp !== 'usr').length, nA = MATDB.MATS.filter(m => m.src === 'A').length;
+  const grp = Object.entries(MATDB.MAT_GROUPS).filter(([k]) => k !== 'usr' || S.umat.length);
+  const intro = `<p class="mcint">${n} pozycji${S.umat.length ? ' + ' + S.umat.length + ' własnych (z projektu)' : ''} w ${grp.length} grupach; ${nA} wartości z PN-EN 1991-1-1 zał. A (tabl. A.1–A.12), pozostałe orientacyjne – przy projektowaniu przyjmij dane z dokumentacji wyrobu. γ [kN/m³] – ciężar objętościowy (warstwa: g = γ·t), g [kN/m²] – ciężar powierzchniowy wyrobu. φ – kąt naturalnego zsypu materiałów składowanych. Materiały własne dodasz w zakładce „Baza materiałów”.</p>`;
+  const bar = `<div class="addbar"><input class="txt" id="mcq" placeholder="szukaj: np. silikat, wełna, dachówka…" value="${esc(MC_Q)}" style="max-width:320px"><select id="mcg" style="max-width:300px"><option value="">wszystkie grupy</option>${grp.map(([k, v]) => `<option value="${k}"${k === MC_G ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
+  modal(`<div class="nmodal"><div class="mhead"><h3>Katalog materiałów – ciężary objętościowe i powierzchniowe</h3><div class="mbtns"><button type="button" class="btn" data-act="mclose">Zamknij</button></div></div><div class="nbody mcat">${intro}${bar}<div id="mclist">${matList(MC_Q, MC_G, true)}</div></div></div>`, 'wide note');
+  const i = $('#mcq'); if (i) i.focus();
 }
 
 /* ---------- rejestr zakładek ---------- */
@@ -9232,16 +9579,16 @@ const ODT = (function () {
 
     const NS = 'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" office:version="1.2"';
     const ps = (n, o) => `<style:style style:name="${n}" style:family="paragraph"><style:paragraph-properties fo:margin-top="${o.mt || '0cm'}" fo:margin-bottom="${o.mb || '0.1cm'}"${o.ml ? ` fo:margin-left="${o.ml}" fo:text-indent="${o.ti || '0cm'}"` : ''}${o.al ? ` fo:text-align="${o.al}"` : ''}${o.bg ? ` fo:background-color="${o.bg}" fo:padding="0.08cm" fo:border-left="1.5pt solid ${o.bd || o.c || '#a35d00'}"` : ''}${o.keep ? ' fo:keep-with-next="always"' : ''}${o.tabs ? `><style:tab-stops>${o.tabs.map(p => `<style:tab-stop style:position="${p}"/>`).join('')}</style:tab-stops></style:paragraph-properties>` : '/>'}<style:text-properties fo:font-size="${o.fs || '10pt'}"${o.b ? ' fo:font-weight="bold"' : ''}${o.c ? ` fo:color="${o.c}"` : ''}${o.it ? ' fo:font-style="italic"' : ''}${o.mono ? ' style:font-name="Consolas" fo:font-family="Consolas, monospace"' : ''}/></style:style>`;
-    const styles = `<?xml version="1.0" encoding="UTF-8"?><office:document-styles ${NS}><office:styles><style:default-style style:family="paragraph"><style:text-properties style:font-name="Calibri" fo:font-family="Calibri, Arial, sans-serif" fo:font-size="10pt" fo:language="pl" fo:country="PL"/></style:default-style></office:styles><office:automatic-styles><style:page-layout style:name="PL"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" fo:margin-top="1.8cm" fo:margin-bottom="1.8cm" fo:margin-left="2cm" fo:margin-right="1.8cm"/></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name="Standard" style:page-layout-name="PL"/></office:master-styles></office:document-styles>`;
+    const styles = `<?xml version="1.0" encoding="UTF-8"?><office:document-styles ${NS}><office:styles><style:default-style style:family="paragraph"><style:text-properties style:font-name="Arial" fo:font-family="Arial, Liberation Sans, sans-serif" fo:font-size="10pt" fo:language="pl" fo:country="PL"/></style:default-style></office:styles><office:automatic-styles><style:page-layout style:name="PL"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" fo:margin-top="1.8cm" fo:margin-bottom="1.8cm" fo:margin-left="2cm" fo:margin-right="1.8cm"/></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name="Standard" style:page-layout-name="PL"/></office:master-styles></office:document-styles>`;
     const content = `<?xml version="1.0" encoding="UTF-8"?><office:document-content ${NS}><office:automatic-styles>` +
-      ps('Title', { fs: '16pt', b: true, mb: '0.3cm' }) + ps('H1', { fs: '13pt', b: true, mt: '0.45cm', mb: '0.15cm', c: '#0f3f86', keep: true }) + ps('H2', { fs: '11pt', b: true, mt: '0.3cm', mb: '0.1cm', keep: true }) + ps('H3', { fs: '10pt', b: true, mt: '0.2cm', keep: true }) + ps('H4', { fs: '10pt', b: true, it: true, mt: '0.15cm', keep: true }) +
+      ps('Title', { fs: '16pt', b: true, mb: '0.3cm' }) + ps('H1', { fs: '12pt', b: true, mt: '0.45cm', mb: '0.15cm', keep: true }) + ps('H2', { fs: '11pt', b: true, mt: '0.3cm', mb: '0.1cm', keep: true }) + ps('H3', { fs: '10pt', b: true, mt: '0.2cm', keep: true }) + ps('H4', { fs: '10pt', b: true, it: true, mt: '0.15cm', keep: true }) +
       ps('Body', {}) + ps('Kv', { mt: '0.05cm', mb: '0.12cm' }) + ps('Eq', { ml: '0.9cm', ti: '-0.5cm', tabs: ['0cm'], fs: '9.5pt', mb: '0.06cm' }) + ps('Li', { ml: '0.9cm', ti: '-0.5cm', tabs: ['0cm'] }) +
-      ps('Note', { fs: '9pt', it: true, c: '#4a5466' }) + ps('Sub', { b: true, c: '#0f3f86', mt: '0.15cm', keep: true }) + ps('Cap', { fs: '9pt', c: '#4a5466', al: 'center', mb: '0.2cm' }) + ps('Fig', { mt: '0.15cm', mb: '0.05cm', al: 'center', keep: true }) +
-      ps('Warn', { fs: '9.5pt', bg: '#fdf1dc', bd: '#a35d00' }) + ps('Err', { fs: '9.5pt', bg: '#fde8e8', bd: '#c0262d' }) + ps('Okp', { fs: '9.5pt', bg: '#e6f4ea', bd: '#1d7f3c' }) +
+      ps('Note', { fs: '9pt' }) + ps('Sub', { b: true, mt: '0.15cm', keep: true }) + ps('Cap', { fs: '9pt', it: true, al: 'center', mb: '0.2cm' }) + ps('Fig', { mt: '0.15cm', mb: '0.05cm', al: 'center', keep: true }) +
+      ps('Warn', { fs: '9.5pt', it: true }) + ps('Err', { fs: '9.5pt', it: true }) + ps('Okp', { fs: '9.5pt', it: true }) +
       ps('Td', { fs: '9pt', mb: '0cm' }) + ps('TdR', { fs: '9pt', mb: '0cm', al: 'end' }) + ps('Th', { fs: '9pt', b: true, mb: '0cm' }) +
-      `<style:style style:name="Tsub" style:family="text"><style:text-properties style:text-position="sub 58%"/></style:style><style:style style:name="Tsup" style:family="text"><style:text-properties style:text-position="super 58%"/></style:style><style:style style:name="Tb" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style><style:style style:name="Ti" style:family="text"><style:text-properties fo:font-style="italic"/></style:style><style:style style:name="Tu" style:family="text"><style:text-properties style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"/></style:style><style:style style:name="Tref" style:family="text"><style:text-properties fo:font-size="8.5pt" fo:color="#5b6576"/></style:style>` +
-      `<style:style style:name="Tok" style:family="text"><style:text-properties fo:color="#1d7f3c" fo:font-weight="bold"/></style:style><style:style style:name="Tfail" style:family="text"><style:text-properties fo:color="#c0262d" fo:font-weight="bold"/></style:style><style:style style:name="Twarn" style:family="text"><style:text-properties fo:color="#a35d00" fo:font-weight="bold"/></style:style>` +
-      `<style:style style:name="Tab" style:family="table"><style:table-properties style:width="17cm" style:rel-width="100%" table:align="margins" fo:margin-top="0.12cm" fo:margin-bottom="0.15cm"/></style:style><style:style style:name="Cell" style:family="table-cell"><style:table-cell-properties fo:padding="0.05cm" fo:border="0.5pt solid #9aa3b0"/></style:style><style:style style:name="CellH" style:family="table-cell"><style:table-cell-properties fo:padding="0.05cm" fo:border="0.5pt solid #9aa3b0" fo:background-color="#eef2f7"/></style:style>` +
+      `<style:style style:name="Tsub" style:family="text"><style:text-properties style:text-position="sub 58%"/></style:style><style:style style:name="Tsup" style:family="text"><style:text-properties style:text-position="super 58%"/></style:style><style:style style:name="Tb" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style><style:style style:name="Ti" style:family="text"><style:text-properties fo:font-style="italic"/></style:style><style:style style:name="Tu" style:family="text"><style:text-properties style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"/></style:style><style:style style:name="Tref" style:family="text"><style:text-properties fo:font-size="8.5pt" fo:font-style="italic"/></style:style>` +
+      `<style:style style:name="Tok" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style><style:style style:name="Tfail" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style><style:style style:name="Twarn" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style>` +
+      `<style:style style:name="Tab" style:family="table"><style:table-properties style:width="17cm" style:rel-width="100%" table:align="margins" fo:margin-top="0.12cm" fo:margin-bottom="0.15cm"/></style:style><style:style style:name="Cell" style:family="table-cell"><style:table-cell-properties fo:padding="0.05cm" fo:border="0.5pt solid #000000"/></style:style><style:style style:name="CellH" style:family="table-cell"><style:table-cell-properties fo:padding="0.05cm" fo:border="0.5pt solid #000000"/></style:style>` +
       colStyles + `</office:automatic-styles><office:body><office:text>${body}</office:text></office:body></office:document-content>`;
     const manifest = `<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text" manifest:version="1.2"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>${pics.map(p => `<manifest:file-entry manifest:full-path="${p.name}" manifest:media-type="image/png"/>`).join('')}</manifest:manifest>`;
     const enc = new TextEncoder();
@@ -9276,7 +9623,7 @@ const ODT = (function () {
    ObciążeniaEC – raport obliczeń (pełny, zestawienie, własny; druk / PDF, HTML, .odt, CSV)
    ===================================================================== */
 'use strict';
-const REP_EXTRA = `.rep .kvs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.rep .kv{border:1px solid #d9dde3;border-radius:3px;padding:3px 8px;background:#f7f8fa}.rep .kv.hl{border-color:#1d5bb8;background:#e8f0fc}.rep .kv .k{display:block;font-size:8pt;color:#5b6576}.rep .kv .v{font-weight:600;font-family:Consolas,"DejaVu Sans Mono",monospace}.rep .kv .v small{font-weight:400;color:#5b6576;margin-left:3px}.rep .msg{padding:3px 7px;margin:4px 0;font-size:9.5pt;border-left:3px solid #a35d00;background:#fdf1dc}.rep .msg.info{border-color:#5b6576;background:#eef0f3}.rep .msg.ok{border-color:#1d7f3c;background:#e6f4ea}.rep .msg.err{border-color:#c0262d;background:#fde8e8}.rep .note{color:#4a5466;font-size:9pt;margin:4px 0}.rep .lsub{font-weight:650;margin:8px 0 3px;color:#0f3f86}.rep ol.steps{margin:4px 0 8px;padding-left:20px;font-size:9.5pt}.rep ol.steps li{margin-bottom:2px;break-inside:avoid}.rep ol.steps .f{display:block}.rep ol.steps .rf{display:block;color:#5b6576;font-size:8.5pt}.rep .chip{display:inline-block;min-width:22px;padding:0 4px;border-radius:2px;color:#fff;font:600 8.5pt Consolas,monospace;text-align:center}.rep .chip.G{background:#5b6576}.rep .chip.Q{background:#1d5bb8}.rep .chip.S{background:#0f7c8c}.rep .chip.W{background:#6a46b5}.rep .chip.T{background:#b4561b}.rep .chip.X{background:#1b2230}.rep table.t td.p{color:#c0262d}.rep table.t td.s{color:#1d5bb8}.rep .diag{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.rep .diag figure{margin:0;flex:1 1 230px;max-width:360px;border:1px solid #d9dde3;padding:4px}.rep .diag figcaption{font-size:8pt;color:#5b6576}.rep .map svg{max-height:380px}.rep svg .zf{stroke:rgba(23,33,43,.35);stroke-width:var(--sw);fill-opacity:.9}.rep svg .wj{fill:none;stroke:#1b2230;stroke-opacity:.35;stroke-width:calc(var(--sw)*.9)}.rep svg .ct circle{fill:#1b2230}.rep svg .ct text{fill:#1b2230;paint-order:stroke;stroke:#fff;stroke-width:calc(var(--sw)*2.6)}.rep svg .mk-c{fill:#c0262d;stroke:#fff;stroke-width:calc(var(--sw)*1.8)}.rep svg .mk-h{fill:#c0262d;fill-opacity:.16;stroke:#c0262d;stroke-width:var(--sw)}.rep .zS1{fill:#F2EDC9}.rep .zS1_2{fill:#DCE5C9}.rep .zS2{fill:#BFDCCF}.rep .zS2_3{fill:#9CCCC8}.rep .zS3{fill:#72B5C0}.rep .zS3_4{fill:#5F9FB1}.rep .zS4{fill:#4E86A2}.rep .zS3_5{fill:#71909B}.rep .zS5{fill:#4B5F70}.rep .lywrap{max-width:600px;margin:4px 0 8px}.rep svg.lysvg text{font:12px Arial,sans-serif;fill:#1b2230}.rep svg .lyb{stroke:#8a94a6;stroke-width:1}.rep svg .lyl{fill:none;stroke:#7a8494;stroke-width:.9}.rep svg.lysvg .lyn{font-weight:600}.rep svg.lysvg .lyv{font-size:11px;fill:#4a5466}.rep svg.lysvg .lygv{font-weight:700;fill:#1b2230}.rep svg.lysvg .lyt{font:11px Consolas,monospace;fill:#7a8494}.rep svg.lysvg .lytot{font-weight:700}.rep svg .lyhit{fill:transparent}.rep .lyfig{margin:0}.rep .lyfig figcaption{font-size:8pt;color:#5b6576}.rep .wdiag{margin:4px 0 8px;max-width:640px}.rep svg.wsvg text{font:12px Arial,sans-serif;fill:#1b2230}.rep svg.wsvg .t2{fill:#5b6576}.rep svg.wsvg .sec{font-weight:700;fill:#0f3f86}.rep svg.wsvg .zl{font-weight:700;font-size:14px;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep svg.wsvg .zv{font:600 11.5px Consolas,monospace;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep svg .dim line,.rep svg .dim path{stroke:#7a8494;stroke-width:.9;fill:none}.rep svg.wsvg .dim text{font-size:11px;fill:#4a5466}.rep svg .bldp{fill:#eef0f3;stroke:#8a94a6}.rep svg .ridge{stroke:#4a5466;stroke-dasharray:7 4;fill:none}.rep svg .wzs{fill:#1d5bb8}.rep svg .wzp{fill:#c0262d}.rep svg .wz0{fill:#eef0f3}.rep svg .wzg rect,.rep svg .wzg path{stroke:#8a94a6;stroke-width:1}.rep svg .wzb{fill:none}.rep svg.wsvg .elab{font-size:10.5px;font-style:italic;fill:#4a5466;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep .wdiag.w3{max-width:560px}.rep svg .w3f{fill:#eef0f3;stroke:none}.rep svg .w3e{fill:none;stroke:#8a94a6;stroke-width:1.1}.rep svg .w3g{fill:#7a8494;fill-opacity:.07;stroke:#7a8494;stroke-opacity:.4;stroke-dasharray:4 3}.rep svg .w3a{stroke:#1d5bb8;stroke-width:2.2}.rep svg .w3ah{fill:#1d5bb8}.rep svg .w3f2{stroke:#c0262d;stroke-width:2.6}.rep svg .w3f2h{fill:#c0262d}.rep svg .w3t{stroke:#0f3f86;stroke-width:1.6}.rep svg .w3th{fill:#0f3f86}.rep svg .w3post{stroke:#4a5466;stroke-width:3}.rep svg .w3ax{stroke:#4a5466;stroke-dasharray:6 4}.rep svg .w3fr{fill:#1d5bb8;fill-opacity:.28;stroke:#1d5bb8}.rep svg.wsvg .wlab{font-size:11px;fill:#4a5466}.rep svg.wsvg .dim text{font-size:11px;fill:#4a5466}.rep .zF08{fill:#E3EFD3}.rep .zF10{fill:#B9DBE3}.rep .zF12{fill:#86B7D9}.rep .zF14{fill:#5C8CC7}.rep svg .fzb{fill:none;stroke:#4a5466;stroke-dasharray:6 3}.rep svg .isf.tx{fill:#c0262d}.rep svg .isf.tn{fill:#1d5bb8}.rep svg .isl{fill:none;stroke:#4a5466;stroke-opacity:.55}.rep svg .isv text{font:600 10px Consolas,monospace;fill:#1b2230;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep .zW1{fill:#EFEEDA}.rep .zW1_2{fill:#D5DCBF}.rep .zW2{fill:#A8CEE0}.rep .zW3{fill:#C9AB7B}`;
+const REP_EXTRA = `.rep .kvs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.rep .kv{border:1px solid #d9dde3;border-radius:3px;padding:3px 8px;background:#f7f8fa}.rep .kv.hl{border-color:#1d5bb8;background:#e8f0fc}.rep .kv .k{display:block;font-size:8pt;color:#5b6576}.rep .kv .v{font-weight:600;font-family:Consolas,"DejaVu Sans Mono",monospace}.rep .kv .v small{font-weight:400;color:#5b6576;margin-left:3px}.rep .msg{padding:3px 7px;margin:4px 0;font-size:9.5pt;border-left:3px solid #a35d00;background:#fdf1dc}.rep .msg.info{border-color:#5b6576;background:#eef0f3}.rep .msg.ok{border-color:#1d7f3c;background:#e6f4ea}.rep .msg.err{border-color:#c0262d;background:#fde8e8}.rep .note{color:#4a5466;font-size:9pt;margin:4px 0}.rep .lsub{font-weight:650;margin:8px 0 3px;color:#0f3f86}.rep ol.steps{margin:4px 0 8px;padding-left:20px;font-size:9.5pt}.rep ol.steps li{margin-bottom:2px;break-inside:avoid}.rep ol.steps .f{display:block}.rep ol.steps .rf{display:block;color:#5b6576;font-size:8.5pt}.rep .chip{display:inline-block;min-width:22px;padding:0 4px;border-radius:2px;color:#fff;font:600 8.5pt Consolas,monospace;text-align:center}.rep .chip.G{background:#5b6576}.rep .chip.Q{background:#1d5bb8}.rep .chip.S{background:#0f7c8c}.rep .chip.W{background:#6a46b5}.rep .chip.T{background:#b4561b}.rep .chip.X{background:#1b2230}.rep table.t td.p{color:#c0262d}.rep table.t td.s{color:#1d5bb8}.rep .diag{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.rep .diag figure{margin:0;flex:1 1 230px;max-width:360px;border:1px solid #d9dde3;padding:4px}.rep .diag figcaption{font-size:8pt;color:#5b6576}.rep .map svg{max-height:380px}.rep svg .zf{stroke:rgba(23,33,43,.35);stroke-width:var(--sw);fill-opacity:.9}.rep svg .wj{fill:none;stroke:#1b2230;stroke-opacity:.35;stroke-width:calc(var(--sw)*.9)}.rep svg .ct circle{fill:#1b2230}.rep svg .ct text{fill:#1b2230;paint-order:stroke;stroke:#fff;stroke-width:calc(var(--sw)*2.6)}.rep svg .mk-c{fill:#c0262d;stroke:#fff;stroke-width:calc(var(--sw)*1.8)}.rep svg .mk-h{fill:#c0262d;fill-opacity:.16;stroke:#c0262d;stroke-width:var(--sw)}.rep .zS1{fill:#F2EDC9}.rep .zS1_2{fill:#DCE5C9}.rep .zS2{fill:#BFDCCF}.rep .zS2_3{fill:#9CCCC8}.rep .zS3{fill:#72B5C0}.rep .zS3_4{fill:#5F9FB1}.rep .zS4{fill:#4E86A2}.rep .zS3_5{fill:#71909B}.rep .zS5{fill:#4B5F70}.rep .lywrap{max-width:600px;margin:4px 0 8px}.rep svg.lysvg text{font:12px Arial,sans-serif;fill:#1b2230}.rep svg .lyb{stroke:#8a94a6;stroke-width:1}.rep svg .lyl{fill:none;stroke:#7a8494;stroke-width:.9}.rep svg.lysvg .lyn{font-weight:600}.rep svg.lysvg .lyv{font-size:11px;fill:#4a5466}.rep svg.lysvg .lygv{font-weight:700;fill:#1b2230}.rep svg.lysvg .lyt{font:11px Consolas,monospace;fill:#7a8494}.rep svg.lysvg .lytot{font-weight:700}.rep svg .lyhit{fill:transparent}.rep .lyfig{margin:0}.rep .lyfig figcaption{font-size:8pt;color:#5b6576}.rep .wdiag{margin:4px 0 8px;max-width:640px}.rep svg.wsvg text{font:12px Arial,sans-serif;fill:#1b2230}.rep svg.wsvg .t2{fill:#5b6576}.rep svg.wsvg .sec{font-weight:700;fill:#0f3f86}.rep svg.wsvg .zl{font-weight:700;font-size:14px;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep svg.wsvg .zv{font:600 11.5px Consolas,monospace;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep svg .dim line,.rep svg .dim path{stroke:#7a8494;stroke-width:.9;fill:none}.rep svg.wsvg .dim text{font-size:11px;fill:#4a5466}.rep svg .bldp{fill:#eef0f3;stroke:#8a94a6}.rep svg .ridge{stroke:#4a5466;stroke-dasharray:7 4;fill:none}.rep svg .wzs{fill:#1d5bb8}.rep svg .wzp{fill:#c0262d}.rep svg .wz0{fill:#eef0f3}.rep svg .wzg rect,.rep svg .wzg path{stroke:#8a94a6;stroke-width:1}.rep svg .wzb{fill:none}.rep svg.wsvg .elab{font-size:10.5px;font-style:italic;fill:#4a5466;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep .wdiag.w3{max-width:560px}.rep svg .w3f{fill:#eef0f3;stroke:none}.rep svg .w3e{fill:none;stroke:#8a94a6;stroke-width:1.1}.rep svg .w3g{fill:#7a8494;fill-opacity:.07;stroke:#7a8494;stroke-opacity:.4;stroke-dasharray:4 3}.rep svg .w3a{stroke:#1d5bb8;stroke-width:2.2}.rep svg .w3ah{fill:#1d5bb8}.rep svg .w3f2{stroke:#c0262d;stroke-width:2.6}.rep svg .w3f2h{fill:#c0262d}.rep svg .w3t{stroke:#0f3f86;stroke-width:1.6}.rep svg .w3th{fill:#0f3f86}.rep svg .w3post{stroke:#4a5466;stroke-width:3}.rep svg .w3ax{stroke:#4a5466;stroke-dasharray:6 4}.rep svg .w3fr{fill:#1d5bb8;fill-opacity:.28;stroke:#1d5bb8}.rep svg.wsvg .wlab{font-size:11px;fill:#4a5466}.rep svg.wsvg .dim text{font-size:11px;fill:#4a5466}.rep .zF08{fill:#E3EFD3}.rep .zF10{fill:#B9DBE3}.rep .zF12{fill:#86B7D9}.rep .zF14{fill:#5C8CC7}.rep svg .fzb{fill:none;stroke:#4a5466;stroke-dasharray:6 3}.rep svg .isf.tx{fill:#c0262d}.rep svg .isf.tn{fill:#1d5bb8}.rep svg .isl{fill:none;stroke:#4a5466;stroke-opacity:.55}.rep svg .isv text{font:600 10px Consolas,monospace;fill:#1b2230;paint-order:stroke;stroke:#fff;stroke-width:3px}.rep .zW1{fill:#EFEEDA}.rep .zW1_2{fill:#D5DCBF}.rep .zW2{fill:#A8CEE0}.rep .zW3{fill:#C9AB7B}.rep .kvs{display:block;margin:2px 0 6px}.rep .kv,.rep .kv.hl,.rep .kv.d{display:inline-block;border:0;border-radius:0;background:none;padding:0;margin:0 22px 2px 0}.rep .kv .k{display:inline;font-size:inherit;color:#000}.rep .kv .k::after{content:" = "}.rep .kv .v{font-weight:400;font-family:inherit}.rep .kv.hl .v{font-weight:700}.rep .kv .v small{color:#000;font-size:inherit;margin-left:3px}.rep .msg,.rep .msg.info,.rep .msg.ok,.rep .msg.err{border:0;background:none;padding:0;margin:3px 0;font-style:italic;color:#000}.rep .note{color:#000}.rep .lsub{color:#000}.rep ol.steps .rf{color:#000;font-style:italic}.rep .chip,.rep .chip.G,.rep .chip.Q,.rep .chip.S,.rep .chip.W,.rep .chip.T,.rep .chip.X{background:none;color:#000;font:inherit;font-weight:700;padding:0;min-width:0;border-radius:0}.rep table.t td.p,.rep table.t td.s{color:#000}.rep .diag figure{border:0}.rep .diag figcaption{color:#000;font-style:italic}.rep .wdiag,.rep .wdiag.rep{border:0;background:none;padding:0;border-radius:0}.rep svg.wsvg .sec{fill:#000;font-weight:700}.rep svg.wsvg .t2{fill:#333}.rep svg.wsvg text{fill:#000}.rep svg .w3a{stroke:#000;stroke-width:1.8}.rep svg .w3ah{fill:#000}.rep svg .w3t{stroke:#000}.rep svg .w3th{fill:#000}.rep svg .w3e{stroke:#555}.rep svg .w3g{fill:none;stroke:#777}.rep svg.wsvg .zl.zl2{font-size:12.5px}.rep svg.wsvg .zl.zl3{font-size:10px}.rep svg.wsvg .zl.zlc{font-size:12.5px}.rep svg.wsvg .zv.zvc{font-size:11px}.rep svg .w3ldr{stroke:#000;stroke-width:.9}.rep svg .w3co.hid .w3ldr{stroke-dasharray:4 3}.rep svg .w3ldd{fill:#000}.rep svg .w3cob{fill:#fff;stroke:#000;stroke-width:.6}.rep svg .w3hz{fill:none;stroke:#000;stroke-width:.9;stroke-dasharray:5 4}.rep svg .s3ld{stroke:#000}.rep svg .w3se{stroke:#333}.rep .lyfig figcaption{color:#000;font-style:italic}.rep .msg.warn{border:0;background:none}.rep .kv,.rep .kv .v,.rep .kv .k{font-size:10pt;line-height:1.42}.rep .lywrap,.rep .lyfig{border:0;background:none;padding:0;border-radius:0}.rep .kv .v,.rep .kv.d .v,.rep .kv.hl .v{color:#000}.rep .diag figure{background:none;border:0;border-radius:0;padding:0}.rep .diag figcaption{font-size:8.5pt}.rep svg .isup{fill:none;stroke:#000;stroke-width:.9}.rep svg .iwall{fill:#ccc;stroke:#000;stroke-width:.9}.rep svg .iwall2{stroke:#000;stroke-width:2;fill:none}.rep svg .istore{fill:none;stroke:#000;stroke-width:.9;stroke-dasharray:4 2}.rep svg .iwh{fill:#bbb;stroke:#000;stroke-width:.9}.rep svg .iprop{stroke:#555;stroke-width:1.2}.rep .diag.imp figure{max-width:330px}`;
 (function () { const s = document.createElement('style'); s.textContent = REP_EXTRA; document.head.appendChild(s); })();
 /* ---------- ustawienia raportu ----------
    S.rep.mode: 'full' – raport pełny (wartości, schematy i tok obliczeń), 'short' – zestawienie (bez toku obliczeń),
@@ -9506,6 +9853,114 @@ function buildCSV() {
   return '﻿' + rows.map(r => r.map(q).join(';')).join('\r\n');
 }
 (function () { const s = document.createElement('style'); s.id = 'printcss'; s.textContent = PRINT_CSS; document.head.appendChild(s); })();
+
+</script>
+<script>/* js/note.js */
+/* =====================================================================
+   ObciążeniaEC – notka obliczeniowa pojedynczego przypadku (podzakładki śniegu i wiatru)
+   dane wejściowe (z formularza), parametry lokalizacji, schematy (3D – widok ze wszystkimi strefami),
+   pełny tok obliczeń z odwołaniami do norm, wyniki, uwagi; druk / PDF, HTML, .odt
+   ===================================================================== */
+'use strict';
+let NOTE = null;                     // { col, id, title, body } – notka otwarta w oknie
+
+/* dane wejściowe odczytane z formularza pozycji: [{k, v, u} | {sub}] */
+function formRows(html) {
+  const t = document.createElement('template'); t.innerHTML = html;
+  const rows = [];
+  t.content.querySelectorAll('.row, label.chk, .lsub').forEach(el => {
+    if (el.classList.contains('lsub')) { rows.push({ sub: el.innerHTML }); return; }
+    if (el.matches('label.chk')) { const inp = el.querySelector('input'), sp = el.querySelector('span'); if (inp && sp) rows.push({ k: sp.innerHTML, v: inp.checked ? 'tak' : 'nie', u: '' }); return; }
+    const lab = el.querySelector('label'), inp = el.querySelector('input, select, textarea');
+    if (!lab || !inp || inp.dataset.k === 'name') return;
+    let v;
+    if (inp.tagName === 'SELECT') { const o = inp.options[inp.selectedIndex]; v = o ? esc(o.textContent) : '—'; }
+    else v = inp.value ? esc(inp.value) : inp.placeholder ? esc(inp.placeholder) + ' (domyślnie)' : '—';
+    const u = el.querySelector('.unit');
+    rows.push({ k: lab.innerHTML, v, u: u ? u.innerHTML : '' });
+  });
+  return rows;
+}
+function dataTable(rows) {
+  if (!rows.length) return '<p>Brak danych.</p>';
+  return `<table><tbody>${rows.map(r => r.sub ? `<tr class="hd"><td colspan="2">${r.sub}</td></tr>` : `<tr><td style="width:58%">${r.k}</td><td>${r.v}${r.u ? ' ' + r.u : ''}</td></tr>`).join('')}</tbody></table>`;
+}
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
+
+/* treść notki: col – 'snow' | 'wind', id – pozycja albo 'site' (parametry lokalizacji) */
+function calcNote(col, id) {
+  const site = id === 'site';
+  const c = site ? null : itemOf(col, id);
+  if (!site && !c) return null;
+  const sym = site ? (col === 'snow' ? 's_k' : 'q_b') : (isDraft(col, c) ? SYM[col] : symOf(col, id));
+  const ttl = site ? (col === 'snow' ? 'Obciążenie śniegiem gruntu' : 'Bazowe i szczytowe ciśnienie prędkości wiatru') : (col === 'snow' ? SNOW_T : WIND_T)[c.type] + (c.name && c.name !== (col === 'snow' ? SNOW_T : WIND_T)[c.type] ? ' – ' + esc(c.name) : '');
+  let n = 0;
+  const H2 = t => `<h2>${++n}. ${t}</h2>`;
+  let h = `<h1>Notka obliczeniowa</h1><p><b>${site ? '' : esc(sym) + ' '}${ttl}</b><br>Obiekt: ${esc(S.meta.name || '—')}; data: ${today()}; ObciążeniaEC ${APP_VER}</p>`;
+  if (col === 'snow') {
+    const z = R.snowSite;
+    h += H2('Podstawa') + '<p>PN-EN 1990 (współczynniki ψ, γ), PN-EN 1991-1-3 Oddziaływania śniegu z Załącznikiem krajowym (ZK PL). Obciążenie dachu s = μ<sub>i</sub>·C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub> na m² rzutu poziomego; sytuacje trwałe i przejściowe (w Polsce bez sytuacji wyjątkowych).</p>';
+    h += H2('Obciążenie śniegiem gruntu') + dataTable(formRows(snowSiteForm())) + `<div class="kvs">${kv('s<sub>k</sub>', z.sk, 'kN/m²', 'hl', 3)}${kv('C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub>', z.k, 'kN/m²', '', 3)}${kv('ψ<sub>0</sub> / ψ<sub>1</sub> / ψ<sub>2</sub>', z.psi.map(x => F(x, 1)).join(' / '), '')}</div>` + warnHTML(z.warn) + stepsHTML(z.steps);
+    if (site) h += `<p>Strefa ${ROMAN[+S.ss.zone] || S.ss.zone}${+S.ss.zoneB ? '–' + (ROMAN[+S.ss.zoneB] || S.ss.zoneB) + ' (pas przejściowy)' : ''}, A = ${F(S.ss.A, 0)} m n.p.m.</p>`;
+    else {
+      const r = R.snow[id];
+      if (!r) return null;
+      h += H2('Dane przypadku') + dataTable(formRows(snowForm(c)));
+      h += H2('Współczynniki kształtu, schematy i obliczenia') + resSnow(c, 'all');
+      h += H2('Wyniki') + `<table><thead><tr><th>Wielkość</th><th class="r">charakterystyczna</th><th class="r">obliczeniowa γ<sub>Q</sub>·s</th><th>jedn.</th></tr></thead><tbody>${r.vals.map(v => `<tr${v.key === r.def ? ' class="gov"' : ''}><td>${v.label}</td><td class="num">${F(v.v, 3)}</td><td class="num">${isNum(v.vd) ? F(v.vd, 3) : '—'}</td><td>${v.unit}</td></tr>`).join('')}</tbody></table>`;
+      h += `<p>Współczynniki kombinacyjne ψ<sub>0</sub> / ψ<sub>1</sub> / ψ<sub>2</sub> = ${z.psi.map(x => F(x, 1)).join(' / ')}; γ<sub>Q</sub> = ${F(S.f.gQ, 2)}.</p>`;
+    }
+  } else {
+    const wb = R.windBase;
+    h += H2('Podstawa') + '<p>PN-EN 1990, PN-EN 1991-1-4 Oddziaływania wiatru z Załącznikiem krajowym (ZK PL). w<sub>e</sub> = q<sub>p</sub>(z<sub>e</sub>)·c<sub>pe</sub>, w<sub>i</sub> = q<sub>p</sub>(z<sub>i</sub>)·c<sub>pi</sub>, w<sub>net</sub> = w<sub>e</sub> − w<sub>i</sub> (dodatnie – parcie na powierzchnię, ujemne – ssanie).</p>';
+    h += H2('Bazowe ciśnienie prędkości') + dataTable(formRows(windSiteForm())) + `<div class="kvs">${kv('v<sub>b,0</sub>', wb.vb0, 'm/s', '', 2)}${kv('v<sub>b</sub>', wb.vb, 'm/s', '', 2)}${kv('q<sub>b</sub>', wb.qb, 'kN/m²', 'hl', 3)}</div>` + stepsHTML(wb.steps);
+    if (site) {
+      const zs = [2, 5, 8, 10, 12, 15, 20, 25, 30, 40, 50];
+      h += H2('Szczytowe ciśnienie prędkości q<sub>p</sub>(z)') + `<table><thead><tr><th>z [m]</th>${zs.map(z => `<th class="r">${z}</th>`).join('')}</tr></thead><tbody><tr><td>q<sub>p</sub>(z) [kN/m²]</td>${zs.map(z => `<td class="num">${F(EC.qpAt(z, S.ws, wb).qp, 3)}</td>`).join('')}</tr></tbody></table><p>Kategoria terenu ${esc(S.ws.terrain)}; ${S.ws.method === 'NA' ? 'q<sub>p</sub> = c<sub>e</sub>(z)·q<sub>b</sub> wg ZK PL (tabl. NA.3)' : S.ws.method === 'EN' ? 'wzory ogólne (4.3)–(4.8), wartości zalecane CEN' : 'q<sub>p</sub> przyjęte ręcznie'}.</p>`;
+    } else {
+      const r = R.wind[id];
+      if (!r) return null;
+      h += H2('Dane przypadku') + dataTable(formRows(windForm(c)));
+      h += H2('Współczynniki ciśnienia, schematy i obliczenia') + resWind(c, 'all');
+    }
+  }
+  h += `<p class="nt">Schematy 3D – widok z kierunku, z którego widać strefy; strefy po niewidocznej stronie oznaczono linią przerywaną. Wymiary na schematach poglądowych – wg danych przypadku.</p>`;
+  return { col, id, title: 'Notka obliczeniowa – ' + (site ? '' : sym + ' ') + strip(ttl), body: h };
+}
+function noteBtn(col, id) { return `<button type="button" class="btn sm" data-note="${col}|${id}" title="Pełna notka obliczeniowa tego przypadku – dane, schematy, tok obliczeń z odwołaniami do norm, wyniki; druk i zapis">Notka obliczeniowa</button>`; }
+function openNote(col, id) {
+  const nt = calcNote(col, id);
+  if (!nt) { toast('Brak wyników do notki.'); return; }
+  NOTE = nt;
+  const btns = ART ? (Cap.dl ? `<button type="button" class="btn" data-act="notehtml">Pobierz HTML</button><button type="button" class="btn" data-act="noteodt">Pobierz .odt</button>` : '')
+    : `<button type="button" class="btn pri" data-act="noteprint">Drukuj / PDF</button><button type="button" class="btn" data-act="notehtml">Zapisz HTML…</button><button type="button" class="btn" data-act="noteodt">Zapisz .odt…</button>`;
+  modal(`<div class="nmodal"><div class="mhead"><h3>${esc(nt.title)}</h3><div class="mbtns">${btns}<button type="button" class="btn" data-act="mclose">Zamknij</button></div></div><div class="nbody"><div class="rep">${nt.body}</div></div></div>`, 'wide note');
+}
+const noteFile = () => fileBase() + '_notka_' + (NOTE ? NOTE.title.replace(/^Notka obliczeniowa – /, '').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_').slice(0, 40) : '');
+async function noteAction(act) {
+  if (!NOTE) return;
+  const body = deRef(NOTE.body);
+  if (act === 'noteprint') {
+    document.documentElement.classList.add('pnote');
+    const off = () => { document.documentElement.classList.remove('pnote'); window.removeEventListener('afterprint', off); };
+    window.addEventListener('afterprint', off);
+    setTimeout(() => { window.print(); setTimeout(off, 1500); }, 60);
+    return;
+  }
+  if (act === 'notehtml') {
+    const doc = repHTMLDoc(body).replace(/<title>[^<]*<\/title>/, `<title>${esc(NOTE.title)}</title>`);
+    const r = await saveFile(noteFile() + '.html', doc, 'html');
+    if (r) toast(ART ? 'Notka pobrana – otwórz ją i wydrukuj (Ctrl+P).' : 'Zapisano notkę HTML' + (r.name ? ': ' + esc(r.name) : '') + '.');
+    return;
+  }
+  if (act === 'noteodt') {
+    toast('Tworzenie pliku .odt…');
+    let u;
+    try { u = await ODT.build(body, NOTE.title); } catch (e) { console.error(e); toast('Błąd tworzenia .odt: ' + esc(e.message)); return; }
+    const r = await saveFile(noteFile() + '.odt', u, 'odt');
+    if (r) toast('Zapisano notkę .odt' + (r.name ? ': ' + esc(r.name) : '') + '.');
+  }
+}
 
 </script>
 <script>/* js/main.js */
@@ -9930,15 +10385,31 @@ function w3Act(col, id, k) {
   save(); w3Redraw(col, id);
 }
 /* przerysowanie samego widoku 3D (panel i okno powiększenia) */
-function w3Svg(col, id) {
-  if (col === 'snow') { const c = itemOf('snow', id), r = R.snow[id]; return r ? SVG.snow3d(c, r, w3View('snow'), s3Opt(c, r)) : ''; }
+function w3Svg(col, id, ts) {
+  const v = w3V(col, ts);
+  if (col === 'snow') { const c = itemOf('snow', id), r = R.snow[id]; return r ? SVG.snow3d(c, r, v, s3Opt(c, r)) : ''; }
   const c = itemOf('wind', id), r = c && R.wind[id]; if (!r) return '';
-  const D = windDir(c, r); return SVG.wind3d(c, r, D, windSelKey(c, r, D), w3View('wind'));
+  const D = windDir(c, r); return SVG.wind3d(c, r, D, windSelKey(c, r, D), v);
 }
+/* każdy rysunek (panel, okno powiększenia) ze skalą napisów wg własnej szerokości */
 function w3Redraw(col, id) {
-  const svg = w3Svg(col, id);
-  $$(`.wdiag.w3[data-w3c="${col}"][data-w3id="${id}"]`).forEach(el => { el.innerHTML = svg; });
+  $$(`.wdiag.w3[data-w3c="${col}"][data-w3id="${id}"]`).forEach(el => { const ts = w3TsOf(el); if (ts) W3TS[col] = ts; el.innerHTML = w3Svg(col, id, ts); });
 }
+/* skala napisów 3D dopasowywana do szerokości rysunku: przy pierwszym wyświetleniu, zmianie szerokości okna lub podziału paneli */
+(function w3Fit() {
+  if (typeof ResizeObserver !== 'function') return;
+  const seen = new WeakSet();
+  const ro = new ResizeObserver(ents => ents.forEach(en => {
+    const el = en.target; if (!el.isConnected) { ro.unobserve(el); return; }
+    const ts = w3TsOf(el); if (!ts) return;
+    const col = el.dataset.w3c || 'wind', svg = el.querySelector('svg.w3d');
+    W3TS[col] = ts;
+    if (svg && Math.abs((+svg.dataset.ts || 1) - ts) > 0.04 && !el.classList.contains('drag')) el.innerHTML = w3Svg(col, el.dataset.w3id, ts);
+  }));
+  const scan = () => $$('.wdiag.w3[data-w3id]').forEach(el => { if (!seen.has(el)) { seen.add(el); ro.observe(el); } });
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  scan();
+})();
 /* punkt ekranu → współrzędne viewBox rysunku, względem środka pola (data-cx, data-cy) */
 function w3Pt(svg, x, y) {
   const m = svg.getScreenCTM(); if (!m) return [0, 0];
@@ -10058,13 +10529,16 @@ function about() {
   <p>Program do kompletnego zestawiania obciążeń konstrukcji budowlanych w Polsce: ciężar własny z bazą ${MATDB.MATS.length - 2} materiałów, obciążenia użytkowe, śnieg, wiatr, oddziaływania termiczne, obciążenia montażowe oraz kombinacje SGN/SGU wg PN-EN 1990 – z Załącznikami krajowymi PL. Każdy wynik ma tok obliczeń z podstawieniem liczb i odwołaniem do punktu normy (kliknij odwołanie, aby zobaczyć objaśnienie).</p>
   <p><b>Automatyzacja:</b> lokalizacja → strefy i wysokość (pasy przejściowe ±10 km można wyłączyć przełącznikiem na mapie – wtedy strefa wg granicy); kreator tworzy pełne zestawienie budynku; każdą wartość (γ, grubości, współczynniki, ψ, γ, strefy, q<sub>p</sub>) można zmienić ręcznie.</p>
   <p><b>Śnieg i wiatr:</b> rodzaje dachów, zasp i elementów są podzakładkami. Rodzaj bez przypadku pokazuje wartości domyślne i podgląd wyników – pierwsza zmiana danych (albo „Uwzględnij w projekcie”) dodaje go do zestawienia; „Kolejny przypadek tego rodzaju” lub ⧉ – kilka przypadków jednego rodzaju.</p>
-  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie. Sterowanie widokiem 3D: <b>lewy przycisk</b> (przeciąganie) – obrót, <b>Ctrl + kółko</b> – powiększenie względem kursora (samo kółko przewija stronę), <b>prawy</b> lub środkowy przycisk (albo Shift + lewy) – przesunięcie; przyciski ⟲ ⟳ ▲ ▼ + − „Z góry” i „Domyślny” nad rysunkiem. Skala nie zmienia się przy obracaniu.</p>
+  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie. Sterowanie widokiem 3D: <b>lewy przycisk</b> (przeciąganie) – obrót, <b>Ctrl + kółko</b> – powiększenie względem kursora (samo kółko przewija stronę), <b>prawy</b> lub środkowy przycisk (albo Shift + lewy) – przesunięcie; przyciski ⟲ ⟳ ▲ ▼ + − „Z góry” i „Domyślny” nad rysunkiem. Skala nie zmienia się przy obracaniu. Wielkość opisów dopasowuje się do szerokości panelu, tak by wartości zawsze były czytelne; strefa zbyt mała na opis dostaje <b>odnośnik</b> (linia z opisem poza rysunkiem), przeliczany na bieżąco przy obracaniu i powiększaniu – kliknięcie odnośnika zaznacza strefę.</p>
   <p><b>Śnieg – schematy 3D:</b> każdy rodzaj dachu ma widok 3D z warstwą śniegu (wysokość i barwa ∝ μ, opisy μ i s) dla wybranego przypadku rozkładu – przełącznik przypadków (i), (ii), (iii) nad rysunkiem; „Widok 3D / Przekroje / Oba”. Sterowanie jak w schematach wiatru. W raporcie – widok 3D wybranego przypadku i przekroje wszystkich przypadków.</p>
+  <p><b>Notka obliczeniowa</b> (przycisk w panelu wyników każdej podzakładki śniegu i wiatru, także parametrów lokalizacji): pełne obliczenie jednego przypadku – podstawa, dane wejściowe, parametry lokalizacji, schematy (3D pod kątem pokazującym wszystkie strefy), tok obliczeń z odwołaniami do norm i wyniki; druk / PDF, zapis HTML i .odt.</p>
+  <p><b>Obciążenia użytkowe – schematy:</b> każda pozycja ma rysunek poglądowy z wartościami: q<sub>k</sub> i Q<sub>k</sub> (50×50 mm, osobno), oś pojazdu kat. F/G, dach kat. H, składowanie (kat. E), ścianki działowe i obciążenie zastępcze, bariery (przekrój i rzut), wózki widłowe (widok i rzut osi, φ, H), betonowanie (obszar roboczy 3×3 m), inne.</p>
+  <p><b>Katalog materiałów</b> (zakładka G – stałe, „Katalog materiałów…”): okno z pełną bazą – ciężary γ / g, jednostki, zakresy, źródła (PN-EN 1991-1-1 zał. A lub orientacyjne), uwagi i kąty zsypu – z wyszukiwaniem i filtrem grup; materiały własne projektu na końcu listy.</p>
   <p><b>Generator przegród</b> (zakładka G – stałe, „⚙ Generator przegród…”): typowe stropy, dachy, stropodachy, ściany, podłogi na gruncie i ścianki z przykładowymi warstwami – dodaj jako nową przegrodę albo zastąp warstwy wybranej; grubości i ciężary zmienisz potem ręcznie. Stropy gęstożebrowe (Teriva 4,0/1, 6,0, 8,0, Fert-45, Ackermana) i płyty kanałowe (PK 24, HC 200–500) – wybór typu z wysokością konstrukcyjną; elementy „na m²” mają grubość (typową z bazy), widoczną na przekroju.</p>
   <p><b>Izolacyjność cieplna U</b> (zakładka G, każda przegroda warstwowa): współczynnik przenikania ciepła wg PN-EN ISO 6946 – opory przejmowania R<sub>si</sub>/R<sub>se</sub> wg kierunku strumienia, R = d/λ, krokwie i belki z wypełnieniem metodą łączoną (R'<sub>T</sub> + R''<sub>T</sub>)/2, warstwy za szczeliną wentylowaną pomijane, poprawka ΔU. Po wyborze rodzaju przegrody i t<sub>i</sub> – sprawdzenie U<sub>c</sub> ≤ U<sub>c(max)</sub> wg WT 2021 (zał. 2). λ z bazy są orientacyjne – w edytorze warstwy wpiszesz λ (lub R) wybranego wyrobu. Podłogi na gruncie i ściany przy gruncie – bez oporu gruntu (po stronie bezpiecznej; dokładnie wg PN-EN ISO 13370).</p>
   <p><b>Mapy klimatyczne:</b> w zakładce Projekt – mapa stref przemarzania gruntu (h<sub>z</sub> = 0,8 / 1,0 / 1,2 / 1,4 m wg PN-81/B-03020; poza Eurokodem, informacyjnie dla posadowienia), w zakładce Termiczne – mapy izoterm T<sub>max</sub> i T<sub>min</sub> (odczyt dla lokalizacji lub wartości ręczne). Granice stref przemarzania – wg mapy normowej w opracowaniu StruSoft; mapy izoterm są orientacyjną rekonstrukcją – sprawdź wartości z mapami ZK.</p>
   <p><b>Układ:</b> na szerokim ekranie dane (lewa kolumna) i wyniki (prawa) przewijają się osobno – przycisk „Tryb przewijania” (dwie kolumny ze strzałkami) na pasku narzędzi przełącza na przewijanie całej strony razem; podział kolumn zmienisz, przeciągając pionową linię między nimi.</p>
-  <p><b>Raport</b> (zakładka Raport obliczeń): <b>pełny</b> (wartości, schematy i tok obliczeń), <b>zestawienie</b> (bez toku obliczeń) albo <b>własny</b> – edytowalny tekst zapisywany w projekcie (formatowanie, wstawianie aktualnych obliczeń i daty). Pozycje do raportu wybierasz w Podsumowaniu; odwołania do punktów i tablic norm są domyślnie pomijane (opcja „odwołania do norm”). Zapis: HTML, .odt (LibreOffice Writer, Word), CSV; druk / PDF bez nagłówków i stopek przeglądarki.</p>
+  <p><b>Raport</b> (zakładka Raport obliczeń): <b>pełny</b> (wartości, schematy i tok obliczeń), <b>zestawienie</b> (bez toku obliczeń) albo <b>własny</b> – edytowalny tekst zapisywany w projekcie (formatowanie, wstawianie aktualnych obliczeń i daty). Pozycje do raportu wybierasz w Podsumowaniu; odwołania do punktów i tablic norm są domyślnie pomijane (opcja „odwołania do norm”). Raport ma stonowany, czarno-biały układ (bez kolorowych wyróżnień); schematy 3D ustawiają się pod kątem, z którego widać wszystkie strefy – strefy po niewidocznej stronie oznaczone linią przerywaną. Zapis: HTML, .odt (LibreOffice Writer, Word), CSV; druk / PDF bez nagłówków i stopek przeglądarki.</p>
   <p><b>Skróty:</b> ${ART ? 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – pobierz plik .json, Ctrl+O – otwórz plik, Ctrl+P – pobierz raport HTML' : 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – zapisz jako, Ctrl+O – otwórz, Ctrl+N – nowy, Ctrl+P – drukuj raport'}; Ctrl+kółko na mapie – powiększenie; Esc – zamknij okno.</p>
   <p><b>Dane:</b> mapy stref i baza miejscowości – z programu ObciążeniaEC1 (granice wg map ZK do PN-EN 1991-1-3 i 1991-1-4 z pasami przejściowymi, gminy PRG 2025, wysokości Copernicus DEM). Ciężary: PN-EN 1991-1-1 zał. A oraz dane orientacyjne (literatura, producenci).</p>
   ${ART ? '<p><b>Wersja przeglądarkowa:</b> projekty zapisujesz na swoim koncie („Moje projekty”, widoczne tylko dla Ciebie) albo jako plik .json; ten sam plik otworzy program ObciazeniaEC.exe. Ostatni stan jest pamiętany w tej przeglądarce. Raport pobierz jako HTML i wydrukuj z przeglądarki do PDF albo jako .odt do edycji.</p>' : inHost() ? '<p><b>Program:</b> projekty zapisujesz do plików .obc (okna Windows); bieżący stan zapisuje się samoczynnie w folderze %LOCALAPPDATA%\\ObciazeniaEC.</p>' : ''}
@@ -10108,6 +10582,8 @@ document.addEventListener('click', e => {
   if (s3c) { const [id, i] = s3c.dataset.s3case.split('|'); S.ui.s3c = Object.assign({}, S.ui.s3c, { [id]: +i }); save(); snowRefresh(); return; }
   const wvw = t.closest('[data-wview]');
   if (wvw) { S.ui.wv = wvw.dataset.wview; save(); windRefresh(wvw.dataset.wid); return; }
+  const nb = t.closest('[data-note]');
+  if (nb) { const [col, id] = nb.dataset.note.split('|'); openNote(col, id); return; }
   const wzm = t.closest('[data-wzoom]');
   if (wzm) { const c = itemOf('wind', wzm.dataset.wzoom); if (c) modal(windModalHTML(c), 'wide'); return; }
   const a = t.closest('[data-act]'); if (!a) return;
@@ -10119,6 +10595,7 @@ document.addEventListener('click', e => {
     case 'up': case 'down': case 'dup': case 'del': if (ci) itemAction(act, ci.col, ci.id); return;
     case 'add': addItem(a.dataset.col, a.dataset.type); return;
     case 'permGen': openPermGen(); return;
+    case 'matCat': matCatalog(); return;
     case 'draftUse': { const d = draftById(a.dataset.col, a.dataset.id); if (d) { draftAdopt(a.dataset.col, d); changed(true); } return; }
     case 'ladd': case 'laddrib': { const p = itemOf('perm', a.dataset.p); if (!p) return; const nl = act === 'laddrib' ? RIB('C24', 8, 18, 90) : Ly('USRV', 1); p.layers.push(nl); S.ui.lay = S.ui.lay || {}; S.ui.lay[p.id] = nl.id; changed(true); return; }
     case 'lins': case 'ldup': {
@@ -10148,6 +10625,7 @@ document.addEventListener('click', e => {
     case 'scrollMode': setScrollMode(SCROLL === 'split' ? 'page' : 'split', true); return;
     case 'about': about(); return;
     case 'mclose': closeModal(); return;
+    case 'noteprint': case 'notehtml': case 'noteodt': noteAction(act); return;
     case 'locApply': if (!isNum(S.loc.lat)) { toast('Najpierw wskaż lokalizację.'); return; } locApply(); changed(true); toast('Przypisano strefy z mapy.'); return;
     case 'locElev': {
       const L = S.loc; if (!isNum(L.lat)) { toast('Najpierw wskaż lokalizację.'); return; }
@@ -10171,12 +10649,14 @@ document.addEventListener('input', e => {
   if (t.id === 'projName') { S.meta.name = t.value; markDirty(); updateTitle(); save(); return; }
   if (t.id === 'locq') { LOC_Q = t.value; LOC_RES = GEO.search(LOC_Q, 10); locSearchRender(); return; }
   if (t.id === 'matq') { MAT_Q = t.value; $('#matlist').innerHTML = matList(); return; }
+  if (t.id === 'mcq') { MC_Q = t.value; $('#mclist').innerHTML = matList(MC_Q, MC_G, true); return; }
   if (t.dataset.psi) { const [k, i] = t.dataset.psi.split('.'); const v = pnum(t.value); if (!isNum(v)) { t.classList.add('bad'); return; } t.classList.remove('bad'); if (!S.psi) S.psi = JSON.parse(JSON.stringify(PSI_DEF)); S.psi[k][+i] = v; clearTimeout(rcT); rcT = setTimeout(() => changed(false), 200); return; }
   if (t.dataset.o && t.dataset.k) { if (t.dataset.txt) { setField(t); syncFields(t); markDirty(); save(); if (t.dataset.k === 'name') { const h = t.closest('details.item'); if (h) { const h3 = h.querySelector('summary h3'); if (h3) h3.textContent = t.value; } } if (t.dataset.o === 'meta' && t.dataset.k === 'name') $('#projName').value = t.value; return; } onFieldInput(t, false); }
 });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'matg') { MAT_G = t.value; $('#matlist').innerHTML = matList(); return; }
+  if (t.id === 'mcg') { MC_G = t.value; $('#mclist').innerHTML = matList(MC_Q, MC_G, true); return; }
   if (t.dataset.repopt) { S.ui.rep = Object.assign(repOpts(), { [t.dataset.repopt]: t.checked }); markDirty(); save(); renderTab('rep'); return; }
   if (t.dataset.repinc) { const id = t.dataset.repinc; if (t.checked) delete S.rep.skip[id]; else S.rep.skip[id] = 1; markDirty(); save(); const lab = t.closest('label'); if (lab) lab.classList.toggle('off', !t.checked); return; }
   if (t.dataset.gperm) { const [gid, pid] = t.dataset.gperm.split('|'); const g = itemOf('groups', gid); if (!g) return; g.perm = g.perm.filter(x => x !== pid); if (t.checked) g.perm.push(pid); g.perm.sort((a, b) => S.perm.findIndex(p => p.id === a) - S.perm.findIndex(p => p.id === b)); changed(false); return; }

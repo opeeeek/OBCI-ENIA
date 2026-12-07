@@ -41,6 +41,23 @@ function dedupe(P) {
   return o;
 }
 function area2(P) { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
+/* środek ciężkości wielokąta 2D (dla zdegenerowanego – średnia wierzchołków) */
+function cen2(Q) {
+  let A = 0, x = 0, y = 0;
+  for (let i = 0; i < Q.length; i++) { const p = Q[i], q = Q[(i + 1) % Q.length], cr = p[0] * q[1] - q[0] * p[1]; A += cr; x += (p[0] + q[0]) * cr; y += (p[1] + q[1]) * cr; }
+  if (Math.abs(A) < 1e-9) return [Q.reduce((s, p) => s + p[0], 0) / Q.length, Q.reduce((s, p) => s + p[1], 0) / Q.length];
+  return [x / (3 * A), y / (3 * A)];
+}
+/* otoczka wypukła punktów 2D (łańcuch monotoniczny) */
+function hull2(pts) {
+  const P = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (P.length < 3) return P;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  P.forEach(p => { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); });
+  for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
 /* Sutherland–Hodgman: wielokąt S przycięty do wielokąta wypukłego C (2D) */
 function clip(S, C) {
   const sg = area2(C) >= 0 ? 1 : -1;
@@ -68,39 +85,68 @@ function inPoly(p, P) {
 function scene(id, rows, maxAbs, sel, V) {
   const items = [], VIEW = V.VIEW, depth = V.depth;
   const zoneTitle = (key, row) => `<title>${esc(key)}${row ? ': ' + Fs(row.max.w, 3) + ' / ' + Fs(row.min.w, 3) + ' kN/m²' : ''}</title>`;
-  function label(Q, row, name) {
-    const a = Math.abs(area2(Q)); if (a < 120) return '';
-    const c = [0, 0]; let A = 0;
-    for (let i = 0; i < Q.length; i++) { const p = Q[i], q = Q[(i + 1) % Q.length], cr = p[0] * q[1] - q[0] * p[1]; A += cr; c[0] += (p[0] + q[0]) * cr; c[1] += (p[1] + q[1]) * cr; }
-    const cx = c[0] / (3 * A), cy = c[1] / (3 * A);
+  /* wartości strefy: t1 – miarodajna, t2 – obie (parcie / ssanie), gdy występują */
+  const vfmt = row => { const v = HW.govVal(row), both = row.max.w > 0.0005 && row.min.w < -0.0005; return { t1: Fs(v, 2), t2: both ? Fs(row.max.w, 2) + ' / ' + Fs(row.min.w, 2) : Fs(v, 2) }; };
+  const nlen = name => String(name).replace(/[₀₉₁₈]/g, '').length + (/[₀₉₁₈]/.test(name) ? 1.2 : 0);
+  /* opis strefy: nazwa i wartość w polu strefy; gdy wartość się nie mieści – odnośnik (rozmieszczany po narysowaniu sceny) */
+  function label(Q, row, name, key) {
+    const ts = api.ts || 1, a = Math.abs(area2(Q));
+    if (a < 3) return '';
+    const [cx, cy] = cen2(Q);
     /* napis mieści się w strefie, gdy cały jego prostokąt leży w wielokącie */
     const fits = (y, w, up, dn) => [[cx - w / 2, y - up], [cx + w / 2, y - up], [cx - w / 2, y + dn], [cx + w / 2, y + dn]].every(pt => inPoly(pt, Q));
-    const nm = HW.sub(name), nl = String(name).replace(/[₀₉₁₈]/g, '').length, nw = nl * 11 + 4;
-    const tx = (y, cl, st, t) => `<text x="${fx(cx)}" y="${fx(y)}" text-anchor="middle" class="${cl}"${st ? ` style="${st}"` : ''} pointer-events="none">${t}</text>`;
-    if (row && fits(cy - 2, nw, 13, 3)) {
-      const v = HW.govVal(row), both = row.max.w > 0.0005 && row.min.w < -0.0005;
-      const t2 = Fs(row.max.w, 2) + ' / ' + Fs(row.min.w, 2), t1 = Fs(v, 2);
-      const vt = both && fits(cy + 14, t2.length * 7.9 + 4, 11, 3) ? t2 : fits(cy + 14, t1.length * 7.9 + 4, 11, 3) ? t1 : '';
-      if (vt) return tx(cy - 2, 'zl', '', nm) + tx(cy + 14, 'zv', '', vt);
+    const nm = HW.sub(name), nl = nlen(name), nw = nl * 11 + 4;
+    const tx = (y, cl, t) => `<text x="${fx(cx)}" y="${fx(y)}" text-anchor="middle" class="${cl}" pointer-events="none">${t}</text>`;
+    if (row) {
+      const v = vfmt(row), cid = name + '|' + v.t1;
+      if (a >= 120 * ts * ts && fits(cy - 2 * ts, nw * ts, 13 * ts, 3 * ts)) {
+        const yv = cy + 14 * ts;
+        const vt = fits(yv, (v.t2.length * 7.9 + 4) * ts, 11 * ts, 3 * ts) ? v.t2 : fits(yv, (v.t1.length * 7.9 + 4) * ts, 11 * ts, 3 * ts) ? v.t1 : '';
+        if (vt) { api.inl.add(cid); return tx(cy - 2 * ts, 'zl', nm) + tx(yv, 'zv', vt); }
+      }
+      api.co.push({ id: cid, key, A: [cx, cy], area: a, nm, nl, vt: v.t2, hid: false });
     }
-    if (fits(cy + 5, nl * 9.5 + 2, 11, 3)) return tx(cy + 5, 'zl', 'font-size:14px', nm);
-    if (fits(cy + 4, nl * 7 + 1, 8, 2)) return tx(cy + 4, 'zl', 'font-size:10.5px', nm);
+    if (fits(cy + 5 * ts, (nl * 9.5 + 2) * ts, 11 * ts, 3 * ts)) return tx(cy + 5 * ts, 'zl zl2', nm);
+    if (fits(cy + 4 * ts, (nl * 7 + 1) * ts, 8 * ts, 2 * ts)) return tx(cy + 4 * ts, 'zl zl3', nm);
     return '';
+  }
+  /* strefy na niewidocznych ścianach (widok raportu): obrys linią przerywaną i odnośnik, o ile tej wartości nie opisano na widocznej części */
+  function hidden(zs, T) {
+    let s = '';
+    zs.forEach(z => {
+      if (z.lbl === false) return;
+      const row = z.row || rows[z.key]; if (!row) return;
+      const name = z.name || row.base || z.key, v = vfmt(row), cid = name + '|' + v.t1;
+      if (api.inl.has(cid) || api.co.some(q => q.id === cid)) return;
+      const Q = z.P.map(T), a = Math.abs(area2(Q)); if (a < 3) return;
+      s += `<path d="M${Q.map(p => fx(p[0]) + ' ' + fx(p[1])).join('L')}Z" class="w3hz" pointer-events="none"/>`;
+      api.co.push({ id: cid, key: z.key, A: cen2(Q), area: a, nm: HW.sub(name), nl: nlen(name), vt: v.t2, hid: true });
+    });
+    return s;
   }
   function badge(p, key) {
     const row = rows[key], on = sel === key ? ' wzsel' : '';
     return `<g data-wz="${esc(id)}|${esc(key)}" class="wzg${on}"><rect x="${fx(p[0] - 15)}" y="${fx(p[1] - 11)}" width="30" height="22" rx="5" ${HW.zoneFill(row, maxAbs)}/><text x="${fx(p[0])}" y="${fx(p[1] + 5)}" text-anchor="middle" class="zl" style="font-size:12.5px">${HW.sub(row ? row.base : key)}</text>${zoneTitle(key, row)}</g>`;
   }
+  /* prostokąt napisu (wymiary, opisy) – odnośniki go omijają */
+  const tbox = (x, y, an, txt) => { const ts = api.ts || 1, w = strip(txt).length * 6.6 * ts; api.tb.push({ x0: an === 'end' ? x - w : an === 'middle' ? x - w / 2 : x, x1: an === 'end' ? x : an === 'middle' ? x + w / 2 : x + w, y0: y - 11 * ts, y1: y + 3 * ts }); };
   const api = {
-    items, V,
-    /* ściana / połać: P – wielokąt 3D; zs – strefy [{key, P, row?, name?}]; o: {inner, two, cls, badges, plain} */
+    items, V, id, tb: [],
+    co: [], inl: new Set(), ts: 1, hid: false,   // odnośniki, opisy w polach stref, skala napisów, strefy niewidoczne (raport)
+    zl: [],                                       // widoczne strefy {k, P} – dobór kierunku widoku raportu
+    /* ściana / połać: P – wielokąt 3D; zs – strefy [{key, P, row?, name?}]; o: {inner, two, cls, badges, plain, zk} */
     face(P, zs, o) {
       o = o || {};
       P = dedupe(P); if (P.length < 3) return;
       let n = newell(P); const nl = Math.hypot(n[0], n[1], n[2]); if (nl < 1e-9) return; n = n.map(v => v / nl);
       if (o.inner && dot(n, sub3(cen(P), o.inner)) < 0) n = n.map(v => -v);
       const vis = dot(n, VIEW) < -1e-6;
-      if (!vis && !o.two) return;
+      if (!vis && !o.two) {
+        if (zs && zs.length) items.push({ g: 7, d: depth(cen(P)), pts: [], hz: true, draw: T => (api.hid ? hidden(zs, T) : '') });
+        return;
+      }
+      (zs || []).forEach(z => { if (z.lbl !== false) api.zl.push({ k: z.key + '|' + (z.name || ''), P: z.P }); });
+      if (o.zk != null) api.zl.push({ k: 'zk' + o.zk, P });
       if (!vis) n = n.map(v => -v);
       const shade = o.plain ? 0 : (1 - Math.max(0, dot(n, LIGHT))) * 0.26;
       items.push({ g: isNum(o.grp) ? o.grp : 1, d: depth(cen(P)) + (o.bias || 0), pts: P, draw: T => {
@@ -109,7 +155,7 @@ function scene(id, rows, maxAbs, sel, V) {
         (zs || []).forEach(z => {
           const row = z.row || rows[z.key], on = sel === z.key ? ' wzsel' : '';
           s += z.nosel ? `<path d="${pth(z.P)}" ${z.fill || HW.zoneFill(row, maxAbs)}/>` : `<g data-wz="${esc(id)}|${esc(z.key)}" class="wzg${on}"><path d="${pth(z.P)}" ${z.fill || HW.zoneFill(row, maxAbs)}/>${zoneTitle(z.key, z.row ? null : row)}</g>`;
-          if (z.lbl !== false) lab += label(z.P.map(T), row, z.name || (rows[z.key] ? rows[z.key].base : z.key));
+          if (z.lbl !== false) lab += label(z.P.map(T), row, z.name || (rows[z.key] ? rows[z.key].base : z.key), z.key);
         });
         if (shade > 0.004) s += `<path d="${pth(P)}" fill="#0b1220" fill-opacity="${shade.toFixed(3)}" pointer-events="none"/>`;
         s += `<path d="${pth(P)}" class="${o.ecls || 'w3e'}" pointer-events="none"/>` + lab;
@@ -127,7 +173,7 @@ function scene(id, rows, maxAbs, sel, V) {
         return `<line x1="${fx(p[0])}" y1="${fx(p[1])}" x2="${fx(q[0] - 6 * Math.cos(an))}" y2="${fx(q[1] - 6 * Math.sin(an))}" class="${k}"/><path d="M${fx(q[0])} ${fx(q[1])}L${fx(h1[0])} ${fx(h1[1])}L${fx(h2[0])} ${fx(h2[1])}Z" class="${k}h"/>`;
       } });
     },
-    text(p, txt, cls, anchor, dx, dy, dd) { items.push({ g: isNum(dd) ? 1 : 9, d: isNum(dd) ? dd : -1e12, pts: [p], tx: true, draw: T => { const s = T(p); return `<text x="${fx(s[0] + (dx || 0))}" y="${fx(s[1] + (dy || 0))}" text-anchor="${anchor || 'middle'}" class="${cls || 'elab'}">${txt}</text>`; } }); },
+    text(p, txt, cls, anchor, dx, dy, dd) { items.push({ g: isNum(dd) ? 1 : 9, d: isNum(dd) ? dd : -1e12, pts: [p], tx: true, draw: T => { const s = T(p), x = s[0] + (dx || 0), y = s[1] + (dy || 0); tbox(x, y, anchor || 'middle', txt); return `<text x="${fx(x)}" y="${fx(y)}" text-anchor="${anchor || 'middle'}" class="${cls || 'elab'}">${txt}</text>`; } }); },
     /* opis krawędzi a–b (wymiar): po stronie zewnętrznej out, prostopadle do krawędzi na rysunku */
     etext(a, b, out, txt) {
       items.push({ g: 9, d: -1e12, pts: [a, b], tx: true, draw: T => {
@@ -137,6 +183,7 @@ function scene(id, rows, maxAbs, sel, V) {
         if (pp[0] * (O[0] - Mq[0]) + pp[1] * (O[1] - Mq[1]) < 0) pp = [-pp[0], -pp[1]];
         const an = pp[0] > 0.5 ? 'start' : pp[0] < -0.5 ? 'end' : 'middle';
         const x = Mq[0] + pp[0] * 14, y = Mq[1] + pp[1] * 14 + 4 + (an === 'middle' && pp[1] > 0 ? 4 : 0);
+        tbox(x, y, an, txt);
         return `<text x="${fx(x)}" y="${fx(y)}" text-anchor="${an}" class="elab">${txt}</text>`;
       } });
     },
@@ -154,6 +201,7 @@ function scene(id, rows, maxAbs, sel, V) {
       const a = [p[0], p[1], z0], b = [p[0], p[1], z1];
       items.push({ g: 8, d: -1e9, pts: [a, b], draw: T => {
         const s = T(a), q = T(b), o = side === 'l' ? -1 : 1;
+        tbox(s[0] + o * 8, (s[1] + q[1]) / 2 + 4, o < 0 ? 'end' : 'start', txt);
         return `<g class="dim"><line x1="${fx(s[0])}" y1="${fx(s[1])}" x2="${fx(q[0])}" y2="${fx(q[1])}"/><line x1="${fx(s[0] - 5)}" y1="${fx(s[1])}" x2="${fx(s[0] + 5)}" y2="${fx(s[1])}"/><line x1="${fx(q[0] - 5)}" y1="${fx(q[1])}" x2="${fx(q[0] + 5)}" y2="${fx(q[1])}"/><text x="${fx(s[0] + o * 8)}" y="${fx((s[1] + q[1]) / 2 + 4)}" text-anchor="${o < 0 ? 'end' : 'start'}">${txt}</text></g>`;
       } });
     }
@@ -164,10 +212,74 @@ function scene(id, rows, maxAbs, sel, V) {
    i napisów) mieści się w polu rysunku dla każdego kierunku patrzenia; vw.z – powiększenie,
    vw.px, vw.py – przesunięcie [jedn. viewBox]. Środek pola: data-cx / data-cy (zoom do kursora). */
 let CID = 0;
-const ZMIN = 0.5, ZMAX = 8;
+const ZMIN = 0.5, ZMAX = 8, TSMAX = 1.9;
+/* odnośniki: opis (nazwa strefy i wartość) poza obrysem rysunku, połączony linią z polem strefy.
+   co – [{id, key, A: punkt w polu strefy, nm, nl, vt, hid}], hull – otoczka rysunku, bx – pole rysunku */
+function callouts(co, hull, bx, ts, pid, tb) {
+  if (!co.length || hull.length < 3) return '';
+  const C = cen2(hull), h = 19 * ts, pad = 5 * ts;
+  co.forEach(q => {
+    q.w = (q.nl * 9.4 + 6 + q.vt.length * 7.6) * ts + 2 * pad;
+    let dx = q.A[0] - C[0], dy = q.A[1] - C[1]; const L = Math.hypot(dx, dy);
+    if (L < 1e-3) { dx = 0.8; dy = -0.6; } else { dx /= L; dy /= L; }
+    q.dir = [dx, dy]; q.ang = Math.atan2(dy, dx);
+  });
+  co.sort((a, b) => a.ang - b.ang);
+  /* odległość od środka do krawędzi otoczki wzdłuż kierunku d */
+  const exitT = d => {
+    let t = 0;
+    for (let i = 0; i < hull.length; i++) {
+      const a = hull[i], b = hull[(i + 1) % hull.length], ex = b[0] - a[0], ey = b[1] - a[1], den = d[0] * ey - d[1] * ex;
+      if (Math.abs(den) < 1e-12) continue;
+      const tt = ((a[0] - C[0]) * ey - (a[1] - C[1]) * ex) / den, u = ((a[0] - C[0]) * d[1] - (a[1] - C[1]) * d[0]) / den;
+      if (u >= -1e-9 && u <= 1 + 1e-9 && tt > t) t = tt;
+    }
+    return t;
+  };
+  const rectAt = (px, py, q) => {
+    const x0 = q.dir[0] > 0.35 ? px : q.dir[0] < -0.35 ? px - q.w : px - q.w / 2;
+    const y0 = q.dir[1] < -0.35 ? py - h : q.dir[1] > 0.35 ? py : py - h / 2;
+    return { x0, y0, x1: x0 + q.w, y1: y0 + h };
+  };
+  const placed = (tb || []).slice();
+  const over = r => placed.some(p => r.x0 < p.x1 + 3 && r.x1 > p.x0 - 3 && r.y0 < p.y1 + 2 && r.y1 > p.y0 - 2);
+  const inB = r => r.x0 >= bx.x0 && r.x1 <= bx.x1 && r.y0 >= bx.y0 && r.y1 <= bx.y1;
+  const onDrawing = r => [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1], [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2]].some(p => inPoly(p, hull)) || hull.some(p => p[0] > r.x0 && p[0] < r.x1 && p[1] > r.y0 && p[1] < r.y1);
+  let s = '';
+  co.forEach(q => {
+    const t0 = exitT(q.dir);
+    let best = null, alt = null;
+    for (let k = 0; k < 16 && !best; k++) {
+      const dist = t0 + (12 + k * 11) * ts;
+      for (const sh of [0, 1, -1, 2, -2, 3, -3]) {
+        const r = rectAt(C[0] + q.dir[0] * dist, C[1] + q.dir[1] * dist + sh * (h + 3), q);
+        if (!inB(r) || over(r)) continue;
+        if (onDrawing(r)) { if (!alt) alt = r; continue; }
+        best = r; break;
+      }
+    }
+    if (!best) best = alt;
+    if (!best) {                                       // brak miejsca – opis dosunięty do pola rysunku
+      const r = rectAt(C[0] + q.dir[0] * (t0 + 12 * ts), C[1] + q.dir[1] * (t0 + 12 * ts), q), w = r.x1 - r.x0;
+      r.x0 = Math.min(Math.max(r.x0, bx.x0), bx.x1 - w); r.x1 = r.x0 + w; r.y0 = Math.min(Math.max(r.y0, bx.y0), bx.y1 - h); r.y1 = r.y0 + h;
+      best = r;
+    }
+    placed.push(best);
+    const lx = Math.min(Math.max(q.A[0], best.x0), best.x1), ly = Math.min(Math.max(q.A[1], best.y0), best.y1);
+    const sel = pid && q.key ? ` data-wz="${esc(pid)}|${esc(q.key)}"` : '';
+    s += `<g class="w3co${q.hid ? ' hid' : ''}"${sel}>`;
+    if (Math.hypot(lx - q.A[0], ly - q.A[1]) > 2) s += `<line x1="${fx(q.A[0])}" y1="${fx(q.A[1])}" x2="${fx(lx)}" y2="${fx(ly)}" class="w3ldr"/><circle cx="${fx(q.A[0])}" cy="${fx(q.A[1])}" r="${fx(2.4 * ts)}" class="w3ldd"/>`;
+    s += `<rect x="${fx(best.x0)}" y="${fx(best.y0)}" width="${fx(best.x1 - best.x0)}" height="${fx(h)}" rx="${fx(3 * ts)}" class="w3cob"/><text x="${fx(best.x0 + pad)}" y="${fx(best.y0 + h * 0.72)}"><tspan class="zl zlc">${q.nm}</tspan><tspan class="zv zvc" dx="${fx(6 * ts)}">${esc(q.vt)}</tspan></text>`;
+    if (q.title) s += `<title>${q.title}</title>`;
+    s += '</g>';
+  });
+  return s;
+}
 function render(pt, o, vw) {
   vw = vw || {};
   const sc = pt.sc, V = sc.V, P3 = [];
+  const ts = Math.min(Math.max(isNum(vw.ts) ? vw.ts : 1, 1), TSMAX);
+  sc.ts = ts; sc.hid = !!vw.hid; sc.co = []; sc.inl = new Set(); sc.tb = [];
   sc.items.forEach(it => { if (!it.gnd && !it.tx && !it.arw) it.pts.forEach(p => P3.push(p)); });
   if (!P3.length) sc.items.forEach(it => it.pts.forEach(p => P3.push(p)));
   if (!P3.length) return '';
@@ -176,22 +288,40 @@ function render(pt, o, vw) {
   /* poziomo rysunek nie wychodzi poza walec o promieniu Rxy (oś pionowa przez środek), pionowo – poza kulę R3 */
   const R3 = Math.max(1e-6, ...P3.map(p => Math.hypot(p[0] - c3[0], p[1] - c3[1], (p[2] || 0) - c3[2])));
   const Rxy = Math.max(1e-6, ...P3.map(p => Math.hypot(p[0] - c3[0], p[1] - c3[1])));
-  const k0 = Math.min((W - 2 * (o.mx || 36)) / (2 * Rxy), 400 / (2 * R3)) / 1.04;
-  const z = Math.min(Math.max(isNum(vw.z) ? vw.z : 1, ZMIN), ZMAX), k = k0 * z;
-  const top = 28, Hd = 2.08 * R3 * k0 + 16, X0 = W / 2, Y0 = top + Hd / 2;
-  const cx = X0 + (isNum(vw.px) ? vw.px : 0), cy = Y0 + (isNum(vw.py) ? vw.py : 0), qc = V.pr(c3);
+  let k0 = Math.min((W - 2 * (o.mx || 36)) / (2 * Rxy), 400 / (2 * R3)) / 1.04;
+  const z = Math.min(Math.max(isNum(vw.z) ? vw.z : 1, ZMIN), ZMAX);
+  let top = 28, Hd = 2.08 * R3 * k0 + 16, X0 = W / 2, Y0 = top + Hd / 2, qc = V.pr(c3);
+  if (vw.fit) {
+    /* rysunek do raportu: skala dopasowana do zarysu w tym widoku (z gruntem), z marginesami na odnośniki i opisy */
+    const Q = []; sc.items.forEach(it => { if (!it.tx) it.pts.forEach(p => Q.push(V.pr(p))); });
+    const x0 = Math.min(...Q.map(q => q[0])), x1 = Math.max(...Q.map(q => q[0])), y0 = Math.min(...Q.map(q => q[1])), y1 = Math.max(...Q.map(q => q[1]));
+    const mxF = 100, padT = 40, padB = 30;
+    k0 = Math.min((W - 2 * mxF) / Math.max(x1 - x0, 1e-6), 330 / Math.max(y1 - y0, 1e-6));
+    Hd = (y1 - y0) * k0 + padT + padB; qc = [(x0 + x1) / 2, (y0 + y1) / 2]; Y0 = top + padT + (y1 - y0) * k0 / 2;
+  }
+  const k = k0 * z;
+  const cx = X0 + (isNum(vw.px) ? vw.px : 0), cy = Y0 + (isNum(vw.py) ? vw.py : 0);
   const T = p => { const q = V.pr(p); return [cx + (q[0] - qc[0]) * k, cy + (q[1] - qc[1]) * k]; };
   const id = 'w3c' + (++CID);
   let s = `<defs><clipPath id="${id}"><rect x="0" y="${top}" width="${W}" height="${Hd}"/></clipPath></defs><text x="8" y="18" class="sec">${o.title}</text><g clip-path="url(#${id})">`;
   /* grupy: −1 grunt, 0 bryła pod obciążeniem (śnieg), 1 elementy (malarz – od najdalszych), 8 wymiary, 9 opisy */
   const gi = it => (isNum(it.g) ? it.g : 1);
   sc.items.slice().sort((a, c) => (gi(a) - gi(c)) || (c.d - a.d)).forEach(it => { s += it.draw(T); });
+  /* odnośniki – wartości stref zbyt małych na opis w polu (i stref niewidocznych w widoku raportu); każda wartość raz */
+  const bx = { x0: 4, x1: W - 4, y0: top + 3, y1: top + Hd - 3 }, co = [];
+  sc.co.forEach(q => {
+    if (sc.inl.has(q.id) || q.A[0] < bx.x0 || q.A[0] > bx.x1 || q.A[1] < bx.y0 || q.A[1] > bx.y1) return;
+    const i = co.findIndex(x => x.id === q.id);
+    if (i < 0) co.push(q); else if (!q.hid && (co[i].hid || q.area > co[i].area)) co[i] = q;
+  });
+  if (co.length) s += callouts(co, hull2(P3.map(T)), bx, ts, sc.id, sc.tb);
   s += '</g>';
   let H = top + Hd + (o.gap || 24);
   if (o.legend !== false) { s += (o.legendFn || HW.legend)(H, o.maxAbs, o.caption || ''); H += 22; }
   else if (o.caption) { s += `<text x="8" y="${fx(H + 10)}" class="t2" style="font-size:11.5px">${o.caption}</text>`; H += 22; }
-  if (o.note) { s += `<text x="8" y="${fx(H + 8)}" class="t2" style="font-size:11px">${o.note}</text>`; H += 18; }
-  return `<svg class="wsvg w3d" viewBox="0 0 ${W} ${Math.ceil(H)}" data-cx="${X0}" data-cy="${fx(Y0)}" role="img" aria-label="${esc(strip(o.title))}">${s}</svg>`;
+  const notes = [o.note, co.some(q => q.hid) ? 'linią przerywaną – strefy po niewidocznej stronie' : ''].filter(Boolean);
+  notes.forEach(t => { s += `<text x="8" y="${fx(H + 8)}" class="t2" style="font-size:11px">${t}</text>`; H += 18; });
+  return `<svg class="wsvg w3d" viewBox="0 0 ${W} ${Math.ceil(H)}" data-cx="${X0}" data-cy="${fx(Y0)}" data-ts="${ts.toFixed(2)}" style="--ts:${ts.toFixed(2)}" role="img" aria-label="${esc(strip(o.title))}">${s}</svg>`;
 }
 
 /* strzałki wiatru: 3 strzałki o kierunku w (rzut) przed powierzchnią nawietrzną */
@@ -493,20 +623,42 @@ function fric(c, r, V) {
   return mk(sc, { title: 'Widok 3D – tarcie na powierzchniach równoległych do wiatru', legend: false, caption: fr ? 'A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> – dach i ściany boczne za odcinkiem min(2b; 4h) od krawędzi nawietrznej · F</tspan><tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = ' + F(Ffr, 2) + ' kN</tspan>' : 'd ≤ min(2b; 4h) – brak powierzchni tarcia (A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = 0)</tspan>' });
 }
 
+/* widok raportu: kierunek patrzenia, z którego widać najwięcej różnych stref, a najmniejsza z nich jest możliwie duża
+   (przy równych – bliżej widoku domyślnego). build(V) – scena dla widoku V; az0, el0 – widok domyślny */
+function bestView(build, az0, el0) {
+  let best = null;
+  [22, 30, 38, 46, 55].forEach(el => {
+    for (let da = -90; da <= 90; da += 15) {
+      let part; try { part = build(mkView(az0 + da, el)); } catch (e) { part = null; }
+      if (!part) continue;
+      const V = part.sc.V, A = {};
+      part.sc.zl.forEach(z => { A[z.k] = (A[z.k] || 0) + Math.abs(area2(z.P.map(V.pr))); });
+      const ks = Object.keys(A), tot = ks.reduce((t, k) => t + A[k], 0);
+      if (!ks.length || tot <= 0) continue;
+      const vis = ks.filter(k => A[k] > 0.004 * tot), mn = vis.length ? Math.min(...vis.map(k => A[k])) / tot : 0;
+      const sc = vis.length * 10 + Math.min(mn / 0.04, 1) * 4 - Math.abs(da) * 0.012 - Math.abs(el - el0) * 0.03;
+      if (!best || sc > best.s + 1e-9) best = { s: sc, da, el };
+    }
+  });
+  return best || { da: 0, el: el0 };
+}
+
 const BLD = ['walls', 'flat', 'mono', 'duo', 'hip'];
 /* wspólne wejście: c – pozycja, r – wyniki, D – kierunek (budynki), sel – wybrana strefa,
-   view – {da: obrót względem widoku domyślnego [°], el: wysokość [°], z: powiększenie, px, py: przesunięcie} */
+   view – {da: obrót względem widoku domyślnego [°], el: wysokość [°], z: powiększenie, px, py: przesunięcie,
+           ts: skala napisów (≥ 1), auto: kierunek dobrany tak, by widać było wszystkie strefy, hid: strefy niewidoczne linią przerywaną} */
 function wind3d(c, r, D, sel, view) {
   if (!c || !r) return '';
   const isB = BLD.includes(c.type);
   if (isB && !D) return '';
   view = view || {};
   try {
-    const az = (isB && D.th === '180' ? AZ0 + 180 : AZ0) + (isNum(view.da) ? view.da : 0);
-    const el = Math.min(Math.max(isNum(view.el) ? view.el : EL0, EL_MIN), EL_MAX);
-    const V = mkView(az, el);
-    const part = isB ? bld(c, r, D, sel, V) : c.type === 'canopy1' || c.type === 'canopy2' ? canopy(c, r, sel, V) : c.type === 'fwall' ? fwall(c, r, sel, V)
-      : c.type === 'sign' ? sign(c, r, V) : c.type === 'force' ? force(c, r, V) : c.type === 'fric' ? fric(c, r, V) : null;
+    const az0 = isB && D.th === '180' ? AZ0 + 180 : AZ0;
+    const build = V => (isB ? bld(c, r, D, sel, V) : c.type === 'canopy1' || c.type === 'canopy2' ? canopy(c, r, sel, V) : c.type === 'fwall' ? fwall(c, r, sel, V)
+      : c.type === 'sign' ? sign(c, r, V) : c.type === 'force' ? force(c, r, V) : c.type === 'fric' ? fric(c, r, V) : null);
+    let da = isNum(view.da) ? view.da : 0, el = isNum(view.el) ? view.el : EL0;
+    if (view.auto) ({ da, el } = bestView(build, az0, EL0));
+    const part = build(mkView(az0 + da, Math.min(Math.max(el, EL_MIN), EL_MAX)));
     return part ? render(part, part.o, view) : '';
   } catch (e) { if (root.console) console.error(e); }
   return '';
@@ -518,5 +670,5 @@ SVG.wind3d.AZ0 = AZ0;
 SVG.wind3d.EL_MIN = EL_MIN;
 SVG.wind3d.EL_MAX = EL_MAX;
 /* silnik widoków 3D (także śnieg) */
-SVG.v3d = { mkView, scene, render, clip, dedupe, cen, newell, mk, AZ0, EL0, EL_MIN, EL_MAX, ZMIN, ZMAX, LIGHT };
+SVG.v3d = { mkView, scene, render, clip, dedupe, cen, newell, mk, bestView, AZ0, EL0, EL_MIN, EL_MAX, ZMIN, ZMAX, TSMAX, LIGHT };
 })(typeof window !== 'undefined' ? window : globalThis);

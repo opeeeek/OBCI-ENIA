@@ -80,7 +80,7 @@ function subActive(col, sub) {
 }
 function subBox(col, c, res) {
   const dr = isDraft(col, c);
-  return box(`<span class="chip ${CHIP[col]}">${dr ? SYM[col] : symOf(col, c.id)}</span> ${esc(c.name)}${dr ? ' <span class="prevtag">podgląd – jeszcze nie w projekcie</span>' : ''}`, res(c));
+  return box(`<span class="chip ${CHIP[col]}">${dr ? SYM[col] : symOf(col, c.id)}</span> ${esc(c.name)}${dr ? ' <span class="prevtag">podgląd – jeszcze nie w projekcie</span>' : ''}`, res(c), noteBtn(col, c.id));
 }
 function subLeft(col, sub, form) {
   const list = S[col].filter(c => c.type === sub), T = typesOf(col);
@@ -340,7 +340,7 @@ function layerEditor(p, L) {
   return h;
 }
 function permTab() {
-  const left = addBar('perm', { layers: 'Układ warstw (przegroda)', line: 'Element liniowy (belka, ściana)' }, `<button type="button" class="btn sm pri" data-act="permGen" title="Typowe stropy, dachy, stropodachy, ściany – z przykładowymi warstwami">⚙ Generator przegród…</button>`) + S.perm.map((p, i) => itemBox('perm', p, i, permForm(p))).join('') + (S.perm.length ? '' : '<div class="msg info">Brak pozycji – dodaj układ warstw stropu, dachu lub ściany albo wybierz typową przegrodę w generatorze.</div>');
+  const left = addBar('perm', { layers: 'Układ warstw (przegroda)', line: 'Element liniowy (belka, ściana)' }, `<button type="button" class="btn sm pri" data-act="permGen" title="Typowe stropy, dachy, stropodachy, ściany – z przykładowymi warstwami">⚙ Generator przegród…</button><button type="button" class="btn sm" data-act="matCat" title="Pełny katalog materiałów: ciężary objętościowe i powierzchniowe, zakresy, źródła, kąty zsypu – z wyszukiwaniem">Katalog materiałów…</button>`) + S.perm.map((p, i) => itemBox('perm', p, i, permForm(p))).join('') + (S.perm.length ? '' : '<div class="msg info">Brak pozycji – dodaj układ warstw stropu, dachu lub ściany albo wybierz typową przegrodę w generatorze.</div>');
   return listLayout('perm', phead('Obciążenia stałe G', 'PN-EN 1991-1-1 · rozdz. 5 · zał. A', 'Każdy układ to przegroda złożona z warstw. Wybierz materiał – ciężar objętościowy podstawia się z bazy (możesz go zmienić), wpisz grubość. Dla elementów w rozstawie (krokwie, legary) użyj trybu γ·b·h/a. Elementy liniowe (belki, ściany na stropie) liczone są w kN/m.'), left, permSide());
 }
 
@@ -395,7 +395,8 @@ function catList(rq) { const m = String(rq).match(/[\d,]+/g); return (m || []).m
 function resImp(it) {
   const r = R.imp[it.id];
   if (!r) return '';
-  let h = '<div class="kvs">';
+  const sch = SVG.imp(it, r);
+  let h = sch ? `<div class="diag imp">${sch}</div><div class="kvs">` : '<div class="kvs">';
   if (it.kind === 'fork') h += kv('Q<sub>k</sub> (oś)', r.Qk, 'kN', '', 1) + kv('Q<sub>k,dyn</sub> = φ·Q<sub>k</sub>', r.Qdyn, 'kN', 'hl', 1) + kv('Q<sub>d</sub>', r.Qd, 'kN', 'd', 1);
   else {
     h += kv('q<sub>k</sub> – charakterystyczne', r.qk, r.unit, 'hl', 3) + kv('q<sub>d</sub> = γ<sub>Q</sub>·q<sub>k</sub>', r.qd, r.unit, 'd', 3);
@@ -462,7 +463,10 @@ const snowView = () => (S.ui.sv === '3d' || S.ui.sv === '2d' ? S.ui.sv : 'both')
 const s3Case = (c, r) => { const i = (S.ui.s3c || {})[c.id]; return isNum(i) && r && r.cases && i < r.cases.length ? i : 0; };
 const s3Opt = (c, r) => ({ k: R.snowSite.k, ci: s3Case(c, r) });
 function snowDiag(c, r, rep) {
-  const d3 = SVG.snow3d(c, r, rep ? w3Rep('snow') : w3View('snow'), s3Opt(c, r)), d2 = `<div class="diag">${SVG.snow(r.diag, r.cases)}</div>`;
+  const d2 = `<div class="diag">${SVG.snow(r.diag, r.cases)}</div>`;
+  /* notka obliczeniowa (rep = 'all') – widok 3D każdego przypadku rozkładu */
+  if (rep === 'all' && r.cases && r.cases.length > 1) return r.cases.map((q, i) => { const d = SVG.snow3d(c, r, w3Rep('snow'), { k: R.snowSite.k, ci: i }); return d ? `<div class="wdiag rep w3">${d}</div>` : ''; }).join('') + d2;
+  const d3 = SVG.snow3d(c, r, rep ? w3Rep('snow') : w3V('snow'), s3Opt(c, r));
   if (rep) return (d3 ? `<div class="wdiag rep w3">${d3}</div>` : '') + d2;
   if (!d3) return d2;
   const v = snowView(), ci = s3Case(c, r);
@@ -484,7 +488,7 @@ function resSnow(c, rep) {
 }
 function snowSide() {
   const sub = subOf('snow');
-  if (sub === 'site') return box('<span class="chip S">s<sub>k</sub></span> Obciążenie śniegiem gruntu', snowSiteRes());
+  if (sub === 'site') return box('<span class="chip S">s<sub>k</sub></span> Obciążenie śniegiem gruntu', snowSiteRes(), noteBtn('snow', 'site'));
   return subBox('snow', subActive('snow', sub), resSnow);
 }
 function snowTab() {
@@ -635,8 +639,13 @@ function windProfile(D) {
 /* stan widoku 3D: wiatr – S.ui.w3, śnieg – S.ui.s3 {da, el, z, px, py} */
 const W3K = col => (col === 'snow' ? 's3' : 'w3');
 function w3View(col) { const v = S.ui[W3K(col)] || {}; return { da: isNum(v.da) ? v.da : 0, el: isNum(v.el) ? v.el : SVG.v3d.EL0, z: isNum(v.z) ? v.z : 1, px: isNum(v.px) ? v.px : 0, py: isNum(v.py) ? v.py : 0 }; }
-/* do raportu – bieżący obrót, bez powiększenia i przesunięcia */
-function w3Rep(col) { const v = w3View(col); return { da: v.da, el: v.el }; }
+/* skala napisów widoku 3D (≥ 1) – tak, by wartości były czytelne przy bieżącej szerokości rysunku na ekranie
+   (mierzona w main.js: w3Fit); W3TS – ostatnia zmierzona, do pierwszego rysowania panelu */
+const W3TS = { wind: 1, snow: 1 };
+function w3TsOf(el) { const w = el && el.clientWidth ? el.clientWidth - 14 : 0; return w > 60 ? Math.min(Math.max(640 / w, 1), SVG.v3d.TSMAX) : null; }
+const w3V = (col, ts) => Object.assign(w3View(col), { ts: ts || W3TS[col] || 1 });
+/* do raportu – kierunek widoku dobrany tak, by widać było wszystkie strefy; strefy po niewidocznej stronie – linią przerywaną z odnośnikiem */
+function w3Rep() { return { auto: true, hid: true, fit: true }; }
 function w3Bar(c, col) {
   col = col || 'wind';
   const b = (k, t, tt) => `<button type="button" class="btn sm" data-w3="${k}" data-wid="${c.id}" data-w3c="${col}" title="${tt}">${t}</button>`;
@@ -646,7 +655,7 @@ function w3Bar(c, col) {
 function windInteractive(c, r, big) {
   const D = windDir(c, r);
   const sel = windSelKey(c, r, D);
-  const dg = windDiagram(c, r, D, sel), d3 = SVG.wind3d(c, r, D, sel, w3View('wind'));
+  const dg = windDiagram(c, r, D, sel), d3 = SVG.wind3d(c, r, D, sel, w3V('wind'));
   if (!dg && !d3) return '';
   const v = dg ? (d3 ? windView() : 'plan') : '3d';
   const zones = windRowsOf(r, D).length > 0;
@@ -696,7 +705,7 @@ function resWind(c, rep) {
 }
 function windSide() {
   const sub = subOf('wind');
-  if (sub === 'site') return box('<span class="chip W">q<sub>b</sub></span> Bazowe i szczytowe ciśnienie prędkości', windSiteRes());
+  if (sub === 'site') return box('<span class="chip W">q<sub>b</sub></span> Bazowe i szczytowe ciśnienie prędkości', windSiteRes(), noteBtn('wind', 'site'));
   return subBox('wind', subActive('wind', sub), resWind);
 }
 function windTab() {
@@ -845,12 +854,24 @@ function matTab() {
   h += `<div id="matlist">${matList()}</div>`;
   return h;
 }
-function matList() {
-  const q = GEO.norm(MAT_Q);
-  const L = MATDB.MATS.filter(m => m.grp !== 'usr' && (!MAT_G || m.grp === MAT_G) && (!q || GEO.norm(m.n + ' ' + m.note + ' ' + m.k).includes(q)));
+function matList(q0, g0, usr) {
+  const q = GEO.norm(q0 == null ? MAT_Q : q0), G = g0 == null ? MAT_G : g0;
+  const base = MATDB.MATS.filter(m => m.grp !== 'usr');
+  const all = usr ? base.concat(Object.values(umatMap())) : base;
+  const L = all.filter(m => (!G || m.grp === G) && (!q || GEO.norm(m.n + ' ' + m.note + ' ' + m.k).includes(q)));
   let cur = '';
   const rows = L.map(m => { let r = ''; if (m.grp !== cur) { cur = m.grp; r += `<tr class="g"><td colspan="6">${esc(MATDB.MAT_GROUPS[m.grp])}</td></tr>`; } return r + `<tr><td>${esc(m.n)}</td><td class="num">${F(m.g, m.g < 1 ? 3 : 2)}</td><td>${m.u === 'a' ? 'kN/m²' : 'kN/m³'}</td><td class="num">${esc(m.r || '')}</td><td>${MATDB.SRC_TXT[m.src] || ''}${m.note ? ' – ' + esc(m.note) : ''}</td><td class="num">${m.phi ? m.phi + '°' : ''}</td></tr>`; }).join('');
   return `<div class="tw"><table class="mtab"><thead><tr><th>Materiał</th><th style="text-align:right">γ / g</th><th>Jedn.</th><th style="text-align:right">Zakres</th><th>Źródło / uwagi</th><th style="text-align:right">φ zsypu</th></tr></thead><tbody>${rows || '<tr><td colspan="6">brak wyników</td></tr>'}</tbody></table></div><div class="note">Pozycji: ${L.length}</div>`;
+}
+/* okno z pełnym katalogiem materiałów (przycisk w zakładce Stałe) */
+let MC_Q = '', MC_G = '';
+function matCatalog() {
+  const n = MATDB.MATS.filter(m => m.grp !== 'usr').length, nA = MATDB.MATS.filter(m => m.src === 'A').length;
+  const grp = Object.entries(MATDB.MAT_GROUPS).filter(([k]) => k !== 'usr' || S.umat.length);
+  const intro = `<p class="mcint">${n} pozycji${S.umat.length ? ' + ' + S.umat.length + ' własnych (z projektu)' : ''} w ${grp.length} grupach; ${nA} wartości z PN-EN 1991-1-1 zał. A (tabl. A.1–A.12), pozostałe orientacyjne – przy projektowaniu przyjmij dane z dokumentacji wyrobu. γ [kN/m³] – ciężar objętościowy (warstwa: g = γ·t), g [kN/m²] – ciężar powierzchniowy wyrobu. φ – kąt naturalnego zsypu materiałów składowanych. Materiały własne dodasz w zakładce „Baza materiałów”.</p>`;
+  const bar = `<div class="addbar"><input class="txt" id="mcq" placeholder="szukaj: np. silikat, wełna, dachówka…" value="${esc(MC_Q)}" style="max-width:320px"><select id="mcg" style="max-width:300px"><option value="">wszystkie grupy</option>${grp.map(([k, v]) => `<option value="${k}"${k === MC_G ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
+  modal(`<div class="nmodal"><div class="mhead"><h3>Katalog materiałów – ciężary objętościowe i powierzchniowe</h3><div class="mbtns"><button type="button" class="btn" data-act="mclose">Zamknij</button></div></div><div class="nbody mcat">${intro}${bar}<div id="mclist">${matList(MC_Q, MC_G, true)}</div></div></div>`, 'wide note');
+  const i = $('#mcq'); if (i) i.focus();
 }
 
 /* ---------- rejestr zakładek ---------- */

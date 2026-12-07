@@ -76,7 +76,7 @@ function snowBody(sc, L, prof, segs, mumax, T, K, o) {
       if (ta < 1e-6 && tb < 1e-6) continue;
       const fill = snowFill((mAt(ya) + mAt(yb)) / 2 / mumax), inner = [L / 2, (ya + yb) / 2, (za + zb) / 2 + (ta + tb) / 4];
       const so = { inner, fill, ecls: 'w3se' };
-      sc.face([[0, ya, za + ta], [L, ya, za + ta], [L, yb, zb + tb], [0, yb, zb + tb]], [], { inner: [L / 2, (ya + yb) / 2, -1e3], fill, ecls: 'w3se' });
+      sc.face([[0, ya, za + ta], [L, ya, za + ta], [L, yb, zb + tb], [0, yb, zb + tb]], [], { inner: [L / 2, (ya + yb) / 2, -1e3], fill, ecls: 'w3se', zk: gi });
       [0, L].forEach(X => sc.face([[X, ya, za], [X, yb, zb], [X, yb, zb + tb], [X, ya, za + ta]], [], so));
     }
     /* uskoki warstwy na końcach segmentu (względem sąsiada) */
@@ -103,11 +103,11 @@ function snowBody(sc, L, prof, segs, mumax, T, K, o) {
   const sel = ord.filter((l, i) => ord.findIndex(q => Math.abs(q.m - l.m) < 0.005) === i);
   /* rozmieszczenie opisów na rysunku: kolejne nachodzące na wcześniejsze przesuwane w górę (z linią odniesienia) */
   sc.items.push({ g: 9, d: -1e12, pts: sel.map(l => [Xl, l.Y, l.z]), tx: true, draw: T => {
-    const placed = [];
+    const placed = [], ts = sc.ts || 1;
     let out = '';
     sel.forEach(l => {
       const p = [Xl, l.Y, l.z], s0 = T(p), s1 = T([Xl, l.Y + 1, l.z]), ddx = s1[0] - s0[0];
-      const t1 = 'μ = ' + F(l.m, 2), t2 = F(l.m * K, 3) + ' kN/m²', w = Math.max(t1.length * 8.2, t2.length * 7.4) + 6, hh = 32;
+      const t1 = 'μ = ' + F(l.m, 2), t2 = F(l.m * K, 3) + ' kN/m²', w = (Math.max(t1.length * 8.2, t2.length * 7.4) + 6) * ts, hh = 32 * ts;
       let an = 'middle', dx = 0;
       if (l.side && Math.abs(ddx) > 0.5) { const right = (ddx > 0) === (l.side > 0); an = right ? 'start' : 'end'; dx = right ? 5 : -5; }
       const x = s0[0] + dx, xl = an === 'start' ? x : an === 'end' ? x - w : x - w / 2;
@@ -118,8 +118,8 @@ function snowBody(sc, L, prof, segs, mumax, T, K, o) {
         y = hit.y0 - 2;
       }
       placed.push({ x0: xl, x1: xl + w, y0: y - hh, y1: y });
-      if (s0[1] - 8 - y > 4) out += `<line x1="${fx(s0[0])}" y1="${fx(s0[1] - 2)}" x2="${fx(x)}" y2="${fx(y + 2)}" class="s3ld"/>`;
-      out += `<text x="${fx(x)}" y="${fx(y - 16)}" text-anchor="${an}" class="zl s3l">${t1}</text><text x="${fx(x)}" y="${fx(y - 1)}" text-anchor="${an}" class="zv s3v">${t2}</text>`;
+      if (s0[1] - 8 - y > 4) out += `<line x1="${fx(s0[0])}" y1="${fx(s0[1] - 2)}" x2="${fx(x)}" y2="${fx(y + 2)}" class="s3ld"/><circle cx="${fx(s0[0])}" cy="${fx(s0[1] - 2)}" r="${fx(2.2 * ts)}" class="w3ldd"/>`;
+      out += `<text x="${fx(x)}" y="${fx(y - 16 * ts)}" text-anchor="${an}" class="zl s3l">${t1}</text><text x="${fx(x)}" y="${fx(y - 1)}" text-anchor="${an}" class="zv s3v">${t2}</text>`;
     });
     return out;
   } });
@@ -269,11 +269,11 @@ function snow3d(c, r, view, o) {
   if (!c || !r) return '';
   view = view || {}; o = o || {};
   try {
-    const az = AZ0 + (isNum(view.da) ? view.da : 0);
-    const el = Math.min(Math.max(isNum(view.el) ? view.el : V3.EL0, V3.EL_MIN), V3.EL_MAX);
-    const V = V3.mkView(az, el), K = isNum(o.k) ? o.k : 1;
-    const sh = (r.diag && r.diag.shape) || c.type;
-    const part = sh === 'over' ? overhang(c, r, V, K) : sh === 'guard' ? guard(c, r, V, K) : roofCase(c, r, V, o.ci, K);
+    const K = isNum(o.k) ? o.k : 1, sh = (r.diag && r.diag.shape) || c.type;
+    const build = V => (sh === 'over' ? overhang(c, r, V, K) : sh === 'guard' ? guard(c, r, V, K) : roofCase(c, r, V, o.ci, K));
+    let da = isNum(view.da) ? view.da : 0, el = isNum(view.el) ? view.el : V3.EL0;
+    if (view.auto) ({ da, el } = V3.bestView(build, AZ0, V3.EL0));
+    const part = build(V3.mkView(AZ0 + da, Math.min(Math.max(el, V3.EL_MIN), V3.EL_MAX)));
     return part ? V3.render(part, part.o, view) : '';
   } catch (e) { if (root.console) console.error(e); }
   return '';

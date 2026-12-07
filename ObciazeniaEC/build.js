@@ -14,7 +14,7 @@ const inl = files.map(f => {
   return `<script>/* ${f} */\n${code}\n</script>`;
 }).join('\n');
 html = html.slice(0, a) + inl + '\n' + html.slice(b + '<!--/SCRIPTS-->'.length);
-const pkg = { version: '1.4.2' };
+const pkg = { version: '1.5.0' };
 html = html.replace('<title>ObciążeniaEC</title>', `<title>ObciążeniaEC</title>\n<meta name="generator" content="ObciazeniaEC ${pkg.version}">`);
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 const out = path.join(__dirname, 'dist', 'ObciazeniaEC.html');

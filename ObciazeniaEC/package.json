@@ -1,6 +1,6 @@
 {
   "name": "obciazenia-ec",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "description": "ObciążeniaEC – zestawienie obciążeń wg PN-EN 1990 i PN-EN 1991 z Załącznikami krajowymi PL",
   "private": true,
   "scripts": {

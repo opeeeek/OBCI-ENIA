@@ -419,15 +419,31 @@ function w3Act(col, id, k) {
   save(); w3Redraw(col, id);
 }
 /* przerysowanie samego widoku 3D (panel i okno powiększenia) */
-function w3Svg(col, id) {
-  if (col === 'snow') { const c = itemOf('snow', id), r = R.snow[id]; return r ? SVG.snow3d(c, r, w3View('snow'), s3Opt(c, r)) : ''; }
+function w3Svg(col, id, ts) {
+  const v = w3V(col, ts);
+  if (col === 'snow') { const c = itemOf('snow', id), r = R.snow[id]; return r ? SVG.snow3d(c, r, v, s3Opt(c, r)) : ''; }
   const c = itemOf('wind', id), r = c && R.wind[id]; if (!r) return '';
-  const D = windDir(c, r); return SVG.wind3d(c, r, D, windSelKey(c, r, D), w3View('wind'));
+  const D = windDir(c, r); return SVG.wind3d(c, r, D, windSelKey(c, r, D), v);
 }
+/* każdy rysunek (panel, okno powiększenia) ze skalą napisów wg własnej szerokości */
 function w3Redraw(col, id) {
-  const svg = w3Svg(col, id);
-  $$(`.wdiag.w3[data-w3c="${col}"][data-w3id="${id}"]`).forEach(el => { el.innerHTML = svg; });
+  $$(`.wdiag.w3[data-w3c="${col}"][data-w3id="${id}"]`).forEach(el => { const ts = w3TsOf(el); if (ts) W3TS[col] = ts; el.innerHTML = w3Svg(col, id, ts); });
 }
+/* skala napisów 3D dopasowywana do szerokości rysunku: przy pierwszym wyświetleniu, zmianie szerokości okna lub podziału paneli */
+(function w3Fit() {
+  if (typeof ResizeObserver !== 'function') return;
+  const seen = new WeakSet();
+  const ro = new ResizeObserver(ents => ents.forEach(en => {
+    const el = en.target; if (!el.isConnected) { ro.unobserve(el); return; }
+    const ts = w3TsOf(el); if (!ts) return;
+    const col = el.dataset.w3c || 'wind', svg = el.querySelector('svg.w3d');
+    W3TS[col] = ts;
+    if (svg && Math.abs((+svg.dataset.ts || 1) - ts) > 0.04 && !el.classList.contains('drag')) el.innerHTML = w3Svg(col, el.dataset.w3id, ts);
+  }));
+  const scan = () => $$('.wdiag.w3[data-w3id]').forEach(el => { if (!seen.has(el)) { seen.add(el); ro.observe(el); } });
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  scan();
+})();
 /* punkt ekranu → współrzędne viewBox rysunku, względem środka pola (data-cx, data-cy) */
 function w3Pt(svg, x, y) {
   const m = svg.getScreenCTM(); if (!m) return [0, 0];
@@ -547,13 +563,16 @@ function about() {
   <p>Program do kompletnego zestawiania obciążeń konstrukcji budowlanych w Polsce: ciężar własny z bazą ${MATDB.MATS.length - 2} materiałów, obciążenia użytkowe, śnieg, wiatr, oddziaływania termiczne, obciążenia montażowe oraz kombinacje SGN/SGU wg PN-EN 1990 – z Załącznikami krajowymi PL. Każdy wynik ma tok obliczeń z podstawieniem liczb i odwołaniem do punktu normy (kliknij odwołanie, aby zobaczyć objaśnienie).</p>
   <p><b>Automatyzacja:</b> lokalizacja → strefy i wysokość (pasy przejściowe ±10 km można wyłączyć przełącznikiem na mapie – wtedy strefa wg granicy); kreator tworzy pełne zestawienie budynku; każdą wartość (γ, grubości, współczynniki, ψ, γ, strefy, q<sub>p</sub>) można zmienić ręcznie.</p>
   <p><b>Śnieg i wiatr:</b> rodzaje dachów, zasp i elementów są podzakładkami. Rodzaj bez przypadku pokazuje wartości domyślne i podgląd wyników – pierwsza zmiana danych (albo „Uwzględnij w projekcie”) dodaje go do zestawienia; „Kolejny przypadek tego rodzaju” lub ⧉ – kilka przypadków jednego rodzaju.</p>
-  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie. Sterowanie widokiem 3D: <b>lewy przycisk</b> (przeciąganie) – obrót, <b>Ctrl + kółko</b> – powiększenie względem kursora (samo kółko przewija stronę), <b>prawy</b> lub środkowy przycisk (albo Shift + lewy) – przesunięcie; przyciski ⟲ ⟳ ▲ ▼ + − „Z góry” i „Domyślny” nad rysunkiem. Skala nie zmienia się przy obracaniu.</p>
+  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie. Sterowanie widokiem 3D: <b>lewy przycisk</b> (przeciąganie) – obrót, <b>Ctrl + kółko</b> – powiększenie względem kursora (samo kółko przewija stronę), <b>prawy</b> lub środkowy przycisk (albo Shift + lewy) – przesunięcie; przyciski ⟲ ⟳ ▲ ▼ + − „Z góry” i „Domyślny” nad rysunkiem. Skala nie zmienia się przy obracaniu. Wielkość opisów dopasowuje się do szerokości panelu, tak by wartości zawsze były czytelne; strefa zbyt mała na opis dostaje <b>odnośnik</b> (linia z opisem poza rysunkiem), przeliczany na bieżąco przy obracaniu i powiększaniu – kliknięcie odnośnika zaznacza strefę.</p>
   <p><b>Śnieg – schematy 3D:</b> każdy rodzaj dachu ma widok 3D z warstwą śniegu (wysokość i barwa ∝ μ, opisy μ i s) dla wybranego przypadku rozkładu – przełącznik przypadków (i), (ii), (iii) nad rysunkiem; „Widok 3D / Przekroje / Oba”. Sterowanie jak w schematach wiatru. W raporcie – widok 3D wybranego przypadku i przekroje wszystkich przypadków.</p>
+  <p><b>Notka obliczeniowa</b> (przycisk w panelu wyników każdej podzakładki śniegu i wiatru, także parametrów lokalizacji): pełne obliczenie jednego przypadku – podstawa, dane wejściowe, parametry lokalizacji, schematy (3D pod kątem pokazującym wszystkie strefy), tok obliczeń z odwołaniami do norm i wyniki; druk / PDF, zapis HTML i .odt.</p>
+  <p><b>Obciążenia użytkowe – schematy:</b> każda pozycja ma rysunek poglądowy z wartościami: q<sub>k</sub> i Q<sub>k</sub> (50×50 mm, osobno), oś pojazdu kat. F/G, dach kat. H, składowanie (kat. E), ścianki działowe i obciążenie zastępcze, bariery (przekrój i rzut), wózki widłowe (widok i rzut osi, φ, H), betonowanie (obszar roboczy 3×3 m), inne.</p>
+  <p><b>Katalog materiałów</b> (zakładka G – stałe, „Katalog materiałów…”): okno z pełną bazą – ciężary γ / g, jednostki, zakresy, źródła (PN-EN 1991-1-1 zał. A lub orientacyjne), uwagi i kąty zsypu – z wyszukiwaniem i filtrem grup; materiały własne projektu na końcu listy.</p>
   <p><b>Generator przegród</b> (zakładka G – stałe, „⚙ Generator przegród…”): typowe stropy, dachy, stropodachy, ściany, podłogi na gruncie i ścianki z przykładowymi warstwami – dodaj jako nową przegrodę albo zastąp warstwy wybranej; grubości i ciężary zmienisz potem ręcznie. Stropy gęstożebrowe (Teriva 4,0/1, 6,0, 8,0, Fert-45, Ackermana) i płyty kanałowe (PK 24, HC 200–500) – wybór typu z wysokością konstrukcyjną; elementy „na m²” mają grubość (typową z bazy), widoczną na przekroju.</p>
   <p><b>Izolacyjność cieplna U</b> (zakładka G, każda przegroda warstwowa): współczynnik przenikania ciepła wg PN-EN ISO 6946 – opory przejmowania R<sub>si</sub>/R<sub>se</sub> wg kierunku strumienia, R = d/λ, krokwie i belki z wypełnieniem metodą łączoną (R'<sub>T</sub> + R''<sub>T</sub>)/2, warstwy za szczeliną wentylowaną pomijane, poprawka ΔU. Po wyborze rodzaju przegrody i t<sub>i</sub> – sprawdzenie U<sub>c</sub> ≤ U<sub>c(max)</sub> wg WT 2021 (zał. 2). λ z bazy są orientacyjne – w edytorze warstwy wpiszesz λ (lub R) wybranego wyrobu. Podłogi na gruncie i ściany przy gruncie – bez oporu gruntu (po stronie bezpiecznej; dokładnie wg PN-EN ISO 13370).</p>
   <p><b>Mapy klimatyczne:</b> w zakładce Projekt – mapa stref przemarzania gruntu (h<sub>z</sub> = 0,8 / 1,0 / 1,2 / 1,4 m wg PN-81/B-03020; poza Eurokodem, informacyjnie dla posadowienia), w zakładce Termiczne – mapy izoterm T<sub>max</sub> i T<sub>min</sub> (odczyt dla lokalizacji lub wartości ręczne). Granice stref przemarzania – wg mapy normowej w opracowaniu StruSoft; mapy izoterm są orientacyjną rekonstrukcją – sprawdź wartości z mapami ZK.</p>
   <p><b>Układ:</b> na szerokim ekranie dane (lewa kolumna) i wyniki (prawa) przewijają się osobno – przycisk „Tryb przewijania” (dwie kolumny ze strzałkami) na pasku narzędzi przełącza na przewijanie całej strony razem; podział kolumn zmienisz, przeciągając pionową linię między nimi.</p>
-  <p><b>Raport</b> (zakładka Raport obliczeń): <b>pełny</b> (wartości, schematy i tok obliczeń), <b>zestawienie</b> (bez toku obliczeń) albo <b>własny</b> – edytowalny tekst zapisywany w projekcie (formatowanie, wstawianie aktualnych obliczeń i daty). Pozycje do raportu wybierasz w Podsumowaniu; odwołania do punktów i tablic norm są domyślnie pomijane (opcja „odwołania do norm”). Zapis: HTML, .odt (LibreOffice Writer, Word), CSV; druk / PDF bez nagłówków i stopek przeglądarki.</p>
+  <p><b>Raport</b> (zakładka Raport obliczeń): <b>pełny</b> (wartości, schematy i tok obliczeń), <b>zestawienie</b> (bez toku obliczeń) albo <b>własny</b> – edytowalny tekst zapisywany w projekcie (formatowanie, wstawianie aktualnych obliczeń i daty). Pozycje do raportu wybierasz w Podsumowaniu; odwołania do punktów i tablic norm są domyślnie pomijane (opcja „odwołania do norm”). Raport ma stonowany, czarno-biały układ (bez kolorowych wyróżnień); schematy 3D ustawiają się pod kątem, z którego widać wszystkie strefy – strefy po niewidocznej stronie oznaczone linią przerywaną. Zapis: HTML, .odt (LibreOffice Writer, Word), CSV; druk / PDF bez nagłówków i stopek przeglądarki.</p>
   <p><b>Skróty:</b> ${ART ? 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – pobierz plik .json, Ctrl+O – otwórz plik, Ctrl+P – pobierz raport HTML' : 'F2 – raport, Ctrl+S – zapisz, Ctrl+Shift+S – zapisz jako, Ctrl+O – otwórz, Ctrl+N – nowy, Ctrl+P – drukuj raport'}; Ctrl+kółko na mapie – powiększenie; Esc – zamknij okno.</p>
   <p><b>Dane:</b> mapy stref i baza miejscowości – z programu ObciążeniaEC1 (granice wg map ZK do PN-EN 1991-1-3 i 1991-1-4 z pasami przejściowymi, gminy PRG 2025, wysokości Copernicus DEM). Ciężary: PN-EN 1991-1-1 zał. A oraz dane orientacyjne (literatura, producenci).</p>
   ${ART ? '<p><b>Wersja przeglądarkowa:</b> projekty zapisujesz na swoim koncie („Moje projekty”, widoczne tylko dla Ciebie) albo jako plik .json; ten sam plik otworzy program ObciazeniaEC.exe. Ostatni stan jest pamiętany w tej przeglądarce. Raport pobierz jako HTML i wydrukuj z przeglądarki do PDF albo jako .odt do edycji.</p>' : inHost() ? '<p><b>Program:</b> projekty zapisujesz do plików .obc (okna Windows); bieżący stan zapisuje się samoczynnie w folderze %LOCALAPPDATA%\\ObciazeniaEC.</p>' : ''}
@@ -597,6 +616,8 @@ document.addEventListener('click', e => {
   if (s3c) { const [id, i] = s3c.dataset.s3case.split('|'); S.ui.s3c = Object.assign({}, S.ui.s3c, { [id]: +i }); save(); snowRefresh(); return; }
   const wvw = t.closest('[data-wview]');
   if (wvw) { S.ui.wv = wvw.dataset.wview; save(); windRefresh(wvw.dataset.wid); return; }
+  const nb = t.closest('[data-note]');
+  if (nb) { const [col, id] = nb.dataset.note.split('|'); openNote(col, id); return; }
   const wzm = t.closest('[data-wzoom]');
   if (wzm) { const c = itemOf('wind', wzm.dataset.wzoom); if (c) modal(windModalHTML(c), 'wide'); return; }
   const a = t.closest('[data-act]'); if (!a) return;
@@ -608,6 +629,7 @@ document.addEventListener('click', e => {
     case 'up': case 'down': case 'dup': case 'del': if (ci) itemAction(act, ci.col, ci.id); return;
     case 'add': addItem(a.dataset.col, a.dataset.type); return;
     case 'permGen': openPermGen(); return;
+    case 'matCat': matCatalog(); return;
     case 'draftUse': { const d = draftById(a.dataset.col, a.dataset.id); if (d) { draftAdopt(a.dataset.col, d); changed(true); } return; }
     case 'ladd': case 'laddrib': { const p = itemOf('perm', a.dataset.p); if (!p) return; const nl = act === 'laddrib' ? RIB('C24', 8, 18, 90) : Ly('USRV', 1); p.layers.push(nl); S.ui.lay = S.ui.lay || {}; S.ui.lay[p.id] = nl.id; changed(true); return; }
     case 'lins': case 'ldup': {
@@ -637,6 +659,7 @@ document.addEventListener('click', e => {
     case 'scrollMode': setScrollMode(SCROLL === 'split' ? 'page' : 'split', true); return;
     case 'about': about(); return;
     case 'mclose': closeModal(); return;
+    case 'noteprint': case 'notehtml': case 'noteodt': noteAction(act); return;
     case 'locApply': if (!isNum(S.loc.lat)) { toast('Najpierw wskaż lokalizację.'); return; } locApply(); changed(true); toast('Przypisano strefy z mapy.'); return;
     case 'locElev': {
       const L = S.loc; if (!isNum(L.lat)) { toast('Najpierw wskaż lokalizację.'); return; }
@@ -660,12 +683,14 @@ document.addEventListener('input', e => {
   if (t.id === 'projName') { S.meta.name = t.value; markDirty(); updateTitle(); save(); return; }
   if (t.id === 'locq') { LOC_Q = t.value; LOC_RES = GEO.search(LOC_Q, 10); locSearchRender(); return; }
   if (t.id === 'matq') { MAT_Q = t.value; $('#matlist').innerHTML = matList(); return; }
+  if (t.id === 'mcq') { MC_Q = t.value; $('#mclist').innerHTML = matList(MC_Q, MC_G, true); return; }
   if (t.dataset.psi) { const [k, i] = t.dataset.psi.split('.'); const v = pnum(t.value); if (!isNum(v)) { t.classList.add('bad'); return; } t.classList.remove('bad'); if (!S.psi) S.psi = JSON.parse(JSON.stringify(PSI_DEF)); S.psi[k][+i] = v; clearTimeout(rcT); rcT = setTimeout(() => changed(false), 200); return; }
   if (t.dataset.o && t.dataset.k) { if (t.dataset.txt) { setField(t); syncFields(t); markDirty(); save(); if (t.dataset.k === 'name') { const h = t.closest('details.item'); if (h) { const h3 = h.querySelector('summary h3'); if (h3) h3.textContent = t.value; } } if (t.dataset.o === 'meta' && t.dataset.k === 'name') $('#projName').value = t.value; return; } onFieldInput(t, false); }
 });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'matg') { MAT_G = t.value; $('#matlist').innerHTML = matList(); return; }
+  if (t.id === 'mcg') { MC_G = t.value; $('#mclist').innerHTML = matList(MC_Q, MC_G, true); return; }
   if (t.dataset.repopt) { S.ui.rep = Object.assign(repOpts(), { [t.dataset.repopt]: t.checked }); markDirty(); save(); renderTab('rep'); return; }
   if (t.dataset.repinc) { const id = t.dataset.repinc; if (t.checked) delete S.rep.skip[id]; else S.rep.skip[id] = 1; markDirty(); save(); const lab = t.closest('label'); if (lab) lab.classList.toggle('off', !t.checked); return; }
   if (t.dataset.gperm) { const [gid, pid] = t.dataset.gperm.split('|'); const g = itemOf('groups', gid); if (!g) return; g.perm = g.perm.filter(x => x !== pid); if (t.checked) g.perm.push(pid); g.perm.sort((a, b) => S.perm.findIndex(p => p.id === a) - S.perm.findIndex(p => p.id === b)); changed(false); return; }

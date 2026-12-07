@@ -223,6 +223,14 @@ svg .roof { stroke: var(--ink2); stroke-width: 2; fill: none; }
 svg .ld { fill: var(--ldf); stroke: var(--ld); stroke-width: 1.2; }
 svg .arr { stroke: var(--ink2); stroke-width: 1.2; }
 svg .arrh { fill: var(--ink2); }
+/* schematy obciążeń użytkowych */
+svg .isup { fill: none; stroke: var(--ink3); stroke-width: 1; }
+svg .iwall { fill: var(--bldln); fill-opacity: .55; stroke: var(--ink2); stroke-width: 1; }
+svg .iwall2 { stroke: var(--ink2); stroke-width: 2.2; fill: none; }
+svg .istore { fill: var(--bldln); fill-opacity: .2; stroke: var(--ink3); stroke-width: 1; stroke-dasharray: 4 2; }
+svg .iwh { fill: var(--ink3); fill-opacity: .55; stroke: var(--ink2); stroke-width: 1; }
+svg .iprop { stroke: var(--ink3); stroke-width: 1.4; }
+.diag.imp figure { flex-basis: 300px; max-width: 460px; }
 svg .zp { fill: var(--press); fill-opacity: .55; }
 svg .zs { fill: var(--suct); fill-opacity: .45; stroke: var(--suct); stroke-width: .6; }
 svg .zn { fill: var(--suct); fill-opacity: .18; stroke: var(--suct); stroke-width: .6; }
@@ -360,19 +368,29 @@ svg .w3d .wzg path { stroke-linejoin: round; }
 .wtools .s3case button { padding: 4px 9px; }
 svg .w3se { fill: none; stroke: #2c6ebe; stroke-opacity: .75; stroke-width: 1; stroke-linejoin: round; }
 svg .w3gd { fill: var(--ink2); }
-svg.wsvg .s3l { font-size: 13.5px; }
-svg.wsvg .s3v { font-size: 11.5px; }
+svg.wsvg .zl.s3l { font-size: calc(13.5px * var(--ts, 1)); }
+svg.wsvg .zv.s3v { font-size: calc(11.5px * var(--ts, 1)); }
 svg .s3ld { stroke: var(--ink3); stroke-width: 1; stroke-dasharray: 2 2; }
-.wdiag.w3.drag .wzg { pointer-events: none; }
+.wdiag.w3.drag .wzg, .wdiag.w3.drag .w3co, .wdiag.w3.pan .w3co { pointer-events: none; }
+/* odnośniki stref (wartość poza polem strefy) */
+svg .w3ldr { stroke: var(--ink2); stroke-width: 1.1; }
+svg .w3co.hid .w3ldr { stroke-dasharray: 4 3; }
+svg .w3ldd { fill: var(--ink2); }
+svg .w3cob { fill: var(--panel); fill-opacity: .94; stroke: var(--line2); stroke-width: 1; }
+svg .w3co[data-wz] { cursor: pointer; }
+svg .w3co[data-wz]:hover .w3cob { stroke: var(--acc); stroke-width: 1.8; }
+svg .w3hz { fill: none; stroke: var(--ink3); stroke-width: 1.1; stroke-dasharray: 5 4; }
 svg.wsvg text { font: 14px var(--ui); fill: var(--ink); }
-svg.wsvg .elab { font-size: 11.5px; font-style: italic; fill: var(--ink2); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+svg.wsvg .elab { font-size: calc(11.5px * var(--ts, 1)); font-style: italic; fill: var(--ink2); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
 svg.wsvg .t2 { fill: var(--ink3); }
 svg.wsvg .sec { font-weight: 650; fill: var(--acc3); }
-svg.wsvg .wlab { font-size: 12px; fill: var(--ink2); }
-svg.wsvg .zl { font-weight: 700; font-size: 16px; paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
-svg.wsvg .zv { font: 600 13px var(--mono); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+svg.wsvg .wlab { font-size: calc(12px * var(--ts, 1)); fill: var(--ink2); }
+svg.wsvg .zl { font-weight: 700; font-size: calc(16px * var(--ts, 1)); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+svg.wsvg .zl.zl2 { font-size: calc(14px * var(--ts, 1)); } svg.wsvg .zl.zl3 { font-size: calc(10.5px * var(--ts, 1)); } svg.wsvg .zl.zlc { font-size: calc(14px * var(--ts, 1)); }
+svg.wsvg .zv { font: 600 calc(13px * var(--ts, 1)) var(--mono); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+svg.wsvg .zv.zvc { font-size: calc(12.5px * var(--ts, 1)); }
 svg .dim line, svg .dim path { stroke: var(--ink3); stroke-width: .9; fill: none; }
-svg.wsvg .dim text { font-size: 12.5px; fill: var(--ink2); }
+svg.wsvg .dim text { font-size: calc(12.5px * var(--ts, 1)); fill: var(--ink2); }
 svg .bldp { fill: var(--bld); stroke: var(--bldln); stroke-width: 1.2; }
 svg .ridge { stroke: var(--ink2); stroke-width: 1.3; stroke-dasharray: 7 4; fill: none; }
 svg .wzs { fill: var(--suct); } svg .wzp { fill: var(--press); } svg .wz0 { fill: var(--bld); }
@@ -392,6 +410,19 @@ table.t tr.sel td { background: var(--acc2); font-weight: 650; }
 .dlg.wide { max-width: 1280px; }
 .wmodal .mhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .wmodal .mhead h3 { margin: 0; }
+/* notka obliczeniowa – okno */
+.dlg.note { padding: 0; display: flex; flex-direction: column; }
+.nmodal { display: flex; flex-direction: column; min-height: 0; max-height: calc(100vh - 32px); }
+.nmodal .mhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.nmodal .mhead h3 { margin: 0; font-size: 15px; }
+.nmodal .mbtns { display: flex; gap: 6px; flex-wrap: wrap; }
+.nmodal .nbody { overflow: auto; padding: 22px 30px; background: #fff; color: #000; }
+.nmodal .nbody .rep { max-width: 880px; margin: 0 auto; }
+.bh .btn.sm { margin-left: auto; }
+.nmodal .nbody.mcat { background: var(--panel); color: var(--ink); padding: 14px 18px; }
+.nbody.mcat .mcint { margin: 0 0 10px; font-size: 12.5px; color: var(--ink2); max-width: 980px; }
+.nbody.mcat .tw { overflow: visible; }
+.nmodal .nbody .rep .nref { color: #000; font-style: italic; text-decoration-color: #999; }
 /* ---------- Σ – wybór oddziaływań */
 .vlist { display: flex; flex-direction: column; gap: 3px; }
 .vrow { display: grid; grid-template-columns: 22px 34px minmax(0, 1fr) minmax(0, 46%); gap: 6px; align-items: center; padding: 3px 4px; border-radius: 4px; }
@@ -493,45 +524,50 @@ svg .isv text { font: 600 10px var(--mono); fill: var(--ink); paint-order: strok
   .pane { display: none !important; padding: 0; }
   .pane#p-rep { display: block !important; }
   .paper { border: 0; box-shadow: none; padding: 0; max-width: none; }
+  /* druk notki obliczeniowej z okna */
+  html.pnote main { display: none !important; }
+  html.pnote #modal { display: block !important; position: static !important; background: none !important; padding: 0 !important; }
+  html.pnote #modal .dlg { box-shadow: none; border-radius: 0; max-width: none; max-height: none; overflow: visible; padding: 0; }
+  html.pnote .nmodal { max-height: none; display: block; }
+  html.pnote .nmodal .mhead { display: none !important; }
+  html.pnote .nmodal .nbody { overflow: visible; padding: 12mm 12mm 12mm 14mm; }
+  html.pnote .nmodal .nbody .rep { max-width: none; }
 }
 </style>
 <style id="repcss">
-/* raport (także w eksporcie HTML) */
-.rep { font: 10.5pt/1.45 "Segoe UI", Calibri, Arial, sans-serif; color: #1b2230; }
-.rep h1 { font-size: 17pt; margin: 0 0 2px; }
-.rep h2 { font-size: 13pt; margin: 22px 0 6px; padding-bottom: 3px; border-bottom: 1.5px solid #1d5bb8; color: #0f3f86; break-after: avoid; }
-.rep h3 { font-size: 11pt; margin: 14px 0 4px; break-after: avoid; }
-.rep .rh { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; border: 1px solid #9aa3b0; margin: 8px 0 14px; }
-.rep .rh > div { padding: 5px 8px; border-right: 1px solid #9aa3b0; }
-.rep .rh > div:last-child { border-right: 0; }
-.rep .rh span { display: block; font-size: 8pt; color: #5b6576; text-transform: uppercase; letter-spacing: .4px; }
+/* raport (także w eksporcie HTML) – jak klasyczna notka obliczeniowa: czarny tekst, zwykłe tabele, bez barwnych wyróżnień */
+.rep { font: 10pt/1.42 Arial, "Liberation Sans", Helvetica, sans-serif; color: #000; font-variant-numeric: tabular-nums; }
+.rep h1 { font-size: 15pt; margin: 0 0 4px; }
+.rep h2 { font-size: 12pt; margin: 20px 0 6px; break-after: avoid; }
+.rep h3 { font-size: 10.5pt; margin: 14px 0 4px; break-after: avoid; }
+.rep h4 { font-size: 10pt; margin: 10px 0 3px; }
+.rep p { margin: 3px 0 6px; }
 .rep table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 9.5pt; break-inside: auto; }
-.rep th, .rep td { border: 1px solid #b9c1cc; padding: 3px 5px; vertical-align: top; }
-.rep th { background: #eef2f7; text-align: left; font-weight: 600; }
-.rep td.num, .rep th.r { text-align: right; font-family: Consolas, "DejaVu Sans Mono", monospace; white-space: nowrap; }
-.rep tr.tot td { font-weight: 700; background: #f5f7fa; }
-.rep tr.gov td { font-weight: 700; background: #e6f4ea; }
-.rep tr.hd td { background: #f2f5f9; font-weight: 650; }
-.rep ol.st { margin: 4px 0 8px; padding-left: 20px; font-size: 9.5pt; }
+.rep th, .rep td { border: .5pt solid #000; padding: 2px 5px; vertical-align: top; }
+.rep th { background: none; text-align: left; font-weight: 700; }
+.rep td.num, .rep th.r { text-align: right; white-space: nowrap; }
+.rep tr.tot td, .rep tr.gov td { font-weight: 700; }
+.rep tr.hd td { font-style: italic; }
+.rep ol.st { margin: 4px 0 8px; padding-left: 22px; font-size: 9.5pt; }
 .rep ol.st li { margin-bottom: 2px; break-inside: avoid; }
-.rep ol.st .rf { color: #5b6576; font-size: 8.5pt; }
-.rep .w { background: #fdf1dc; border-left: 3px solid #a35d00; padding: 3px 7px; margin: 4px 0; font-size: 9.5pt; }
-.rep .nt { color: #4a5466; font-size: 9pt; margin: 4px 0; }
+.rep ol.st .rf { font-size: 8.5pt; font-style: italic; }
+.rep .w { margin: 3px 0; font-size: 9.5pt; font-style: italic; }
+.rep .nt { font-size: 9pt; margin: 4px 0; }
 .rep .itm { break-inside: avoid-page; margin-bottom: 10px; }
-.rep .fig { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
-.rep .fig figure { margin: 0; flex: 1 1 230px; max-width: 360px; border: 1px solid #d9dde3; padding: 4px; }
-.rep .fig figcaption { font-size: 8pt; color: #5b6576; }
+.rep .fig { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0; }
+.rep .fig figure { margin: 0; flex: 1 1 230px; max-width: 360px; }
+.rep .fig figcaption { font-size: 8.5pt; font-style: italic; }
 .rep svg { width: 100%; height: auto; }
-.rep svg text { font: 10px Arial, sans-serif; fill: #1b2230; }
-.rep svg .t2 { fill: #5b6576; }
-.rep svg .bld { fill: #eef0f3; stroke: #8a94a6; }
-.rep svg .ld { fill: rgba(29,91,184,.15); stroke: #1d5bb8; }
-.rep svg .gnd { stroke: #7a8494; fill: none; stroke-dasharray: 3 2; }
-.rep svg .roof { stroke: #4a5466; stroke-width: 2; fill: none; }
-.rep svg .arr { stroke: #4a5466; } .rep svg .arrh { fill: #4a5466; }
-.rep svg .zp { fill: #c0262d; fill-opacity: .5; } .rep svg .zs { fill: #1d5bb8; fill-opacity: .45; } .rep svg .zn { fill: #1d5bb8; fill-opacity: .15; stroke: #1d5bb8; stroke-width: .6; }
-.rep svg .lyr { stroke: #8a94a6; stroke-width: .8; }
-.rep .ft { margin-top: 24px; font-size: 8.5pt; color: #7a8494; border-top: 1px solid #d9dde3; padding-top: 6px; }
+.rep svg text { font: 10px Arial, sans-serif; fill: #000; }
+.rep svg .t2 { fill: #333; }
+.rep svg .bld { fill: #f0f0f0; stroke: #555; }
+.rep svg .ld { fill: rgba(0,0,0,.08); stroke: #000; }
+.rep svg .gnd { stroke: #555; fill: none; stroke-dasharray: 3 2; }
+.rep svg .roof { stroke: #000; stroke-width: 2; fill: none; }
+.rep svg .arr { stroke: #000; } .rep svg .arrh { fill: #000; }
+.rep svg .zp { fill: #c0262d; fill-opacity: .35; } .rep svg .zs { fill: #1d5bb8; fill-opacity: .3; } .rep svg .zn { fill: #000; fill-opacity: .06; stroke: #000; stroke-width: .6; }
+.rep svg .lyr { stroke: #555; stroke-width: .8; }
+.rep .ft { margin-top: 24px; font-size: 8.5pt; border-top: .5pt solid #000; padding-top: 4px; }
 .rep sub, .rep sup { font-size: 72%; line-height: 0; }
 </style>
 </head>
@@ -598,6 +634,7 @@ svg .isv text { font: 600 10px var(--mono); fill: var(--ink); paint-order: strok
 <script src="js/przegrody.js"></script>
 <script src="js/norm.js"></script>
 <script src="js/svg.js"></script>
+<script src="js/impsvg.js"></script>
 <script src="js/windsvg.js"></script>
 <script src="js/wind3d.js"></script>
 <script src="js/snow3d.js"></script>
@@ -606,6 +643,7 @@ svg .isv text { font: 600 10px var(--mono); fill: var(--ink); paint-order: strok
 <script src="js/ui-tabs.js"></script>
 <script src="js/odt.js"></script>
 <script src="js/report.js"></script>
+<script src="js/note.js"></script>
 <script src="js/main.js"></script>
 <!--/SCRIPTS-->
 </body>
