@@ -103,16 +103,16 @@ function scene(id, rows, maxAbs, sel, V) {
       if (!vis && !o.two) return;
       if (!vis) n = n.map(v => -v);
       const shade = o.plain ? 0 : (1 - Math.max(0, dot(n, LIGHT))) * 0.26;
-      items.push({ d: depth(cen(P)) + (o.bias || 0), pts: P, draw: T => {
+      items.push({ g: isNum(o.grp) ? o.grp : 1, d: depth(cen(P)) + (o.bias || 0), pts: P, draw: T => {
         const pth = Q => 'M' + Q.map(p => { const s = T(p); return fx(s[0]) + ' ' + fx(s[1]); }).join('L') + 'Z';
-        let s = `<path d="${pth(P)}" class="${o.cls || 'w3f'}"/>`, lab = '';
+        let s = o.fill ? `<path d="${pth(P)}" ${o.fill}/>` : `<path d="${pth(P)}" class="${o.cls || 'w3f'}"/>`, lab = '';
         (zs || []).forEach(z => {
           const row = z.row || rows[z.key], on = sel === z.key ? ' wzsel' : '';
           s += z.nosel ? `<path d="${pth(z.P)}" ${z.fill || HW.zoneFill(row, maxAbs)}/>` : `<g data-wz="${esc(id)}|${esc(z.key)}" class="wzg${on}"><path d="${pth(z.P)}" ${z.fill || HW.zoneFill(row, maxAbs)}/>${zoneTitle(z.key, z.row ? null : row)}</g>`;
           if (z.lbl !== false) lab += label(z.P.map(T), row, z.name || (rows[z.key] ? rows[z.key].base : z.key));
         });
         if (shade > 0.004) s += `<path d="${pth(P)}" fill="#0b1220" fill-opacity="${shade.toFixed(3)}" pointer-events="none"/>`;
-        s += `<path d="${pth(P)}" class="w3e" pointer-events="none"/>` + lab;
+        s += `<path d="${pth(P)}" class="${o.ecls || 'w3e'}" pointer-events="none"/>` + lab;
         if (o.badges) s += o.badges.map(bg => badge(T(bg.p), bg.key)).join('');
         if (o.text) s += o.text(T);
         return s;
@@ -120,17 +120,17 @@ function scene(id, rows, maxAbs, sel, V) {
     },
     line(a, b, cls, dd) { items.push({ d: isNum(dd) ? dd : depth(cen([a, b])), pts: [a, b], draw: T => { const p = T(a), q = T(b); return `<line x1="${fx(p[0])}" y1="${fx(p[1])}" x2="${fx(q[0])}" y2="${fx(q[1])}" class="${cls}"/>`; } }); },
     arrow(a, b, cls, dd) {
-      items.push({ d: isNum(dd) ? dd : depth(cen([a, b])), pts: [a, b], draw: T => {
+      items.push({ d: isNum(dd) ? dd : depth(cen([a, b])), pts: [a, b], arw: true, draw: T => {
         const p = T(a), q = T(b), an = Math.atan2(q[1] - p[1], q[0] - p[0]), s = 10;
         const h1 = [q[0] - s * Math.cos(an - 0.42), q[1] - s * Math.sin(an - 0.42)], h2 = [q[0] - s * Math.cos(an + 0.42), q[1] - s * Math.sin(an + 0.42)];
         const k = cls || 'w3a';
         return `<line x1="${fx(p[0])}" y1="${fx(p[1])}" x2="${fx(q[0] - 6 * Math.cos(an))}" y2="${fx(q[1] - 6 * Math.sin(an))}" class="${k}"/><path d="M${fx(q[0])} ${fx(q[1])}L${fx(h1[0])} ${fx(h1[1])}L${fx(h2[0])} ${fx(h2[1])}Z" class="${k}h"/>`;
       } });
     },
-    text(p, txt, cls, anchor, dx, dy, dd) { items.push({ d: isNum(dd) ? dd : -1e12, pts: [p], tx: true, draw: T => { const s = T(p); return `<text x="${fx(s[0] + (dx || 0))}" y="${fx(s[1] + (dy || 0))}" text-anchor="${anchor || 'middle'}" class="${cls || 'elab'}">${txt}</text>`; } }); },
+    text(p, txt, cls, anchor, dx, dy, dd) { items.push({ g: isNum(dd) ? 1 : 9, d: isNum(dd) ? dd : -1e12, pts: [p], tx: true, draw: T => { const s = T(p); return `<text x="${fx(s[0] + (dx || 0))}" y="${fx(s[1] + (dy || 0))}" text-anchor="${anchor || 'middle'}" class="${cls || 'elab'}">${txt}</text>`; } }); },
     /* opis krawędzi a–b (wymiar): po stronie zewnętrznej out, prostopadle do krawędzi na rysunku */
     etext(a, b, out, txt) {
-      items.push({ d: -1e12, pts: [a, b], tx: true, draw: T => {
+      items.push({ g: 9, d: -1e12, pts: [a, b], tx: true, draw: T => {
         const A = T(a), Bq = T(b), m3 = cen([a, b]), Mq = [(A[0] + Bq[0]) / 2, (A[1] + Bq[1]) / 2], O = T([m3[0] + out[0], m3[1] + out[1], m3[2] + out[2]]);
         let ex = Bq[0] - A[0], ey = Bq[1] - A[1], el = Math.hypot(ex, ey);
         let pp = el > 1e-6 ? [-ey / el, ex / el] : [0, 1];
@@ -148,11 +148,11 @@ function scene(id, rows, maxAbs, sel, V) {
       const dx = best[0] - c0[0], dy = best[1] - c0[1], dl = Math.hypot(dx, dy) || 1;
       api.dimZ([best[0] + dx / dl * off, best[1] + dy / dl * off, 0], z0, z1, txt, 'r');
     },
-    ground(P) { items.push({ d: 1e12, pts: P, draw: T => `<path d="M${P.map(p => { const s = T(p); return fx(s[0]) + ' ' + fx(s[1]); }).join('L')}Z" class="w3g"/>` }); },
+    ground(P) { items.push({ g: -1, d: 1e12, pts: P, gnd: true, draw: T => `<path d="M${P.map(p => { const s = T(p); return fx(s[0]) + ' ' + fx(s[1]); }).join('L')}Z" class="w3g"/>` }); },
     /* pionowy wymiar 3D (np. wysokość h) */
     dimZ(p, z0, z1, txt, side) {
       const a = [p[0], p[1], z0], b = [p[0], p[1], z1];
-      items.push({ d: -1e9, pts: [a, b], draw: T => {
+      items.push({ g: 8, d: -1e9, pts: [a, b], draw: T => {
         const s = T(a), q = T(b), o = side === 'l' ? -1 : 1;
         return `<g class="dim"><line x1="${fx(s[0])}" y1="${fx(s[1])}" x2="${fx(q[0])}" y2="${fx(q[1])}"/><line x1="${fx(s[0] - 5)}" y1="${fx(s[1])}" x2="${fx(s[0] + 5)}" y2="${fx(s[1])}"/><line x1="${fx(q[0] - 5)}" y1="${fx(q[1])}" x2="${fx(q[0] + 5)}" y2="${fx(q[1])}"/><text x="${fx(s[0] + o * 8)}" y="${fx((s[1] + q[1]) / 2 + 4)}" text-anchor="${o < 0 ? 'end' : 'start'}">${txt}</text></g>`;
       } });
@@ -160,34 +160,38 @@ function scene(id, rows, maxAbs, sel, V) {
   };
   return api;
 }
-/* złożenie sceny w SVG: dopasowanie skali, nagłówek i legenda */
-function render(parts, o) {
-  const dual = parts.length > 1;
-  const boxes = parts.map(pt => {
-    const P = [];
-    pt.sc.items.forEach(it => it.pts.forEach(p => P.push(pt.sc.V.pr(p))));
-    if (!P.length) return null;
-    const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    return { x0, y0, bw: Math.max(x1 - x0, 1e-6), bh: Math.max(y1 - y0, 1e-6) };
-  });
-  if (boxes.some(b => !b)) return '';
-  const mx = o.mx || 84, hmax = (o.hmax || 360) * (dual ? 0.72 : 1);
-  const k = Math.min(...boxes.map(b => Math.min((W - 2 * mx) / b.bw, hmax / b.bh)));   // wspólna skala obu widoków
-  let s = `<text x="8" y="18" class="sec">${o.title}</text>`, y = 40;
-  parts.forEach((pt, i) => {
-    const b = boxes[i];
-    if (pt.sub) { s += `<text x="8" y="${fx(y + 2)}" class="t2" style="font-size:12px;font-weight:600">${pt.sub}</text>`; y += 22; }
-    const ox = (W - b.bw * k) / 2, oy = y;
-    const T = p => { const q = pt.sc.V.pr(p); return [(q[0] - b.x0) * k + ox, (q[1] - b.y0) * k + oy]; };
-    pt.sc.items.slice().sort((a, c) => c.d - a.d).forEach(it => { s += it.draw(T); });
-    y += b.bh * k + (i < parts.length - 1 ? 40 : 0);
-  });
-  let H = y + (o.gap || 34);
-  if (o.legend !== false) { s += HW.legend(H, o.maxAbs, o.caption || ''); H += 22; }
+/* złożenie sceny w SVG – skala stała przy obrocie: kula opisana na modelu (bez gruntu, strzałek
+   i napisów) mieści się w polu rysunku dla każdego kierunku patrzenia; vw.z – powiększenie,
+   vw.px, vw.py – przesunięcie [jedn. viewBox]. Środek pola: data-cx / data-cy (zoom do kursora). */
+let CID = 0;
+const ZMIN = 0.5, ZMAX = 8;
+function render(pt, o, vw) {
+  vw = vw || {};
+  const sc = pt.sc, V = sc.V, P3 = [];
+  sc.items.forEach(it => { if (!it.gnd && !it.tx && !it.arw) it.pts.forEach(p => P3.push(p)); });
+  if (!P3.length) sc.items.forEach(it => it.pts.forEach(p => P3.push(p)));
+  if (!P3.length) return '';
+  const lo = [0, 1, 2].map(i => Math.min(...P3.map(p => p[i] || 0))), hi = [0, 1, 2].map(i => Math.max(...P3.map(p => p[i] || 0)));
+  const c3 = lo.map((v, i) => (v + hi[i]) / 2);
+  /* poziomo rysunek nie wychodzi poza walec o promieniu Rxy (oś pionowa przez środek), pionowo – poza kulę R3 */
+  const R3 = Math.max(1e-6, ...P3.map(p => Math.hypot(p[0] - c3[0], p[1] - c3[1], (p[2] || 0) - c3[2])));
+  const Rxy = Math.max(1e-6, ...P3.map(p => Math.hypot(p[0] - c3[0], p[1] - c3[1])));
+  const k0 = Math.min((W - 2 * (o.mx || 36)) / (2 * Rxy), 400 / (2 * R3)) / 1.04;
+  const z = Math.min(Math.max(isNum(vw.z) ? vw.z : 1, ZMIN), ZMAX), k = k0 * z;
+  const top = 28, Hd = 2.08 * R3 * k0 + 16, X0 = W / 2, Y0 = top + Hd / 2;
+  const cx = X0 + (isNum(vw.px) ? vw.px : 0), cy = Y0 + (isNum(vw.py) ? vw.py : 0), qc = V.pr(c3);
+  const T = p => { const q = V.pr(p); return [cx + (q[0] - qc[0]) * k, cy + (q[1] - qc[1]) * k]; };
+  const id = 'w3c' + (++CID);
+  let s = `<defs><clipPath id="${id}"><rect x="0" y="${top}" width="${W}" height="${Hd}"/></clipPath></defs><text x="8" y="18" class="sec">${o.title}</text><g clip-path="url(#${id})">`;
+  /* grupy: −1 grunt, 0 bryła pod obciążeniem (śnieg), 1 elementy (malarz – od najdalszych), 8 wymiary, 9 opisy */
+  const gi = it => (isNum(it.g) ? it.g : 1);
+  sc.items.slice().sort((a, c) => (gi(a) - gi(c)) || (c.d - a.d)).forEach(it => { s += it.draw(T); });
+  s += '</g>';
+  let H = top + Hd + (o.gap || 24);
+  if (o.legend !== false) { s += (o.legendFn || HW.legend)(H, o.maxAbs, o.caption || ''); H += 22; }
   else if (o.caption) { s += `<text x="8" y="${fx(H + 10)}" class="t2" style="font-size:11.5px">${o.caption}</text>`; H += 22; }
   if (o.note) { s += `<text x="8" y="${fx(H + 8)}" class="t2" style="font-size:11px">${o.note}</text>`; H += 18; }
-  return `<svg class="wsvg w3d" viewBox="0 0 ${W} ${Math.ceil(H)}" role="img" aria-label="${esc(strip(o.title))}">${s}</svg>`;
+  return `<svg class="wsvg w3d" viewBox="0 0 ${W} ${Math.ceil(H)}" data-cx="${X0}" data-cy="${fx(Y0)}" role="img" aria-label="${esc(strip(o.title))}">${s}</svg>`;
 }
 
 /* strzałki wiatru: 3 strzałki o kierunku w (rzut) przed powierzchnią nawietrzną */
@@ -404,7 +408,7 @@ function fwall(c, r, sel, V) {
   sc.dimZ([-0.04 * span, 0, 0], z0, z1, (par ? 'h<tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = </tspan>' : 'h = ') + F(h, 2) + ' m', 'l');
   if (par) sc.dimZ([Lv + 0.04 * span, 0, 0], 0, hb, 'h<tspan dy="3" font-size="8">bud</tspan><tspan dy="-3"> = ' + F(hbR, 2) + ' m</tspan>' + (hbR > hb + 1e-6 ? ' (skrót)' : ''), 'r');
   windArrows(sc, [0.25, 0.5, 0.75].map(f => [f * Lv, -0.05 * span, z0 + 0.5 * h]), [0, 1], 0.2 * span, 'wiatr');
-  return mk(sc, { title: 'Widok 3D – ' + (par ? 'attyka' : 'ściana wolnostojąca') + ', strefy A–D od swobodnego końca', maxAbs, caption: 'w<tspan dy="3" font-size="8">net</tspan><tspan dy="-3"> działa w obu kierunkach (±)</tspan>', hmax: 300 });
+  return mk(sc, { title: 'Widok 3D – ' + (par ? 'attyka' : 'ściana wolnostojąca') + ', strefy A–D od swobodnego końca', maxAbs, caption: 'w<tspan dy="3" font-size="8">net</tspan><tspan dy="-3"> działa w obu kierunkach (±)</tspan>' });
 }
 
 /* =====================================================================
@@ -438,7 +442,7 @@ function sign(c, r, V) {
   sc.text([b / 2, 0, zg + h], 'b = ' + F(b, 2) + ' m', 'elab', 'middle', 0, -8);
   windArrows(sc, [[-0.14 * b, 0, zg + 0.8 * h], [-0.14 * b, 0, zg + 0.25 * h]], [0, 1], 0.45 * span, '');
   sc.text([-0.14 * b, -0.45 * span, zg + 0.8 * h], 'wiatr', 'wlab', 'end', -6, 4);
-  return mk(sc, { title: 'Widok 3D – tablica, c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = 1,80, siła F</tspan><tspan dy="3" font-size="9">w</tspan><tspan dy="-3"> z mimośrodem e</tspan>', maxAbs: 1, caption: 'w = ' + F(sg.w, 3) + ' kN/m² (±) · z<tspan dy="3" font-size="8">e</tspan><tspan dy="-3"> = z</tspan><tspan dy="3" font-size="8">g</tspan><tspan dy="-3"> + h/2 = ' + F(r.ze, 2) + ' m · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(r.qp, 3) + ' kN/m²</tspan>', hmax: 300 });
+  return mk(sc, { title: 'Widok 3D – tablica, c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = 1,80, siła F</tspan><tspan dy="3" font-size="9">w</tspan><tspan dy="-3"> z mimośrodem e</tspan>', maxAbs: 1, caption: 'w = ' + F(sg.w, 3) + ' kN/m² (±) · z<tspan dy="3" font-size="8">e</tspan><tspan dy="-3"> = z</tspan><tspan dy="3" font-size="8">g</tspan><tspan dy="-3"> + h/2 = ' + F(r.ze, 2) + ' m · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(r.qp, 3) + ' kN/m²</tspan>' });
 }
 function force(c, r, V) {
   const ze = Math.max(num(c.zeF, 10), 0), Aref = Math.max(num(c.Aref, 1), 1e-4);
@@ -455,7 +459,7 @@ function force(c, r, V) {
   sc.arrow([a / 2, -0.6 * span, za + a / 2], [a / 2, -0.01, za + a / 2], 'w3f2', -2e9);
   sc.text([a / 2, -0.6 * span, za + a / 2], 'F<tspan dy="3" font-size="8">w</tspan><tspan dy="-3"> = c</tspan><tspan dy="3" font-size="8">s</tspan><tspan dy="-3">c</tspan><tspan dy="3" font-size="8">d</tspan><tspan dy="-3">·c</tspan><tspan dy="3" font-size="8">f</tspan><tspan dy="-3">·q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3">·A</tspan><tspan dy="3" font-size="8">ref</tspan><tspan dy="-3"> = ' + F(Fw, 2) + ' kN</tspan>', 'wlab', 'start', 6, 16);
   sc.dimZ([a + 0.08 * span, 0, 0], 0, ze, 'z<tspan dy="3" font-size="8">e</tspan><tspan dy="-3"> = ' + F(ze, 2) + ' m</tspan>', 'r');
-  return mk(sc, { title: 'Widok 3D – siła na element (c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = ' + F(num(c.cf, 2), 2) + ', kształt i skala poglądowe)</tspan>', maxAbs: 1, caption: 'c<tspan dy="3" font-size="8">f</tspan><tspan dy="-3">·q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(w, 3) + ' kN/m² · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3">(z</tspan><tspan dy="3" font-size="8">e</tspan><tspan dy="-3">) = ' + F(r.qp, 3) + ' kN/m²</tspan>', hmax: 300 });
+  return mk(sc, { title: 'Widok 3D – siła na element (c<tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = ' + F(num(c.cf, 2), 2) + ', kształt i skala poglądowe)</tspan>', maxAbs: 1, caption: 'c<tspan dy="3" font-size="8">f</tspan><tspan dy="-3">·q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3"> = ' + F(w, 3) + ' kN/m² · q</tspan><tspan dy="3" font-size="8">p</tspan><tspan dy="-3">(z</tspan><tspan dy="3" font-size="8">e</tspan><tspan dy="-3">) = ' + F(r.qp, 3) + ' kN/m²</tspan>' });
 }
 function fric(c, r, V) {
   const h = Math.max(num(c.h, 10), 0.01), b = Math.max(num(c.b, 20), 0.01), d = Math.max(num(c.d, 60), 0.01);
@@ -489,15 +493,9 @@ function fric(c, r, V) {
   return mk(sc, { title: 'Widok 3D – tarcie na powierzchniach równoległych do wiatru', legend: false, caption: fr ? 'A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> – dach i ściany boczne za odcinkiem min(2b; 4h) od krawędzi nawietrznej · F</tspan><tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = ' + F(Ffr, 2) + ' kN</tspan>' : 'd ≤ min(2b; 4h) – brak powierzchni tarcia (A<tspan dy="3" font-size="8">fr</tspan><tspan dy="-3"> = 0)</tspan>' });
 }
 
-/* nazwa widoku względem kierunku wiatru w (rzut) */
-function sideName(V, w) {
-  if (V.el > 80) return 'z góry';
-  const l = Math.hypot(V.VIEW[0], V.VIEW[1]) || 1, cs = (V.VIEW[0] * w[0] + V.VIEW[1] * w[1]) / l;
-  return cs > 0.5 ? 'od strony nawietrznej' : cs < -0.5 ? 'od strony zawietrznej' : 'z boku';
-}
 const BLD = ['walls', 'flat', 'mono', 'duo', 'hip'];
 /* wspólne wejście: c – pozycja, r – wyniki, D – kierunek (budynki), sel – wybrana strefa,
-   view – {da: obrót względem widoku domyślnego [°], el: wysokość [°], dual: dwa widoki z przeciwnych stron (budynki)} */
+   view – {da: obrót względem widoku domyślnego [°], el: wysokość [°], z: powiększenie, px, py: przesunięcie} */
 function wind3d(c, r, D, sel, view) {
   if (!c || !r) return '';
   const isB = BLD.includes(c.type);
@@ -506,17 +504,10 @@ function wind3d(c, r, D, sel, view) {
   try {
     const az = (isB && D.th === '180' ? AZ0 + 180 : AZ0) + (isNum(view.da) ? view.da : 0);
     const el = Math.min(Math.max(isNum(view.el) ? view.el : EL0, EL_MIN), EL_MAX);
-    const make = V => isB ? bld(c, r, D, sel, V) : c.type === 'canopy1' || c.type === 'canopy2' ? canopy(c, r, sel, V) : c.type === 'fwall' ? fwall(c, r, sel, V)
+    const V = mkView(az, el);
+    const part = isB ? bld(c, r, D, sel, V) : c.type === 'canopy1' || c.type === 'canopy2' ? canopy(c, r, sel, V) : c.type === 'fwall' ? fwall(c, r, sel, V)
       : c.type === 'sign' ? sign(c, r, V) : c.type === 'force' ? force(c, r, V) : c.type === 'fric' ? fric(c, r, V) : null;
-    const views = [mkView(az, el)];
-    if (isB && view.dual && el < 89.5) views.push(mkView(az + 180, el));
-    const parts = views.map(make);
-    if (!parts[0]) return '';
-    if (parts.length > 1) {
-      const w = D.th === '0' ? [0, 1] : D.th === '180' ? [0, -1] : [1, 0];
-      parts.forEach((pt, i) => { pt.sub = 'Widok ' + (i + 1) + ' – ' + sideName(pt.sc.V, w); });
-    }
-    return render(parts, parts[0].o);
+    return part ? render(part, part.o, view) : '';
   } catch (e) { if (root.console) console.error(e); }
   return '';
 }
@@ -526,4 +517,6 @@ SVG.wind3d.EL0 = EL0;
 SVG.wind3d.AZ0 = AZ0;
 SVG.wind3d.EL_MIN = EL_MIN;
 SVG.wind3d.EL_MAX = EL_MAX;
+/* silnik widoków 3D (także śnieg) */
+SVG.v3d = { mkView, scene, render, clip, dedupe, cen, newell, mk, AZ0, EL0, EL_MIN, EL_MAX, ZMIN, ZMAX, LIGHT };
 })(typeof window !== 'undefined' ? window : globalThis);

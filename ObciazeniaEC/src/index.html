@@ -355,6 +355,14 @@ svg .w3d .wzg path { stroke-linejoin: round; }
 .w3bar .hint { margin: 0 0 0 4px; }
 .wdiag.w3[data-w3id] { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .wdiag.w3.drag { cursor: grabbing; }
+.wdiag.w3.pan { cursor: move; }
+.wdiag.w3.pan .wzg { pointer-events: none; }
+.wtools .s3case button { padding: 4px 9px; }
+svg .w3se { fill: none; stroke: #2c6ebe; stroke-opacity: .75; stroke-width: 1; stroke-linejoin: round; }
+svg .w3gd { fill: var(--ink2); }
+svg.wsvg .s3l { font-size: 13.5px; }
+svg.wsvg .s3v { font-size: 11.5px; }
+svg .s3ld { stroke: var(--ink3); stroke-width: 1; stroke-dasharray: 2 2; }
 .wdiag.w3.drag .wzg { pointer-events: none; }
 svg.wsvg text { font: 14px var(--ui); fill: var(--ink); }
 svg.wsvg .elab { font-size: 11.5px; font-style: italic; fill: var(--ink2); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
@@ -592,6 +600,7 @@ svg .isv text { font: 600 10px var(--mono); fill: var(--ink); paint-order: strok
 <script src="js/svg.js"></script>
 <script src="js/windsvg.js"></script>
 <script src="js/wind3d.js"></script>
+<script src="js/snow3d.js"></script>
 <script src="js/clim.js"></script>
 <script src="js/ui-core.js"></script>
 <script src="js/ui-tabs.js"></script>

@@ -13,17 +13,17 @@
     "#1": {
       "0000": {
         "fixed": {
-          "file_version": "1.4.0.0",
-          "product_version": "1.4.0.0"
+          "file_version": "1.4.1.0",
+          "product_version": "1.4.1.0"
         },
         "info": {
           "0415": {
             "FileDescription": "ObciążeniaEC – zestawienie obciążeń wg PN-EN 1990 i PN-EN 1991",
-            "FileVersion": "1.4.0",
+            "FileVersion": "1.4.1",
             "InternalName": "ObciazeniaEC",
             "OriginalFilename": "ObciazeniaEC.exe",
             "ProductName": "ObciążeniaEC",
-            "ProductVersion": "1.4.0"
+            "ProductVersion": "1.4.1"
           }
         }
       }
@@ -34,7 +34,7 @@
       "0409": {
         "identity": {
           "name": "ObciazeniaEC",
-          "version": "1.4.0.0"
+          "version": "1.4.1.0"
         },
         "description": "ObciazeniaEC - zestawienie obciazen wg Eurokodow",
         "minimum-os": "win7",

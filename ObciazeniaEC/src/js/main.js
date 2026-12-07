@@ -386,56 +386,99 @@ function windRefresh(id) {
   if (m && m.dataset.wmodal === id) { const c = itemOf('wind', id); if (c) m.outerHTML = windModalHTML(c); }
 }
 
-/* ---------- widok 3D wiatru: obrót przyciskami i przeciąganiem ---------- */
+/* ---------- schemat śniegu: odświeżenie panelu ---------- */
+function snowRefresh() { if (S.ui.tab !== 'snow') return; const side = $('#p-snow .dside'); if (side) side.innerHTML = snowSide(); }
+
+/* ---------- widoki 3D (wiatr, śnieg): lewy przycisk – obrót, kółko – powiększenie, prawy / środkowy – przesunięcie ---------- */
 const w3Norm = a => { a = ((a + 180) % 360 + 360) % 360 - 180; return Math.abs(a) < 1e-9 ? 0 : a; };
-const w3Clamp = e => Math.min(Math.max(e, SVG.wind3d.EL_MIN), SVG.wind3d.EL_MAX);
-function w3Set(p) { S.ui.w3 = Object.assign(w3View(), p); S.ui.w3.da = w3Norm(S.ui.w3.da); S.ui.w3.el = w3Clamp(S.ui.w3.el); }
-function w3Act(id, k) {
-  const v = w3View();
-  if (k === 'l') w3Set({ da: v.da + 30 });
-  else if (k === 'r') w3Set({ da: v.da - 30 });
-  else if (k === 'up') w3Set({ el: v.el + 10 });
-  else if (k === 'dn') w3Set({ el: v.el - 10 });
-  else if (k === 'top') w3Set({ el: SVG.wind3d.EL_MAX, da: -SVG.wind3d.AZ0 });     // rzut z góry, osie budynku poziomo/pionowo
-  else if (k === 'rst') w3Set({ da: 0, el: SVG.wind3d.EL0 });
-  else if (k === 'dual') w3Set({ dual: !v.dual });
-  save(); windRefresh(id);
+const w3Clamp = e => Math.min(Math.max(e, SVG.v3d.EL_MIN), SVG.v3d.EL_MAX);
+function w3Set(col, p) {
+  const k = W3K(col), v = Object.assign(w3View(col), p);
+  v.da = w3Norm(v.da); v.el = w3Clamp(v.el); v.z = Math.min(Math.max(v.z, SVG.v3d.ZMIN), SVG.v3d.ZMAX);
+  const lim = 360 * v.z; v.px = Math.min(Math.max(v.px, -lim), lim); v.py = Math.min(Math.max(v.py, -lim), lim);
+  S.ui[k] = v;
 }
-/* przerysowanie samego widoku 3D (panel i okno powiększenia) – w trakcie przeciągania */
-function w3Redraw(id) {
-  const c = itemOf('wind', id), r = c && R.wind[id]; if (!r) return;
-  const D = windDir(c, r), svg = SVG.wind3d(c, r, D, windSelKey(c, r, D), w3View());
-  $$(`.wdiag.w3[data-w3id="${id}"]`).forEach(el => { el.innerHTML = svg; });
+const w3Az0 = col => (col === 'snow' ? SVG.snow3d.AZ0 : SVG.wind3d.AZ0);
+/* powiększenie f względem punktu (sx, sy) pola rysunku (jedn. viewBox, względem środka pola) */
+function w3Zoom(col, f, sx, sy) {
+  const v = w3View(col), z1 = Math.min(Math.max(v.z * f, SVG.v3d.ZMIN), SVG.v3d.ZMAX), ff = z1 / v.z;
+  if (Math.abs(ff - 1) < 1e-6) return false;
+  w3Set(col, { z: z1, px: sx - (sx - v.px) * ff, py: sy - (sy - v.py) * ff });
+  return true;
+}
+function w3Act(col, id, k) {
+  const v = w3View(col);
+  if (k === 'l') w3Set(col, { da: v.da + 30 });
+  else if (k === 'r') w3Set(col, { da: v.da - 30 });
+  else if (k === 'up') w3Set(col, { el: v.el + 10 });
+  else if (k === 'dn') w3Set(col, { el: v.el - 10 });
+  else if (k === 'zin') w3Zoom(col, 1.25, 0, 0);
+  else if (k === 'zout') w3Zoom(col, 1 / 1.25, 0, 0);
+  else if (k === 'top') w3Set(col, { el: SVG.v3d.EL_MAX, da: -w3Az0(col) });     // z góry, osie budynku poziomo/pionowo
+  else if (k === 'rst') w3Set(col, { da: 0, el: SVG.v3d.EL0, z: 1, px: 0, py: 0 });
+  save(); w3Redraw(col, id);
+}
+/* przerysowanie samego widoku 3D (panel i okno powiększenia) */
+function w3Svg(col, id) {
+  if (col === 'snow') { const c = itemOf('snow', id), r = R.snow[id]; return r ? SVG.snow3d(c, r, w3View('snow'), s3Opt(c, r)) : ''; }
+  const c = itemOf('wind', id), r = c && R.wind[id]; if (!r) return '';
+  const D = windDir(c, r); return SVG.wind3d(c, r, D, windSelKey(c, r, D), w3View('wind'));
+}
+function w3Redraw(col, id) {
+  const svg = w3Svg(col, id);
+  $$(`.wdiag.w3[data-w3c="${col}"][data-w3id="${id}"]`).forEach(el => { el.innerHTML = svg; });
+}
+/* punkt ekranu → współrzędne viewBox rysunku, względem środka pola (data-cx, data-cy) */
+function w3Pt(svg, x, y) {
+  const m = svg.getScreenCTM(); if (!m) return [0, 0];
+  const p = new DOMPoint(x, y).matrixTransform(m.inverse());
+  return [p.x - num(+svg.dataset.cx, 0), p.y - num(+svg.dataset.cy, 0)];
 }
 (function () {
-  let dr = null, raf = 0, eat = false;
+  let dr = null, raf = 0, eat = false, svT = 0;
+  const redraw = (col, id) => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; w3Redraw(col, id); }); };
+  const box = t => t.closest && t.closest('.wdiag.w3[data-w3id]');
   document.addEventListener('pointerdown', e => {
-    const g = e.target.closest && e.target.closest('.wdiag.w3[data-w3id]');
-    if (!g || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    const v = w3View();
-    dr = { id: g.dataset.w3id, g, x: e.clientX, y: e.clientY, da: v.da, el: v.el, pid: e.pointerId, moved: false };
+    const g = box(e.target); if (!g) return;
+    const pan = e.pointerType === 'mouse' && (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey));
+    if (e.pointerType === 'mouse' && e.button !== 0 && !pan) return;
+    const col = g.dataset.w3c || 'wind', v = w3View(col), svg = g.querySelector('svg');
+    const sc = svg ? svg.viewBox.baseVal.width / Math.max(svg.getBoundingClientRect().width, 1) : 1;
+    dr = { col, id: g.dataset.w3id, g, x: e.clientX, y: e.clientY, v, pid: e.pointerId, moved: false, pan, sc };
+    if (pan) e.preventDefault();
   });
   document.addEventListener('pointermove', e => {
     if (!dr || e.pointerId !== dr.pid) return;
     const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
     if (!dr.moved) {
       if (Math.hypot(dx, dy) < 5) return;
-      dr.moved = true; dr.g.classList.add('drag');
+      dr.moved = true; dr.g.classList.add(dr.pan ? 'pan' : 'drag');
       try { dr.g.setPointerCapture(dr.pid); } catch (er) { }
     }
     e.preventDefault();
-    w3Set({ da: dr.da + dx * 0.5, el: e.pointerType === 'touch' ? dr.el : dr.el + dy * 0.35 });
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (dr) w3Redraw(dr.id); });
+    if (dr.pan) w3Set(dr.col, { px: dr.v.px + dx * dr.sc, py: dr.v.py + dy * dr.sc });
+    else w3Set(dr.col, { da: dr.v.da + dx * 0.5, el: e.pointerType === 'touch' ? dr.v.el : dr.v.el + dy * 0.35 });
+    redraw(dr.col, dr.id);
   });
   const end = e => {
     if (!dr || (e && e.pointerId !== dr.pid)) return;
-    if (dr.moved) { dr.g.classList.remove('drag'); save(); eat = true; setTimeout(() => { eat = false; }, 60); w3Redraw(dr.id); }
+    if (dr.moved) { dr.g.classList.remove('drag'); dr.g.classList.remove('pan'); save(); eat = true; setTimeout(() => { eat = false; }, 60); w3Redraw(dr.col, dr.id); }
     dr = null;
   };
   document.addEventListener('pointerup', end);
   document.addEventListener('pointercancel', end);
-  /* kliknięcie kończące przeciąganie nie wybiera strefy */
+  /* kliknięcie kończące przeciąganie nie wybiera strefy; prawy przycisk nad rysunkiem – bez menu kontekstowego */
   document.addEventListener('click', e => { if (eat) { eat = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('contextmenu', e => { if (box(e.target)) e.preventDefault(); });
+  /* kółko – powiększenie względem kursora (strona nad rysunkiem się nie przewija) */
+  document.addEventListener('wheel', e => {
+    const g = box(e.target); if (!g) return;
+    const svg = g.querySelector('svg.w3d'); if (!svg) return;
+    e.preventDefault();
+    const col = g.dataset.w3c || 'wind', dyw = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+    const p = w3Pt(svg, e.clientX, e.clientY);
+    if (w3Zoom(col, Math.exp(-dyw * 0.0015), p[0], p[1])) { redraw(col, g.dataset.w3id); clearTimeout(svT); svT = setTimeout(save, 400); }
+  }, { passive: false });
 })();
 
 /* ---------- warstwy: wybór na schemacie lub w tabeli ---------- */
@@ -503,7 +546,8 @@ function about() {
   <p>Program do kompletnego zestawiania obciążeń konstrukcji budowlanych w Polsce: ciężar własny z bazą ${MATDB.MATS.length - 2} materiałów, obciążenia użytkowe, śnieg, wiatr, oddziaływania termiczne, obciążenia montażowe oraz kombinacje SGN/SGU wg PN-EN 1990 – z Załącznikami krajowymi PL. Każdy wynik ma tok obliczeń z podstawieniem liczb i odwołaniem do punktu normy (kliknij odwołanie, aby zobaczyć objaśnienie).</p>
   <p><b>Automatyzacja:</b> lokalizacja → strefy i wysokość (pasy przejściowe ±10 km można wyłączyć przełącznikiem na mapie – wtedy strefa wg granicy); kreator tworzy pełne zestawienie budynku; każdą wartość (γ, grubości, współczynniki, ψ, γ, strefy, q<sub>p</sub>) można zmienić ręcznie.</p>
   <p><b>Śnieg i wiatr:</b> rodzaje dachów, zasp i elementów są podzakładkami. Rodzaj bez przypadku pokazuje wartości domyślne i podgląd wyników – pierwsza zmiana danych (albo „Uwzględnij w projekcie”) dodaje go do zestawienia; „Kolejny przypadek tego rodzaju” lub ⧉ – kilka przypadków jednego rodzaju.</p>
-  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie. Obrót: przyciski ⟲ ⟳ ▲ ▼ nad rysunkiem albo przeciągnięcie myszą / palcem; „z góry” i „reset”. Dla budynków domyślnie <b>dwa widoki</b> z przeciwnych stron (nawietrzna i zawietrzna) – widać wszystkie strefy ścian i dachu.</p>
+  <p><b>Wiatr – schematy 3D:</b> każdy przypadek (ściany, dachy, wiaty, ściany wolnostojące i attyki, tablice, siły c<sub>f</sub>, tarcie) ma aksonometryczny schemat ze strefami, kierunkiem wiatru i wymiarami; przełącznik „3D / rzut / oba”, kliknięcie strefy na schemacie 3D działa jak na rzucie. Sterowanie widokiem 3D: <b>lewy przycisk</b> (przeciąganie) – obrót, <b>kółko</b> – powiększenie względem kursora, <b>prawy</b> lub środkowy przycisk (albo Shift + lewy) – przesunięcie; przyciski ⟲ ⟳ ▲ ▼ + − „Z góry” i „Domyślny” nad rysunkiem. Skala nie zmienia się przy obracaniu.</p>
+  <p><b>Śnieg – schematy 3D:</b> każdy rodzaj dachu ma widok 3D z warstwą śniegu (wysokość i barwa ∝ μ, opisy μ i s) dla wybranego przypadku rozkładu – przełącznik przypadków (i), (ii), (iii) nad rysunkiem; „Widok 3D / Przekroje / Oba”. Sterowanie jak w schematach wiatru. W raporcie – widok 3D wybranego przypadku i przekroje wszystkich przypadków.</p>
   <p><b>Generator przegród</b> (zakładka G – stałe, „⚙ Generator przegród…”): typowe stropy, dachy, stropodachy, ściany, podłogi na gruncie i ścianki z przykładowymi warstwami – dodaj jako nową przegrodę albo zastąp warstwy wybranej; grubości i ciężary zmienisz potem ręcznie. Stropy gęstożebrowe (Teriva 4,0/1, 6,0, 8,0, Fert-45, Ackermana) i płyty kanałowe (PK 24, HC 200–500) – wybór typu z wysokością konstrukcyjną; elementy „na m²” mają grubość (typową z bazy), widoczną na przekroju.</p>
   <p><b>Izolacyjność cieplna U</b> (zakładka G, każda przegroda warstwowa): współczynnik przenikania ciepła wg PN-EN ISO 6946 – opory przejmowania R<sub>si</sub>/R<sub>se</sub> wg kierunku strumienia, R = d/λ, krokwie i belki z wypełnieniem metodą łączoną (R'<sub>T</sub> + R''<sub>T</sub>)/2, warstwy za szczeliną wentylowaną pomijane, poprawka ΔU. Po wyborze rodzaju przegrody i t<sub>i</sub> – sprawdzenie U<sub>c</sub> ≤ U<sub>c(max)</sub> wg WT 2021 (zał. 2). λ z bazy są orientacyjne – w edytorze warstwy wpiszesz λ (lub R) wybranego wyrobu. Podłogi na gruncie i ściany przy gruncie – bez oporu gruntu (po stronie bezpiecznej; dokładnie wg PN-EN ISO 13370).</p>
   <p><b>Mapy klimatyczne:</b> w zakładce Projekt – mapa stref przemarzania gruntu (h<sub>z</sub> = 0,8 / 1,0 / 1,2 / 1,4 m wg PN-81/B-03020; poza Eurokodem, informacyjnie dla posadowienia), w zakładce Termiczne – mapy izoterm T<sub>max</sub> i T<sub>min</sub> (odczyt dla lokalizacji lub wartości ręczne). Granice stref przemarzania – wg mapy normowej w opracowaniu StruSoft; mapy izoterm są orientacyjną rekonstrukcją – sprawdź wartości z mapami ZK.</p>
@@ -545,7 +589,11 @@ document.addEventListener('click', e => {
   const wd = t.closest('[data-wdir]');
   if (wd) { const [id, th] = wd.dataset.wdir.split('|'); const c = itemOf('wind', id); if (c) { c.theta = th; changed(false); windRefresh(id); } return; }
   const w3b = t.closest('[data-w3]');
-  if (w3b) { w3Act(w3b.dataset.wid, w3b.dataset.w3); return; }
+  if (w3b) { w3Act(w3b.dataset.w3c || 'wind', w3b.dataset.wid, w3b.dataset.w3); return; }
+  const svw = t.closest('[data-sview]');
+  if (svw) { S.ui.sv = svw.dataset.sview; save(); snowRefresh(); return; }
+  const s3c = t.closest('[data-s3case]');
+  if (s3c) { const [id, i] = s3c.dataset.s3case.split('|'); S.ui.s3c = Object.assign({}, S.ui.s3c, { [id]: +i }); save(); snowRefresh(); return; }
   const wvw = t.closest('[data-wview]');
   if (wvw) { S.ui.wv = wvw.dataset.wview; save(); windRefresh(wvw.dataset.wid); return; }
   const wzm = t.closest('[data-wzoom]');

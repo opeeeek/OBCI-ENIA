@@ -457,9 +457,25 @@ function snowForm(c) {
   }
   return h;
 }
+/* śnieg – widok 3D (wybrany przypadek rozkładu) i schematy przypadków 2D */
+const snowView = () => (S.ui.sv === '3d' || S.ui.sv === '2d' ? S.ui.sv : 'both');
+const s3Case = (c, r) => { const i = (S.ui.s3c || {})[c.id]; return isNum(i) && r && r.cases && i < r.cases.length ? i : 0; };
+const s3Opt = (c, r) => ({ k: R.snowSite.k, ci: s3Case(c, r) });
+function snowDiag(c, r, rep) {
+  const d3 = SVG.snow3d(c, r, rep ? w3Rep('snow') : w3View('snow'), s3Opt(c, r)), d2 = `<div class="diag">${SVG.snow(r.diag, r.cases)}</div>`;
+  if (rep) return (d3 ? `<div class="wdiag rep w3">${d3}</div>` : '') + d2;
+  if (!d3) return d2;
+  const v = snowView(), ci = s3Case(c, r);
+  let h = `<div class="wtools"><div class="seg wview" role="tablist" aria-label="Widok schematu">${[['3d', 'Widok 3D', 'Aksonometria dachu z warstwą śniegu'], ['2d', 'Przekroje', 'Schematy przypadków rozkładu μ'], ['both', 'Oba', 'Widok 3D i schematy przypadków']].map(([k, n, tt]) => `<button type="button" data-sview="${k}" class="${k === v ? 'on' : ''}" title="${tt}">${n}</button>`).join('')}</div>`;
+  if (v !== '2d' && r.cases && r.cases.length > 1) h += `<div class="seg s3case" role="tablist" aria-label="Przypadek rozkładu">${r.cases.map((q, i) => `<button type="button" data-s3case="${c.id}|${i}" class="${i === ci ? 'on' : ''}" title="${esc(strip(q.label))}">${esc(strip(q.label).replace(/^Przypadek\s*/, '').replace(' – ', ' '))}</button>`).join('')}</div>`;
+  h += '</div>';
+  if (v !== '2d') h += w3Bar(c, 'snow') + `<div class="wdiag w3" data-w3id="${c.id}" data-w3c="snow">${d3}</div>`;
+  if (v !== '3d') h += d2;
+  return h;
+}
 function resSnow(c, rep) {
   const r = R.snow[c.id]; if (!r) return '';
-  let h = `<div class="diag">${SVG.snow(r.diag, r.cases)}</div><div class="kvs">`;
+  let h = snowDiag(c, r, rep) + '<div class="kvs">';
   r.vals.slice(0, 5).forEach((v, k) => { h += kv(v.label, v.v, v.unit, v.key === r.def ? 'hl' : '', 3); });
   const dv = r.vals.find(v => v.key === r.def) || r.vals[0];
   if (dv) h += kv('wartość obliczeniowa (' + strip(dv.label).split(' ')[0] + ')', dv.vd, dv.unit, 'd', 3);
@@ -615,23 +631,27 @@ function windProfile(D) {
   if (!D || !D.profile || D.profile.length < 2) return '';
   return `<div class="lsub">Ściana nawietrzna D – pasy wg rys. 7.4</div><div class="tw"><table class="t"><thead><tr><th>Pas [m]</th><th class="r">z<sub>e</sub> [m]</th><th class="r">q<sub>p</sub></th><th class="r">w<sub>e,D</sub></th></tr></thead><tbody>${D.profile.map(p => `<tr><td>${F(p.z0, 2)} – ${F(p.z1, 2)}</td><td class="num">${F(p.ze, 2)}</td><td class="num">${F(p.qp, 3)}</td><td class="num p">${F(p.wD, 3)}</td></tr>`).join('')}</tbody></table></div>`;
 }
-/* widok 3D: obrót (da), wysokość (el), dwa widoki z przeciwnych stron (dual) – S.ui.w3, wspólne dla schematów wiatru i raportu */
-function w3View() { const v = S.ui.w3 || {}; return { da: isNum(v.da) ? v.da : 0, el: isNum(v.el) ? v.el : SVG.wind3d.EL0, dual: v.dual !== false }; }
-function w3Bar(c) {
-  const v = w3View(), bld = BLD_W.includes(c.type);
-  const b = (k, t, tt, on) => `<button type="button" class="btn sm${on ? ' on' : ''}" data-w3="${k}" data-wid="${c.id}" title="${tt}"${on !== undefined ? ` aria-pressed="${on ? 'true' : 'false'}"` : ''}>${t}</button>`;
-  return `<div class="w3bar" role="toolbar" aria-label="Obrót widoku 3D">${b('l', '⟲', 'Obróć w lewo o 30°')}${b('r', '⟳', 'Obróć w prawo o 30°')}${b('up', '▲', 'Widok bardziej z góry (+10°)')}${b('dn', '▼', 'Widok bardziej z boku (−10°)')}${b('top', 'Z góry', 'Widok z góry (rzut połaci)')}${b('rst', 'Domyślny', 'Widok domyślny – od strony nawietrznej, z góry pod kątem ' + SVG.wind3d.EL0 + '°')}${bld ? b('dual', '2 widoki', 'Dwa widoki z przeciwnych stron – widoczne wszystkie strefy ścian i połaci', v.dual) : ''}<span class="hint">przeciągnij rysunek, aby obrócić</span></div>`;
+/* widok 3D: obrót (da), wysokość (el), powiększenie (z), przesunięcie (px, py) – S.ui.w3 (wiatr), S.ui.s3 (śnieg) */
+/* stan widoku 3D: wiatr – S.ui.w3, śnieg – S.ui.s3 {da, el, z, px, py} */
+const W3K = col => (col === 'snow' ? 's3' : 'w3');
+function w3View(col) { const v = S.ui[W3K(col)] || {}; return { da: isNum(v.da) ? v.da : 0, el: isNum(v.el) ? v.el : SVG.v3d.EL0, z: isNum(v.z) ? v.z : 1, px: isNum(v.px) ? v.px : 0, py: isNum(v.py) ? v.py : 0 }; }
+/* do raportu – bieżący obrót, bez powiększenia i przesunięcia */
+function w3Rep(col) { const v = w3View(col); return { da: v.da, el: v.el }; }
+function w3Bar(c, col) {
+  col = col || 'wind';
+  const b = (k, t, tt) => `<button type="button" class="btn sm" data-w3="${k}" data-wid="${c.id}" data-w3c="${col}" title="${tt}">${t}</button>`;
+  return `<div class="w3bar" role="toolbar" aria-label="Widok 3D – obrót i powiększenie">${b('l', '⟲', 'Obróć w lewo o 30°')}${b('r', '⟳', 'Obróć w prawo o 30°')}${b('up', '▲', 'Widok bardziej z góry (+10°)')}${b('dn', '▼', 'Widok bardziej z boku (−10°)')}${b('zin', '+', 'Powiększ')}${b('zout', '−', 'Pomniejsz')}${b('top', 'Z góry', 'Widok z góry')}${b('rst', 'Domyślny', 'Widok domyślny – obrót, powiększenie i położenie')}<span class="hint">lewy przycisk – obrót · kółko – powiększenie · prawy – przesunięcie</span></div>`;
 }
 /* schemat + karta strefy (panel boczny i okno powiększenia) */
 function windInteractive(c, r, big) {
   const D = windDir(c, r);
   const sel = windSelKey(c, r, D);
-  const dg = windDiagram(c, r, D, sel), d3 = SVG.wind3d(c, r, D, sel, w3View());
+  const dg = windDiagram(c, r, D, sel), d3 = SVG.wind3d(c, r, D, sel, w3View('wind'));
   if (!dg && !d3) return '';
   const v = dg ? (d3 ? windView() : 'plan') : '3d';
   const zones = windRowsOf(r, D).length > 0;
   let h = `<div class="wtools">${windDirSeg(c, r, D)}${dg && d3 ? windViewSeg(c) : ''}${zones ? '<span class="hint" style="margin:0">kliknij strefę – ciśnienia poniżej</span>' : ''}${big ? '' : `<button type="button" class="btn sm" data-wzoom="${c.id}" title="Otwórz schemat w dużym oknie">⛶ Powiększ</button>`}</div>`;
-  if (v !== 'plan' && d3) h += w3Bar(c) + `<div class="wdiag w3${big ? ' big' : ''}" data-w3id="${c.id}">${d3}</div>`;
+  if (v !== 'plan' && d3) h += w3Bar(c, 'wind') + `<div class="wdiag w3${big ? ' big' : ''}" data-w3id="${c.id}" data-w3c="wind">${d3}</div>`;
   if (v !== '3d' && dg) h += `<div class="wdiag${big ? ' big' : ''}">${dg}</div>`;
   if (zones) h += windZoneInfo(c, r, D, sel);
   return h;
@@ -648,7 +668,7 @@ function resWind(c, rep) {
       h += '<div class="kvs">' + kv('q<sub>p</sub>(z<sub>e</sub>)', r.qp, 'kN/m²', 'hl', 3) + kv('z<sub>e</sub>', r.ze, 'm', '', 2) + kv('L × B × h', F(r.L, 2) + ' × ' + F(r.B, 2) + ' × ' + F(r.h, 2), 'm') + (r.cpi ? kv('c<sub>pi</sub>', r.cpi.vals.map(v => Fs(v, 2)).join(' / '), '') : '') + '</div>' + warnHTML(r.warn);
       r.dirs.forEach(D => {
         h += `<div class="lsub">${D.head} – b = ${F(D.b, 2)} m, d = ${F(D.d, 2)} m, e = ${F(D.e, 2)} m</div>`;
-        const d3 = SVG.wind3d(c, r, D, '', w3View());
+        const d3 = SVG.wind3d(c, r, D, '', w3Rep('wind'));
         if (d3) h += `<div class="wdiag rep w3">${d3}</div>`;
         h += `<div class="wdiag rep">${SVG.wind.bld(c.id, c.type, r, D, '')}</div>`;
         h += windTable(c, r, D.rows, '', false) + windProfile(D);
@@ -664,7 +684,7 @@ function resWind(c, rep) {
     return h + noteHTML(r.note) + stepsHTML(r.common.concat(D.steps));
   }
   const inter = c.type === 'canopy1' || c.type === 'canopy2' || c.type === 'fwall';
-  if (rep) { const d3 = SVG.wind3d(c, r, null, '', w3View()); if (d3) h += `<div class="wdiag rep w3">${d3}</div>`; if (inter) h += `<div class="wdiag rep">${windDiagram(c, r, null, '')}</div>`; }
+  if (rep) { const d3 = SVG.wind3d(c, r, null, '', w3Rep('wind')); if (d3) h += `<div class="wdiag rep w3">${d3}</div>`; if (inter) h += `<div class="wdiag rep">${windDiagram(c, r, null, '')}</div>`; }
   else h += windInteractive(c, r);
   h += '<div class="kvs">' + kv('q<sub>p</sub>(z<sub>e</sub>)', r.qp, 'kN/m²', 'hl', 3) + (isNum(r.ze) ? kv('z<sub>e</sub>', r.ze, 'm', '', 2) : '');
   if (r.cpi) h += kv('c<sub>pi</sub>', r.cpi.vals.map(v => Fs(v, 2)).join(' / '), '');
